@@ -1,6 +1,6 @@
 """index.html(지금 버전)에 theme.css와 theme.js를 얹어 sunset/index.html(노을 지도 버전)을 만든다.
 index.html을 고친 뒤 저장소 맨 위에서 `python3 sunset/build.py`를 한 번 실행하면 고친 기능이 이 버전에도 들어간다.
-강의 자료(notes, ms)와 휴대폰에 저장된 기록은 두 버전이 함께 쓴다."""
+강의 자료(notes, ms, audio)와 휴대폰에 저장된 기록은 두 버전이 함께 쓴다."""
 import pathlib
 
 here = pathlib.Path(__file__).parent
@@ -17,6 +17,7 @@ def swap(old, new):
 swap("fetch('notes/", "fetch('../notes/")
 swap('fetch(`notes/', 'fetch(`../notes/')
 swap('fetch(`ms/', 'fetch(`../ms/')
+swap("const AD='audio/'", "const AD='../audio/'")
 # 시리즈 고르기를 지도 안으로 옮긴 만큼 길을 아래에서 시작한다
 swap('112+ST.length*42', '150+ST.length*33')
 swap("V.kind==='lec'?104:68", "V.kind==='lec'?114:68")

@@ -735,12 +735,12 @@ const CO={onestory:'os',knowledge:'kn',walk:'wk',prayer:'pr'},KN2={s:'요약',o:
 const nid=v=>v.x||CO[v.k]+(/^\d/.test(v.n)?v.n.padStart(3,'0'):'sp'),NV=new Map(ALL.map(v=>[nid(v),v])),NF={};
 const nfile=id=>{if(/^in|^ossp/.test(id))return NF.in1??=fetch('../notes/in1.json').then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).catch(e=>{delete NF.in1;throw e});const n=id.slice(2)==='sp'?18:+id.slice(2),f=id.slice(0,2)+Math.ceil(n/12);return NF[f]??=fetch(`../notes/${f}.json`).then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).catch(e=>{delete NF[f];throw e})};
 let bv=null,bk='s',base='way',inside=false,bt=0;const ZS=[1,1.14,1.3];let zi=0;try{zi=+localStorage.getItem('life21-size')||0}catch{}if(!ZS[zi])zi=0;
-function nb(v,k){if(!KN2[k])return'';const b=mk('button',k==='t'?'ms':'');b.append(KN2[k]);if(k==='t')b.append(mk('span','',' 듣기'));b.setAttribute('aria-label',`${v.t} ${KN2[k]} ${k==='t'?'듣기':'읽기'}`);b.onclick=()=>{if(k==='t')prime();inside=true;location.hash=`note-${nid(v)}-${k}`};return b}
+function nb(v,k){if(!KN2[k])return'';const b=mk('button',k==='t'?'ms':'');b.append(KN2[k]);if(k==='t')b.append(mk('span','',' 듣기'));b.setAttribute('aria-label',`${v.t} ${KN2[k]} ${k==='t'?'듣기':'읽기'}`);b.onclick=()=>{if(k==='t')prime(nid(v));inside=true;location.hash=`note-${nid(v)}-${k}`};return b}
 /* 원고: ms/<강의>.json */
 const MF={};let auto=false;
 const tfile=id=>MF[id]??=fetch(`../ms/${id}.json`).then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).catch(e=>{delete MF[id];throw e});
 // 아이폰은 손으로 누른 순간에 소리를 한 번 열어 두어야 글을 불러온 뒤에도 바로 읽을 수 있다
-function prime(){auto=true;try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;SS?.speak(u)}catch{}}
+function prime(id){auto=true;if(AU.has(id))return recOpen(id);try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;SS?.speak(u)}catch{}}
 const rich=(e,t)=>{t.split('**').forEach((x,i)=>{if(x)e.append(i%2?mk('b','',x):x)});return e};
 function flow(v,k,B){const f=mk('div','fl');f.append(mk('p','k',`${D[v.k].name} ${lab(v)} · ${KN2[k]}`),mk('h2','',v.t),mk('p','m',(v.s?v.s+' · ':'')+v.d));const yl=vid(v,'vl');yl.append(play(),'영상 보기');f.append(yl);B.forEach(([t,x],i)=>{if(k==='o'&&i===0)return;if(k==='o'&&i===1)return f.append(rich(mk('p','key'),x));if(t==='H')f.append(mk('h3','',x));else if(t==='h')f.append(mk('h4','',x));else if(t==='p')f.append(rich(mk('p',x.startsWith('말씀: ')?'vs':''),x));else if(t==='u'||t==='o'){const l=mk(t+'l');x.forEach(y=>l.append(rich(mk('li'),y)));f.append(l)}else{const q=mk('table'),h=mk('thead'),b=mk('tbody');x.forEach((r,j)=>{const w=mk('tr');r.forEach(c=>w.append(rich(mk(j?'td':'th'),c)));(j?b:h).append(w)});q.append(h,b);f.append(q)}});return f}
 const pgs=()=>{const e=$('bk');return Math.max(1,+e.dataset.n||1)},pgi=()=>Math.round($('bk').scrollLeft/($('bk').clientWidth||1));
@@ -777,7 +777,7 @@ function updateReadButton(){
  b.replaceChildren(svg(HP,2),label);b.setAttribute('aria-label',label);
 }
 function stopReading(){
- reader.token++;reader.el?.classList.remove('rd');if(SS)try{SS.cancel()}catch{}
+ reader.token++;reader.el?.classList.remove('rd');if(reader.rec)RA.pause();if(SS)try{SS.cancel()}catch{}
  reader={state:'idle',chunks:[],index:0,token:reader.token};
  $('pb')?.remove();document.querySelector('.bf')?.removeAttribute('hidden');updateReadButton();
 }
@@ -793,6 +793,7 @@ function updateReadControls(){
  const bar=$('pb');if(!bar)return;
  const toggle=bar.querySelector('button'),info=bar.querySelector('div'),progress=$('pp');
  if(toggle){toggle.textContent=reader.state==='speaking'?'Ⅱ':reader.state==='paused'?'▶':'듣기';toggle.setAttribute('aria-label',reader.state==='speaking'?'잠시 멈추기':'이어 듣기')}
+ if(reader.rec){if(info?.firstChild)info.firstChild.textContent=`${reader.state==='paused'?'일시정지':'낭독 중'} ${mmss(RA.currentTime)} / ${mmss(reader.rec.d)}`;if(progress)progress.value=Math.min(1,RA.currentTime/reader.rec.d);return updateReadButton()}
  if(info?.firstChild)info.firstChild.textContent=reader.state==='paused'?'낭독 일시정지':'낭독 중 '+Math.min(reader.index+1,reader.chunks.length)+' / '+reader.chunks.length;
  if(progress)progress.value=reader.chunks.length?reader.index/reader.chunks.length:0;
  updateReadButton();
@@ -807,8 +808,29 @@ function speakReadChunk(token){
  u.onerror=e=>{if(reader.token!==token||/interrupted|canceled/.test(e.error||''))return;stopReading();toast('음성 낭독을 시작하지 못했습니다. 다시 눌러 주세요.')};
  SS.speak(u);
 }
-function startReading(){
+/* 미리 녹음한 낭독: audio/<강의>.m4a 와 문단이 시작하는 초(s[0]은 제목, s[i]는 ms의 i번째 문단). 녹음이 없는 강의는 휴대폰 목소리로 읽는다 */
+const AD='../audio/',AU=new Set(['in001']),RA=new Audio(),RJ={},mmss=t=>`${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`;RA.preload='none';
+const recInfo=id=>RJ[id]??=fetch(`${AD}${id}.json`).then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).catch(e=>{delete RJ[id];throw e});
+// 아이폰은 손으로 누른 순간에 재생을 한 번 불러야 나중에도 소리를 낸다
+function recOpen(id){const u=new URL(`${AD}${id}.m4a`,location.href).href;if(RA.src!==u)RA.src=u;RA.play().catch(()=>{});RA.pause()}
+async function startRec(id){
+ recOpen(id);shutYt();const token=reader.token+1,e=$('bk').querySelector('.fl'),els=[e.querySelector('h2'),...[...e.children].slice([...e.children].findIndex(x=>x.classList.contains('vl'))+1).filter(x=>x.matches('h4,p'))];
+ reader={state:'speaking',chunks:els.map(e=>({e})),index:-1,token,rec:{s:[],d:1}};showReadControls();
+ const fail=()=>{if(reader.token!==token)return;stopReading();toast('녹음을 불러오지 못해 휴대폰 목소리로 읽습니다');startReading(true)};
+ try{const j=await recInfo(id);if(reader.token!==token)return;if(j.s.length!==els.length)return fail();reader.rec=j;
+  const now=pgi(),k=now?Math.max(0,els.findIndex(x=>pageOf(x)>=now)):0;
+  const go=()=>{if(reader.token===token)RA.currentTime=j.s[k]};RA.readyState?go():RA.addEventListener('loadedmetadata',go,{once:true});
+  RA.onerror=fail;if(reader.state==='speaking')await RA.play();updateReadControls();
+  if('mediaSession'in navigator&&window.MediaMetadata)navigator.mediaSession.metadata=new MediaMetadata({title:bv.t,artist:D[bv.k].name,album:'21세기 말씀의 삶'});
+ }catch(x){if(reader.token!==token||x.name==='AbortError')return;if(x.name==='NotAllowedError'){reader.state='paused';return updateReadControls()}fail()}
+}
+RA.ontimeupdate=()=>{const r=reader;if(!r.rec?.s.length||RA.seeking)return;let i=r.rec.s.length-1;while(i>0&&r.rec.s[i]>RA.currentTime+.05)i--;if(i!==r.index){r.index=i;follow(r.chunks[i].e)}updateReadControls()};
+RA.onplaying=()=>{if(reader.rec&&reader.state!=='speaking'){reader.state='speaking';updateReadControls()}};
+RA.onpause=()=>{if(reader.rec?.s.length&&RA.paused&&!RA.ended&&reader.state==='speaking'){reader.state='paused';updateReadControls()}};
+RA.onended=()=>{if(reader.rec){stopReading();toast('낭독을 마쳤습니다')}};
+function startReading(phone){
  stopReading();
+ if(phone!==true&&bk==='t'&&AU.has(nid(bv)))return void startRec(nid(bv));
  if(!SS||typeof SpeechSynthesisUtterance==='undefined'){toast('이 브라우저에서는 음성 낭독을 지원하지 않습니다');return}
  const chunks=readChunks();if(!chunks.length){toast('읽을 문장을 찾지 못했습니다');return}
  shutYt();const now=pgi(),at=now?Math.max(0,chunks.findIndex(c=>pageOf(c.e)>=now)):0;reader={state:'speaking',chunks,index:at,token:reader.token+1};
@@ -816,7 +838,8 @@ function startReading(){
 }
 function toggleReading(){
  if(reader.state==='idle'){startReading();return}
- if(reader.state==='speaking'){reader.state='paused';try{SS.pause()}catch{}}
+ if(reader.rec){if(reader.state==='speaking'){reader.state='paused';RA.pause()}else{reader.state='speaking';RA.play().catch(()=>{})}}
+ else if(reader.state==='speaking'){reader.state='paused';try{SS.pause()}catch{}}
  else{reader.state='speaking';try{SS.resume()}catch{}}
  updateReadControls();
 }
@@ -833,7 +856,7 @@ if(SITE){for(const u of['https://www.youtube.com','https://i.ytimg.com']){const 
  /* 긴 낭독은 들은 자리를 5초마다 적어 두었다가 다음에 거기서 잇는다 */
  addEventListener('message',e=>{const f=$('yt')?.querySelector('iframe'),q=f?.dataset.q;if(e.origin!=='https://www.youtube.com'||e.source!==f?.contentWindow||!NK.includes(q))return;let i;try{i=JSON.parse(e.data).info}catch{return}if(i?.duration)f.dataset.d=i.duration;const t=i?.currentTime,o=nkAt();if(!(t>0)||Math.abs(t-(o[q]||0))<5)return;if(t>(+f.dataset.d||1/0)-30)delete o[q];else o[q]=Math.floor(t);try{localStorage.setItem('life21-nk',JSON.stringify(o))}catch{}});
  document.addEventListener('click',e=>{const a=e.target.closest?.('a[href]');if(!a||a.classList.contains('big'))return;const u=new URL(a.href);if(!/(^|\.)youtube\.com$/.test(u.hostname))return;const id=u.searchParams.get('v'),ls=u.searchParams.get('list');if(!id&&!(ls&&u.pathname==='/playlist'))return;e.preventDefault();const v=id&&ALL.find(v=>v.id===id),au=a.classList.contains('au');playYt(id||'videoseries?list='+ls,v?v.t:a.dataset.t||a.textContent.trim(),au);if(au&&v){inside=true;location.hash=`note-${nid(v)}-s`}},true)}
-async function openBook(v,k){bv=v;bk=k;const me=++bt,b=$('book');if(b.hidden||!$('bk')){const h=mk('header','bh'),x=mk('button','','닫기'),g=mk('div','sg'),z=mk('button','aa','가'),e=mk('div','bk'),f=mk('footer','bf'),p=mk('button','','이전'),n=mk('span'),q=mk('button','','다음'),a=mk('button','hr');x.onclick=closeB;g.setAttribute('role','group');for(const t in KN2){const c=mk('button','',KN2[t]);c.dataset.k=t;c.onclick=()=>{if(t===bk)return;stopReading();if(t==='t')prime();else auto=false;openBook(bv,t)};g.append(c)}g.id='bg';z.setAttribute('aria-label','글자 크기 바꾸기');z.onclick=()=>{const n=pgs(),r=n>1?pgi()/(n-1):0;zi=(zi+1)%3;try{localStorage.setItem('life21-size',zi)}catch{}lay(r)};e.id='bk';e.tabIndex=0;e.addEventListener('scroll',foot,{passive:true});p.id='bp';n.id='bn';q.id='bx';a.id='ba';p.onclick=()=>turn(-1);q.onclick=()=>turn(1);a.append(svg(HP,2),'듣기');a.onclick=()=>toggleReading();h.append(x,g,z);f.append(p,n,q,a);b.replaceChildren(h,e,f);b.hidden=false}
+async function openBook(v,k){bv=v;bk=k;const me=++bt,b=$('book');if(b.hidden||!$('bk')){const h=mk('header','bh'),x=mk('button','','닫기'),g=mk('div','sg'),z=mk('button','aa','가'),e=mk('div','bk'),f=mk('footer','bf'),p=mk('button','','이전'),n=mk('span'),q=mk('button','','다음'),a=mk('button','hr');x.onclick=closeB;g.setAttribute('role','group');for(const t in KN2){const c=mk('button','',KN2[t]);c.dataset.k=t;c.onclick=()=>{if(t===bk)return;stopReading();if(t==='t')prime(nid(bv));else auto=false;openBook(bv,t)};g.append(c)}g.id='bg';z.setAttribute('aria-label','글자 크기 바꾸기');z.onclick=()=>{const n=pgs(),r=n>1?pgi()/(n-1):0;zi=(zi+1)%3;try{localStorage.setItem('life21-size',zi)}catch{}lay(r)};e.id='bk';e.tabIndex=0;e.addEventListener('scroll',foot,{passive:true});p.id='bp';n.id='bn';q.id='bx';a.id='ba';p.onclick=()=>turn(-1);q.onclick=()=>turn(1);a.append(svg(HP,2),'듣기');a.onclick=()=>toggleReading();h.append(x,g,z);f.append(p,n,q,a);b.replaceChildren(h,e,f);b.hidden=false}
  for(const c of $('bg').children){const on=c.dataset.k===k;c.classList.toggle('on',on);c.setAttribute('aria-pressed',on)}stopReading();
  const put=(f)=>{$('bk').replaceChildren(f);lay();$('bk').focus({preventScroll:true})},wait=t=>{const f=mk('div','fl'),w=mk('div','w',t);f.append(w);put(f);return w};const id=nid(v);let slow=setTimeout(()=>me===bt&&wait('불러오는 중입니다'),200);
  try{const r=k==='t'?{t:await tfile(id)}:(await nfile(id)).find(x=>x.id===id);clearTimeout(slow);if(me===bt){put(flow(v,k,r[k]));if(k==='t'&&auto)startReading();auto=false}}catch(x){clearTimeout(slow);if(me!==bt)return;const w=wait('글을 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.'),c=mk('button','','다시 불러오기');c.onclick=()=>openBook(v,k);w.append(c)}}
