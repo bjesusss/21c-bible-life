@@ -564,45 +564,85 @@ function nb(v,k){const b=mk('button','',KN2[k]);b.setAttribute('aria-label',`${v
 const rich=(e,t)=>{t.split('**').forEach((x,i)=>{if(x)e.append(i%2?mk('b','',x):x)});return e};
 function flow(v,k,B){const f=mk('div','fl');f.append(mk('p','k',`${D[v.k].name} ${/^\d/.test(v.n)?v.n+'강':'특별판'} · ${KN2[k]}`),mk('h2','',v.t),mk('p','m',(v.s?v.s+' · ':'')+v.d));const yl=vid(v,'vl');yl.append(play(),'영상 보기');f.append(yl);B.forEach(([t,x],i)=>{if(k==='o'&&i===0)return;if(k==='o'&&i===1)return f.append(rich(mk('p','key'),x));if(t==='H')f.append(mk('h3','',x));else if(t==='h')f.append(mk('h4','',x));else if(t==='p')f.append(rich(mk('p',x.startsWith('말씀: ')?'vs':''),x));else if(t==='u'||t==='o'){const l=mk(t+'l');x.forEach(y=>l.append(rich(mk('li'),y)));f.append(l)}else{const q=mk('table'),h=mk('thead'),b=mk('tbody');x.forEach((r,j)=>{const w=mk('tr');r.forEach(c=>w.append(rich(mk(j?'td':'th'),c)));(j?b:h).append(w)});q.append(h,b);f.append(q)}});return f}
 const pgs=()=>{const e=$('bk');return Math.max(1,+e.dataset.n||1)},pgi=()=>Math.round($('bk').scrollLeft/($('bk').clientWidth||1));
-const foot=()=>{const i=pgi(),n=pgs(),nx=ALL[ALL.indexOf(bv)+1],s=nx&&nx.k===bv.k;$('bn').textContent=`${Math.min(i+1,n)} / ${n}`;$('bp').disabled=i<1;$('bx').textContent=i>=n-1&&s?'다음 강의':'다음';$('bx').disabled=i>=n-1&&!s};addEventListener('pagehide',()=>hush());
+const foot=()=>{const i=pgi(),n=pgs(),nx=ALL[ALL.indexOf(bv)+1],s=nx&&nx.k===bv.k;$('bn').textContent=`${Math.min(i+1,n)} / ${n}`;$('bp').disabled=i<1;$('bx').textContent=i>=n-1&&s?'다음 강의':'다음';$('bx').disabled=i>=n-1&&!s};addEventListener('pagehide',()=>stopReading());
 function lay(at=0){const e=$('bk'),f=e.querySelector('.fl'),w=e.clientWidth;if(!f||!w)return;e.querySelectorAll('i').forEach(x=>x.remove());f.style.setProperty('--z',ZS[zi]);f.style.columnWidth=w-44+'px';f.style.width=w+'px';f.querySelectorAll('table').forEach(q=>{q.classList.remove('tt');if(q.getClientRects()[0]?.width>w-43)q.classList.add('tt')});const n=Math.max(1,Math.ceil((f.scrollWidth-22)/w));e.dataset.n=n;for(let i=0;i<n;i++){const m=mk('i');m.style.cssText=`left:${i*w}px;width:${w}px`;e.append(m)}e.scrollLeft=Math.round(at*(n-1))*w;foot()}
-const turn=d=>{if(pl)pl.g=-2;const e=$('bk'),i=pgi()+d;if(i>=pgs()){const nx=ALL[ALL.indexOf(bv)+1];if(nx&&nx.k===bv.k)openBook(nx,bk);return}if(i>=0)e.scrollTo({left:i*e.clientWidth,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
-/* 듣기: 클로드 안에서는 자연스러운 목소리(tts), 그 밖에서는 휴대폰에 든 한국어 목소리로 읽는다 */
-const HP='M4 15v-3a8 8 0 0 1 16 0v3M4 15a2 2 0 0 1 2-2h1v7H6a2 2 0 0 1-2-2zM20 15a2 2 0 0 0-2-2h-1v7h1a2 2 0 0 0 2-2z',PAU='M8 5v14M16 5v14';
-let tts=null,aud=false,pl=null,rate=1;const RT=[1,1.2,1.4,.8];try{const x=+localStorage.getItem('life21-rate');if(RT.includes(x))rate=x}catch{}
-try{window.claude?.use?.('tts').then(t=>{tts=t},()=>{})}catch{}
-const SS=window.speechSynthesis,koV=()=>{const a=(SS?.getVoices()||[]).filter(v=>/^ko/i.test(v.lang)),q=v=>/premium|프리미엄|enhanced|고품질|neural|natural|online/i.test(v.name+v.voiceURI)?2:/google|yuna|유나|sora/i.test(v.name)?1:0;return a.sort((x,y)=>q(y)-q(x))[0]};
-const prime=()=>{if(!tts&&SS)try{SS.resume();SS.speak(new SpeechSynthesisUtterance(' '))}catch{}}; // 아이폰은 누른 순간에 소리를 한 번 열어 두어야 한다
-// 오디오: 영상 강의의 실제 소리. 유튜브를 앱 안에서 틀 수 있는 내 홈페이지 주소에서만 보인다
+const turn=d=>{stopReading();const e=$('bk'),i=pgi()+d;if(i>=pgs()){const nx=ALL[ALL.indexOf(bv)+1];if(nx&&nx.k===bv.k)openBook(nx,bk);return}if(i>=0)e.scrollTo({left:i*e.clientWidth,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
+/* 한국어 낭독: 기존 엔진을 제거하고 브라우저 음성 합성으로 통일 */
+const HP='M4 15v-3a8 8 0 0 1 16 0v3M4 15a2 2 0 0 1 2-2h1v7H6a2 2 0 0 1-2-2zM20 15a2 2 0 0 0-2-2h-1v7h1a2 2 0 0 0 2-2z';
+const SS=window.speechSynthesis;
+let reader={state:'idle',chunks:[],index:0,token:0};
+const readClean=t=>String(t||'').replace(/\s+/g,' ').trim();
+function readText(){
+ const f=$('bk')?.querySelector('.fl');if(!f)return'';
+ const c=f.cloneNode(true);
+ c.querySelectorAll('.k,.m,.vl,.vs,.w,i,button,a,script,style').forEach(e=>e.remove());
+ return readClean(c.innerText||c.textContent);
+}
+function readChunks(t){return t.match(/[^.!?。！？\n]+[.!?。！？]?/g)?.map(x=>readClean(x)).filter(x=>x.length>1)||[]}
+function readVoice(){const a=SS?.getVoices?.()||[];return a.find(v=>/^ko[-_]/i.test(v.lang))||a.find(v=>/^ko/i.test(v.lang))}
+function updateReadButton(){
+ const b=$('ba');if(!b)return;
+ const label=reader.state==='speaking'?'멈춤':reader.state==='paused'?'이어듣기':'듣기';
+ b.replaceChildren(svg(HP,2),label);b.setAttribute('aria-label',label);
+}
+function stopReading(){
+ reader.token++;if(SS)try{SS.cancel()}catch{}
+ reader={state:'idle',chunks:[],index:0,token:reader.token};
+ $('pb')?.remove();document.querySelector('.bf')?.removeAttribute('hidden');updateReadButton();
+}
+function showReadControls(){
+ const bf=document.querySelector('.bf');if(!bf)return;bf.hidden=true;
+ const bar=mk('div','pb'),toggle=mk('button'),info=mk('div'),progress=mk('progress'),stop=mk('button');
+ bar.id='pb';progress.id='pp';progress.max=1;progress.value=0;progress.setAttribute('aria-label','낭독 진행률');
+ stop.textContent='×';stop.setAttribute('aria-label','낭독 종료');
+ info.append('낭독 준비 중',progress);toggle.onclick=toggleReading;stop.onclick=stopReading;
+ bar.append(toggle,info,stop);bf.after(bar);updateReadControls();
+}
+function updateReadControls(){
+ const bar=$('pb');if(!bar)return;
+ const toggle=bar.querySelector('button'),info=bar.querySelector('div'),progress=$('pp');
+ if(toggle){toggle.textContent=reader.state==='speaking'?'Ⅱ':reader.state==='paused'?'▶':'듣기';toggle.setAttribute('aria-label',reader.state==='speaking'?'잠시 멈추기':'이어 듣기')}
+ if(info?.firstChild)info.firstChild.textContent=reader.state==='paused'?'낭독 일시정지':'낭독 중 '+Math.min(reader.index+1,reader.chunks.length)+' / '+reader.chunks.length;
+ if(progress)progress.value=reader.chunks.length?reader.index/reader.chunks.length:0;
+ updateReadButton();
+}
+function speakReadChunk(token){
+ if(reader.token!==token||reader.state!=='speaking')return;
+ if(reader.index>=reader.chunks.length){stopReading();toast('낭독을 마쳤습니다');return}
+ const u=new SpeechSynthesisUtterance(reader.chunks[reader.index]);u.lang='ko-KR';u.rate=0.95;
+ const v=readVoice();if(v)u.voice=v;
+ u.onstart=()=>{if(reader.token===token)updateReadControls()};
+ u.onend=()=>{if(reader.token!==token)return;reader.index++;updateReadControls();speakReadChunk(token)};
+ u.onerror=e=>{if(reader.token!==token||/interrupted|canceled/.test(e.error||''))return;stopReading();toast('음성 낭독을 시작하지 못했습니다. 다시 눌러 주세요.')};
+ SS.speak(u);
+}
+function startReading(){
+ stopReading();
+ if(!SS||typeof SpeechSynthesisUtterance==='undefined'){toast('이 브라우저에서는 음성 낭독을 지원하지 않습니다');return}
+ const t=readText();if(!t){toast('읽을 강의 본문이 없습니다');return}
+ const chunks=readChunks(t);if(!chunks.length){toast('읽을 문장을 찾지 못했습니다');return}
+ shutYt();reader={state:'speaking',chunks,index:0,token:reader.token+1};
+ showReadControls();speakReadChunk(reader.token);
+}
+function toggleReading(){
+ if(reader.state==='idle'){startReading();return}
+ if(reader.state==='speaking'){reader.state='paused';try{SS.pause()}catch{}}
+ else{reader.state='speaking';try{SS.resume()}catch{}}
+ updateReadControls();
+}
 function ab(v){if(!SITE)return'';const a=vid(v,'au');a.setAttribute('aria-label',v.t+' 강의 오디오로 듣기');a.append('오디오');return a}
-// 귀로 듣기 좋게: 괄호 속 구절 번호는 빼고, 줄표는 말로 바꾼다
-const say1=t=>t.replace(/\*\*/g,'').replace(/\s*\([^()]*\d+(?::\d+|장|편)[^()]*\)/g,'').replace(/^\d+\.\s*/,'').replace(/(\d+)\s*[–-]\s*(\d+)/g,'$1에서 $2').replace(/[‘’“”]/g,'').replace(/\s+/g,' ').trim();
-function script(){const f=$('bk').querySelector('.fl'),L=[];for(const e of f.children){if(e.matches('.k,.m,.vl,.vs,.w,i'))continue;if(e.tagName==='H2'){L.push([e,`${D[bv.k].name} ${/^\d/.test(bv.n)?bv.n+'강':'특별판'}. ${say1(bv.t)}.`]);continue}if(/^[UO]L$/.test(e.tagName))for(const x of e.children)L.push([x,say1(x.textContent)]);else if(e.tagName==='TABLE'){const H=[...e.tHead.rows[0].cells].map(c=>say1(c.textContent));for(const r of e.tBodies[0].rows)L.push([r,say1([...r.cells].map((c,i)=>i?`${H[i]}, ${say1(c.textContent)}`:say1(c.textContent)).join('. '))+'.'])}else if(/^함께 읽을 말씀/.test(e.textContent))break;else L.push([e,say1(e.textContent)])}return L.filter(x=>/[가-힣]/.test(x[1])).flatMap(([e,t])=>{const a=[];while(t.length>900){const i=t.lastIndexOf('. ',900);a.push([e,t.slice(0,i<200?900:i+1)]);t=t.slice(i<200?900:i+1).trim()}return[...a,[e,t]]})}
-function hush(){const p=pl;pl=null;if(p){clearInterval(p.t);try{p.x?p.x.stop():SS.cancel()}catch{}}$('bk')?.querySelectorAll('.rd').forEach(e=>e.classList.remove('rd'));$('pb')?.remove();document.querySelector('.bf')?.removeAttribute('hidden')}
-function at(p,i){if(pl!==p||!p.L[i])return;p.i=i;p.ms=0;const e=p.L[i][0];$('bk').querySelectorAll('.rd').forEach(x=>x!==e&&x.classList.remove('rd'));e.classList.add('rd');follow(p);$('pp').value=(i+1)/p.L.length}
-// 읽는 문단이 다음 쪽으로 넘어가면 책장도 따라 넘어간다
-function follow(p){const b=$('bk'),W=b.clientWidth,o=b.getBoundingClientRect().left,[e,t]=p.L[p.i],R=[...e.getClientRects()].filter(r=>r.height>2);if(!R.length)return;const sum=R.reduce((a,r)=>a+r.height,0),k=Math.min(.999,p.ms/(t.length*165/rate+400));let c=0,q=R[0];for(const r of R){q=r;c+=r.height/sum;if(k<c)break}const g=Math.floor((q.left-o+b.scrollLeft+2)/W);if(g!==p.g){p.g=g;b.scrollTo({left:g*W,behavior:'smooth'})}}
-function listen(from=0){hush();shutYt();const L=script();if(!L.length)return;const v=koV(),x=tts;if(!x&&!SS)return toast('이 휴대폰 화면에서는 소리로 읽을 수 없습니다');const p=pl={L,i:from,ms:0,g:-1,x,on:true};
- const b=mk('div','pb'),a=mk('button'),m=mk('div','',KN2[bk]+' 듣는 중'),g=mk('progress'),s=mk('button','',rate+'배'),z=mk('button');b.id='pb';g.id='pp';g.max=1;g.setAttribute('aria-label','들은 만큼');m.append(g);z.append(svg('M6 6l12 12M18 6L6 18'));z.setAttribute('aria-label','그만 듣기');z.onclick=hush;const ic=()=>{a.replaceChildren(svg(p.on?PAU:'M8 5.5v13l10-6.5z',p.on?3.4:2.4));a.setAttribute('aria-label',p.on?'잠시 멈추기':'이어 듣기');m.firstChild.textContent=KN2[bk]+(p.on?' 듣는 중':' 멈춤')};ic();
- a.onclick=()=>{p.on=!p.on;try{if(p.x)p.on?p.x.resume():p.x.pause();else if(p.on)run(p.i);else{p.n=(p.n||0)+1;SS.cancel()}}catch{}ic()};s.setAttribute('aria-label','읽는 빠르기');s.onclick=()=>{rate=RT[(RT.indexOf(rate)+1)%RT.length];s.textContent=rate+'배';try{localStorage.setItem('life21-rate',rate)}catch{}if(p.x)p.x.setRate?.(rate);else if(p.on)run(p.i)};b.append(a,m,s,z);
- const bf=document.querySelector('.bf');bf.hidden=true;bf.after(b);p.t=setInterval(()=>{if(pl===p&&p.on){p.ms+=300;follow(p)}},300);
- const end=ok=>{if(pl!==p)return;hush();if(ok)toast(ALL[ALL.indexOf(bv)+1]?.k===bv.k?'다 들었습니다. 다음 강의도 들어 보세요':'이 과정을 마지막까지 들었습니다')};
- const bad=c=>{if(pl!==p)return;hush();toast({rate_limited:'잠시 뒤에 다시 들어 주세요',not_granted:'소리 읽기가 꺼져 있습니다',busy:'다른 소리가 끝난 뒤에 들어 주세요'}[c]||'소리를 내지 못했습니다. 다시 눌러 주세요')};
- // 휴대폰 목소리: 문단마다 차례로 읽는다
- const run=i=>{const me=p.n=(p.n||0)+1;SS.cancel();const go=i=>{if(pl!==p||me!==p.n)return;if(i>=L.length)return end(true);const u=p.u=new SpeechSynthesisUtterance(L[i][1]),w=koV();u.lang='ko-KR';if(w)u.voice=w;u.rate=rate;u.onstart=()=>me===p.n&&at(p,i);u.onend=()=>me===p.n&&go(i+1);u.onerror=e=>me===p.n&&!/interrupted|canceled/.test(e.error)&&bad(e.error);SS.speak(u)};setTimeout(()=>go(i),60)};
- at(p,from);if(x){const off=x.onLine?.(({line,id})=>{if(pl===p)at(p,id!=null?+id:line+from)});x.speak(L.slice(from).map(([,t],i)=>({text:t,language:'ko',rate,id:String(i+from)}))).then(()=>end(true),e=>{if(pl===p&&/^(rate_limited|unavailable)$/.test(e?.code)&&SS&&koV()){p.x=null;if(p.on)run(p.i);return}bad(e?.code)}).finally(()=>{try{typeof off==='function'&&off()}catch{}})}else run(from)}
 /* 내 홈페이지 주소에서는 유튜브로 나가지 않고 앱 안에서 바로 재생한다. 클로드 안에서는 다른 사이트의 재생 창이 막혀 있어 링크로 연다 */
 const SITE=self===top&&/^https?:$/.test(location.protocol)&&!/claude|anthropic/.test(location.hostname);
 function shutYt(){const e=$('yt');if(!e)return;e.remove();if(document.body.classList.contains('dk')){document.body.classList.remove('dk');relay()}}
 const relay=()=>{if(!$('book').hidden){const n=pgs();lay(n>1?pgi()/(n-1):0)}};
-function playYt(q,t,small){hush();shutYt();const e=mk('section',small?'':'v'),h=mk('div'),f=mk('iframe'),x=mk('button','','닫기');e.id='yt';e.setAttribute('aria-label',t);f.src=`https://www.youtube.com/embed/${q}${q.includes('?')?'&':'?'}autoplay=1&playsinline=1&rel=0`;f.title=t;f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.allowFullscreen=true;f.referrerPolicy='strict-origin-when-cross-origin';x.onclick=shutYt;h.append(mk('b','',t),x);e.append(h,f);document.body.append(e);if(small){document.body.classList.add('dk');relay()}else x.focus()}
+function playYt(q,t,small){stopReading();shutYt();const e=mk('section',small?'':'v'),h=mk('div'),f=mk('iframe'),x=mk('button','','닫기');e.id='yt';e.setAttribute('aria-label',t);f.src=`https://www.youtube.com/embed/${q}${q.includes('?')?'&':'?'}autoplay=1&playsinline=1&rel=0`;f.title=t;f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.allowFullscreen=true;f.referrerPolicy='strict-origin-when-cross-origin';x.onclick=shutYt;h.append(mk('b','',t),x);e.append(h,f);document.body.append(e);if(small){document.body.classList.add('dk');relay()}else x.focus()}
 if(SITE){for(const u of['https://www.youtube.com','https://i.ytimg.com']){const l=mk('link');l.rel='preconnect';l.href=u;document.head.append(l)}
  addEventListener('keydown',e=>e.key==='Escape'&&shutYt());
  document.addEventListener('click',e=>{const a=e.target.closest?.('a[href]');if(!a||a.classList.contains('big'))return;const u=new URL(a.href);if(!/(^|\.)youtube\.com$/.test(u.hostname))return;const id=u.searchParams.get('v'),ls=u.searchParams.get('list');if(!id&&!(ls&&u.pathname==='/playlist'))return;e.preventDefault();const v=id&&ALL.find(v=>v.id===id),au=a.classList.contains('au');playYt(id||'videoseries?list='+ls,v?v.t:a.textContent.trim(),au);if(au&&v){inside=true;location.hash=`note-${nid(v)}-s`}},true)}
-async function openBook(v,k){bv=v;bk=k;const me=++bt,b=$('book');if(b.hidden||!$('bk')){const h=mk('header','bh'),x=mk('button','','닫기'),g=mk('div','sg'),z=mk('button','aa','가'),e=mk('div','bk'),f=mk('footer','bf'),p=mk('button','','이전'),n=mk('span'),q=mk('button','','다음'),a=mk('button','hr');x.onclick=closeB;g.setAttribute('role','group');for(const t in KN2){const c=mk('button','',KN2[t]);c.dataset.k=t;c.onclick=()=>{if(t===bk)return;aud=!!pl;if(aud)prime();openBook(bv,t)};g.append(c)}g.id='bg';z.setAttribute('aria-label','글자 크기 바꾸기');z.onclick=()=>{const n=pgs(),r=n>1?pgi()/(n-1):0;zi=(zi+1)%3;try{localStorage.setItem('life21-size',zi)}catch{}lay(r)};e.id='bk';e.tabIndex=0;e.addEventListener('scroll',foot,{passive:true});p.id='bp';n.id='bn';q.id='bx';a.id='ba';p.onclick=()=>turn(-1);q.onclick=()=>turn(1);a.append(svg(HP,2),'듣기');a.onclick=()=>{prime();listen()};h.append(x,g,z);f.append(p,n,q,a);b.replaceChildren(h,e,f);b.hidden=false}
- for(const c of $('bg').children){const on=c.dataset.k===k;c.classList.toggle('on',on);c.setAttribute('aria-pressed',on)}const go=aud;aud=false;hush();
+async function openBook(v,k){bv=v;bk=k;const me=++bt,b=$('book');if(b.hidden||!$('bk')){const h=mk('header','bh'),x=mk('button','','닫기'),g=mk('div','sg'),z=mk('button','aa','가'),e=mk('div','bk'),f=mk('footer','bf'),p=mk('button','','이전'),n=mk('span'),q=mk('button','','다음'),a=mk('button','hr');x.onclick=closeB;g.setAttribute('role','group');for(const t in KN2){const c=mk('button','',KN2[t]);c.dataset.k=t;c.onclick=()=>{if(t===bk)return;stopReading();openBook(bv,t)};g.append(c)}g.id='bg';z.setAttribute('aria-label','글자 크기 바꾸기');z.onclick=()=>{const n=pgs(),r=n>1?pgi()/(n-1):0;zi=(zi+1)%3;try{localStorage.setItem('life21-size',zi)}catch{}lay(r)};e.id='bk';e.tabIndex=0;e.addEventListener('scroll',foot,{passive:true});p.id='bp';n.id='bn';q.id='bx';a.id='ba';p.onclick=()=>turn(-1);q.onclick=()=>turn(1);a.append(svg(HP,2),'듣기');a.onclick=()=>toggleReading();h.append(x,g,z);f.append(p,n,q,a);b.replaceChildren(h,e,f);b.hidden=false}
+ for(const c of $('bg').children){const on=c.dataset.k===k;c.classList.toggle('on',on);c.setAttribute('aria-pressed',on)}stopReading();
  const put=(f)=>{$('bk').replaceChildren(f);lay();$('bk').focus({preventScroll:true})},wait=t=>{const f=mk('div','fl'),w=mk('div','w',t);f.append(w);put(f);return w};const id=nid(v);let slow=setTimeout(()=>me===bt&&wait('불러오는 중입니다'),200);
- try{const r=(await nfile(id)).find(x=>x.id===id);clearTimeout(slow);if(me===bt){put(flow(v,k,r[k]));if(go)listen()}}catch{clearTimeout(slow);if(me!==bt)return;const w=wait('글을 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.'),c=mk('button','','다시 불러오기');c.onclick=()=>openBook(v,k);w.append(c)}}
+ try{const r=(await nfile(id)).find(x=>x.id===id);clearTimeout(slow);if(me===bt){put(flow(v,k,r[k]));}}catch{clearTimeout(slow);if(me!==bt)return;const w=wait('글을 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.'),c=mk('button','','다시 불러오기');c.onclick=()=>openBook(v,k);w.append(c)}}
 function closeB(){const h=location.hash;if(!/^#note-/.test(h))return void($('book').hidden=true);location.replace('#'+base);sync()}
 addEventListener('keydown',e=>{if($('book').hidden)return;if(e.key==='ArrowRight')turn(1);else if(e.key==='ArrowLeft')turn(-1);else if(e.key==='Escape')closeB();else return;e.preventDefault();e.stopImmediatePropagation()},true);
 /* 복사와 코드 */
@@ -615,7 +655,7 @@ for(const k in D){const b=mk('button');b.innerHTML=S[k]();b.append(mk('b','',D[k
 const TABS=['way','read','qt','lec'],MAIN=['way','read','qt','lec'];for(const k of TABS){const a=mk('a');a.href='#'+k;a.dataset.k=k;a.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${IC[k]}"/></svg>`;a.append(mk('span','',T[k]));if(k==='qt')a.onclick=()=>{qk=null;qf='a';if(location.hash==='#qt')drawQt()};$('tb').append(a)}
 let drawn=null;function route(){let h=location.hash.slice(1);const nm=h.match(/^note-((?:os|kn|wk|pr)(?:\d{3}|sp))-([so])$/),nv=nm&&NV.get(nm[1]);
  if(nv){if(drawn===null){base='lec-'+nv.k;inside=false;screen1(base)}else base=drawn;return void openBook(nv,nm[2])}
- if(!$('book').hidden){$('book').hidden=true;bt++;aud=false;hush();if(h===drawn)return}screen1(h)}
+ if(!$('book').hidden){$('book').hidden=true;bt++;stopReading();if(h===drawn)return}screen1(h)}
 function screen1(h){drawn=h;newDay();let tab=TABS.includes(h)?h:'way';$('sheet').hidden=true;V=null;$('list').hidden=true;
  if(h.startsWith('lec-')&&D[h.slice(4)]){const k=h.slice(4);tab='lec';openList({kind:'lec',name:D[k].name,items:()=>D[k].items,jump:k==='onestory'})}else if(h==='series'){tab='lec';openList({kind:'ser',name:'말씀 시리즈',items:()=>SR})}else if(/^stage-[1-9]$/.test(h)){const z=ST[h.slice(6)-1];tab='way';openList({kind:'stage',name:z[2],items:()=>OS.slice(z[0]-1,z[1])});const i=nextN()-z[0];if(i>0&&i<=z[1]-z[0]){page=Math.floor(i/per);draw()}}else if(h==='qtlog'){tab='qt';openList({kind:'qt',name:'지난 큐티',items:qts})}else if(h==='mine'){tab='way';openList({kind:'mine',name:'나의 이야기',items:()=>OS.filter(v=>W.log[v.n])})}else for(const m of MAIN)$(m).hidden=m!==tab;
  for(const a of $('tb').children){const on=a.dataset.k===tab;a.classList.toggle('on',on);on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')}if(!V){if(tab==='way')drawMap();if(tab==='qt')drawQt();if(tab==='read'){sd=0;rm='today';drawRead()}}}
