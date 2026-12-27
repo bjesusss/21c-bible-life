@@ -64,7 +64,7 @@ a,button{touch-action:manipulation}#yt{position:fixed;z-index:90;left:0;right:0;
 .g svg.sc{position:absolute;inset:0;width:100%;height:100%}.g button::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 24%,rgba(0,0,0,.7))}.g button>:not(svg){position:relative;z-index:1}.g b{font-size:20px;line-height:1.2;letter-spacing:-.035em}.g span{font-size:15px}
 .ln{flex:none;display:flex;background:var(--card);border-radius:16px}.ln a{flex:1;min-height:50px;display:grid;place-items:center;font-size:15px;font-weight:600;color:var(--acc)}.ln a+a{border-left:.5px solid var(--line)}
 </style><header><h1>강의</h1><p class="sub">보고 싶은 강의를 골라 보세요</p></header><div class="g" id="g"></div>
-<nav class="ln" aria-label="실황 강의"><a href="#hana">하나교회 실황 강의 14강</a></nav>
+<nav class="ln" aria-label="실황 강의"><a href="#hana">원스토리 실황 14강</a></nav>
 <nav class="ln" aria-label="바로가기"><a href="https://21cbiblelife.com/%ec%84%b1%ea%b2%bd%ed%9b%88%eb%a0%a8%eb%b0%98-2-3/" target="_blank" rel="noopener">현장강의</a><a href="#series">시리즈</a><a href="https://www.youtube.com/@21cbiblelife" target="_blank" rel="noopener">유튜브</a><a href="https://www.cts.tv/mission300/detail_mission/433/5380" target="_blank" rel="noopener">CTS TV</a></nav></main>
 <main id="list" hidden><style>
 .lh{display:flex;align-items:center;gap:4px}.lh button{width:40px;height:44px;margin-left:-10px;color:var(--acc);display:grid;place-items:center}.lh h1{font-size:25px;flex:1}.lh span{color:var(--sub);font-size:15px}#list .f{display:flex;gap:8px}#list .f input{flex:1}#list .f select{flex:0 0 44%}
@@ -490,14 +490,14 @@ const SR=`산상수훈 시리즈|마태복음 5-7장|PLpelgjeIq9VU9C8DfU0RMAIkZe
 성경적 기도|강의|PLESzaYGA2ktc
 시초성말 서론|강의|PLpelgjeIq9VULB0Z7AYaiFEUYNrWacKbV
 본향 4차 말씀사경회|사경회|PLJMCnPwObw2g
-하나교회 실황 (2026년 10월)|사경회|PLEhO63CBDPyo
+원스토리 실황 (2026년 10월)|사경회|PLEhO63CBDPyo
 2026년 서울 영동 말씀 사경회|사경회|PLpelgjeIq9VUuRRazT8cku02YMHRvBCVM
 말씀 사경회 (열린문교회)|사경회|PLpelgjeIq9VVf9eBdf3dBJS_fIDnhmS4z
 말씀 영상|영상 모음|PLpelgjeIq9VWKwRpvpoANDw3u5-KujZrz
 새번역 성경 읽기|영상 모음|PLGDBYNaZA-CY
 CTS 말씀 식당|방송|PLILYPj76cPM4
 One Story 쇼츠|1분 영상|PLpelgjeIq9VXjWzFsl7jvKpSAzLAMoOMJ`.split('\n').map((l,i)=>{const[t,s,p]=l.split('|');return{n:String(i+1),t,s,p}});
-// 하나교회 실황 강의(2026년 10월 서울 말씀사경회): 날|강|길이(분)|영상
+// 원스토리 실황(2026년 10월 서울 말씀사경회): 날|강|길이(분)|영상
 const HN=`첫째 날|1|71|sdX2aelMGHI
 첫째 날|2|98|CE3xQfvZr6A
 첫째 날|3|85|zaGcifQMjgg
@@ -674,7 +674,7 @@ function drawQt(){const t0=td0(),k0=iso(t0);qk??=k0;const n=Date.parse(qk)/DAY,n
 /* 목록 공용 */
 let V=null,page=0,per=1;const sel=mk('select');sel.id='jump';sel.setAttribute('aria-label','성경 바로가기');for(const[n,t]of JUMP){const o=mk('option','',t);o.value=n;sel.append(o)}$('fbox').append(sel);
 const lab=v=>/^\d/.test(v.n)?v.n+'강':v.n;
-function row(v){if(V.kind==='qt'){const b=mk('button','r');b.append(txt(v.a||'읽었습니다',v.t));b.onclick=()=>{qk=v.k;location.hash='qt'};return b}if(V.kind==='ser'){const a=mk('a','r');a.href='https://www.youtube.com/'+(v.id?'watch?v='+v.id:'playlist?list='+v.p);if(v.id)a.dataset.t='하나교회 실황 '+v.t;a.target='_blank';a.rel='noopener';a.append(mk('span','n',v.n),txt(v.t,v.s),play());return a}if(V.kind==='lec'){const e=mk('div','r rl'),t=mk('div','t'),b=mk('div','rb'),a=vid(v);t.append(mk('span','n',lab(v)),mk('b','',v.t));t.append(mk('small','',(v.s?v.s+' · ':'')+v.d));a.append('영상');a.setAttribute('aria-label',v.t+' 영상 보기');b.append(a,ab(v),nb(v,'s'),nb(v,'o'),nb(v,'t'));e.append(t,b);return e}
+function row(v){if(V.kind==='qt'){const b=mk('button','r');b.append(txt(v.a||'읽었습니다',v.t));b.onclick=()=>{qk=v.k;location.hash='qt'};return b}if(V.kind==='ser'){const a=mk('a','r');a.href='https://www.youtube.com/'+(v.id?'watch?v='+v.id:'playlist?list='+v.p);if(v.id)a.dataset.t='원스토리 실황 '+v.t;a.target='_blank';a.rel='noopener';a.append(mk('span','n',v.n),txt(v.t,v.s),play());return a}if(V.kind==='lec'){const e=mk('div','r rl'),t=mk('div','t'),b=mk('div','rb'),a=vid(v);t.append(mk('span','n',lab(v)),mk('b','',v.t));t.append(mk('small','',(v.s?v.s+' · ':'')+v.d));a.append('영상');a.setAttribute('aria-label',v.t+' 영상 보기');b.append(a,ab(v),nb(v,'s'),nb(v,'o'),nb(v,'t'));e.append(t,b);return e}
  const n=v.i,l=rec(v.k).log[n],b=mk('button','r'+(l&&V.kind!=='mine'?' on':''));b.append(mk('span','n',n),V.kind==='mine'?txt(l.a,`${D[v.k].name} · ${v.t}`):txt(v.t,l?l.a:v.s||v.d));b.onclick=()=>{if(v.k!==SK){setS(v.k);W.sr=v.k;save()}step(n)};return b}
 function txt(a,b){const t=mk('span','t');t.append(mk('b','',a),mk('small','',b));return t}
 function draw(){if(!V)return;const w=$('q').value.replace(/\s/g,'').toLowerCase(),all=V.items(),f=w?all.filter(v=>(lab(v)+v.t+v.s).replace(/\s/g,'').toLowerCase().includes(w)):all,h=$('rows').clientHeight;per=Math.max(1,Math.floor(h/(V.kind==='lec'?104:68)));const n=Math.max(1,Math.ceil(f.length/per));page=Math.min(Math.max(page,0),n-1);const part=f.slice(page*per,page*per+per);
@@ -807,7 +807,7 @@ let drawn=null;function route(){let h=location.hash.slice(1);const nm=h.match(/^
  if(nv){if(drawn===null){base='lec-'+nv.k;inside=false;screen1(base)}else base=drawn;return void openBook(nv,nm[2])}
  if(!$('book').hidden){$('book').hidden=true;bt++;stopReading();if(h===drawn)return}screen1(h)}
 function screen1(h){drawn=h;newDay();let sg0,tab=TABS.includes(h)?h:'way';$('sheet').hidden=true;V=null;$('list').hidden=true;
- if(h.startsWith('lec-')&&D[h.slice(4)]){const k=h.slice(4);tab='lec';openList({kind:'lec',name:D[k].name,items:()=>D[k].all,jump:k==='onestory'})}else if(h==='hana'){tab='lec';openList({kind:'ser',name:'하나교회 실황',unit:'강',items:()=>HN})}else if(h==='series'){tab='lec';openList({kind:'ser',name:'말씀 시리즈',items:()=>SR})}else if(sg0=h.match(/^stage-(?:([a-z]+)-)?([1-9])$/),sg0&&STS[sg0[1]||'onestory']?.[sg0[2]-1]){const k=sg0[1]||'onestory';if(k!==SK){setS(k);W.sr=k;save()}const z=ST[sg0[2]-1];tab='way';openList({kind:'stage',name:z[2],items:()=>OS.slice(z[0]-1,z[1])});const i=nextN()-z[0];if(i>0&&i<=z[1]-z[0]){page=Math.floor(i/per);draw()}}else if(h==='qtlog'){tab='qt';openList({kind:'qt',name:'지난 큐티',items:qts})}else if(h==='mine'){tab='way';openList({kind:'mine',name:'나의 이야기',items:walked})}else for(const m of MAIN)$(m).hidden=m!==tab;
+ if(h.startsWith('lec-')&&D[h.slice(4)]){const k=h.slice(4);tab='lec';openList({kind:'lec',name:D[k].name,items:()=>D[k].all,jump:k==='onestory'})}else if(h==='hana'){tab='lec';openList({kind:'ser',name:'원스토리 실황',unit:'강',items:()=>HN})}else if(h==='series'){tab='lec';openList({kind:'ser',name:'말씀 시리즈',items:()=>SR})}else if(sg0=h.match(/^stage-(?:([a-z]+)-)?([1-9])$/),sg0&&STS[sg0[1]||'onestory']?.[sg0[2]-1]){const k=sg0[1]||'onestory';if(k!==SK){setS(k);W.sr=k;save()}const z=ST[sg0[2]-1];tab='way';openList({kind:'stage',name:z[2],items:()=>OS.slice(z[0]-1,z[1])});const i=nextN()-z[0];if(i>0&&i<=z[1]-z[0]){page=Math.floor(i/per);draw()}}else if(h==='qtlog'){tab='qt';openList({kind:'qt',name:'지난 큐티',items:qts})}else if(h==='mine'){tab='way';openList({kind:'mine',name:'나의 이야기',items:walked})}else for(const m of MAIN)$(m).hidden=m!==tab;
  for(const a of $('tb').children){const on=a.dataset.k===tab;a.classList.toggle('on',on);on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')}if(!V){if(tab==='way')drawMap();if(tab==='qt')drawQt();if(tab==='read'){sd=0;rm='today';drawRead()}}}
 // 누르는 즉시 화면을 바꾼다: 주소가 바뀌었다는 알림을 기다리지 않는다
 let last=location.hash;function sync(){if(location.hash!==last){last=location.hash;route()}}addEventListener('hashchange',sync);
