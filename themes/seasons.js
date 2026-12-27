@@ -35,5 +35,5 @@ onestory:{sky:'#6f97d2,#a9bfe8 26%,#e9c6df 52%,#fbdcd6 74%,#fdeccf',bg:'spring',
 prayer:{sky:'#1b86c4,#53b3dc 34%,#a5dcdc 62%,#fdf0b4',bg:'summer',ic:['sun','spring','wheat','palm','fig','boat'],end:'여름',ink:'#5a3a10'},
 knowledge:{sky:'#4b2a52,#8c4354 26%,#d06a48 52%,#f3a650 76%,#fbd58c',bg:'autumn',ic:['grape','leaf','pome','olive','booth'],end:'가을',ink:'#ffe7bd'},
 walk:{sky:'#0f1f4a,#274680 30%,#5d86b8 60%,#a9c9e4 84%,#dcebf6',bg:'winter',ic:['star','coat','candle','snowm','cedar','house','fire','moon','flake'],end:'겨울',ink:'#27456e'}});
-// 시리즈가 아닌 화면에도 한 계절씩: 통독 여름, 큐티 봄, 강의 가을, 실황과 나의 이야기 겨울
-Object.assign(PLACE,{read:PLACE.prayer,qt:PLACE.onestory,lec:PLACE.knowledge,list:PLACE.walk});
+// 나의 이야기는 겨울 길
+PLACE.list=PLACE.walk;
