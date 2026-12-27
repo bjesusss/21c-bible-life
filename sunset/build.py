@@ -24,6 +24,13 @@ swap("V.kind==='lec'?104:68", "V.kind==='lec'?114:68")
 swap('const top=38,', 'const top=86,')
 swap("g0.style.top='7px'", "g0.style.top='56px'")
 swap('d="M${P0[0]} 30L', 'd="M${P0[0]} 78L')
+# 시리즈마다 다른 배경과 둥근 그림(places.js)을 여정 지도에 넣는다
+a, b = page.index('${Array.from({length:26},(_,i)=>`<circle cx="${(i*71)%w}"'), page.index('<path d="M${P0[0]} 78L')
+page = page[:a] + '${look()?scape(w,h,look()):`' + page[a:b] + '`}' + page[b:]
+swap('<svg x="${p[0]-14*fr}" y="${p[1]-14*fr}"', '${look()?medal(look().ic[i],p[0],p[1],fr):`<svg x="${p[0]-14*fr}" y="${p[1]-14*fr}"')
+swap("${FT[z[9]]('m'+i)}</g></svg>`", "${FT[z[9]]('m'+i)}</g></svg>`}`")
+swap("mk('b','hm','본향')", "mk('b','hm',look()?.end||'본향')")
+swap('/* 여정 지도 */', (here / 'places.js').read_text(encoding='utf-8') + '/* 여정 지도 */')
 # 원래 화면마다 붙은 <style>보다 뒤에 와야 이 버전의 모양이 이긴다
 swap('<nav class="tb"', '<style>\n' + (here / 'theme.css').read_text(encoding='utf-8') + '</style>\n<nav class="tb"')
 swap('/* 복사와 코드 */', (here / 'theme.js').read_text(encoding='utf-8') + '/* 복사와 코드 */')

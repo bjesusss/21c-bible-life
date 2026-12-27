@@ -40,3 +40,6 @@
 @media(max-height:700px){#way,#read,#read .rv,#qt,#lec{gap:9px}.act>*{height:44px}.go1{min-height:62px;padding-top:7px;padding-bottom:7px}#qgo{gap:8px}#qgo .act>*{height:40px}main{padding-top:6px;padding-bottom:9px}}
 @media(max-height:600px){#qt #qhe.box{min-height:112px}}
 .tl.sun .r b{-webkit-line-clamp:1}
+#map.sc path[stroke-opacity]{stroke-opacity:.55}
+.tm.sc path[stroke-opacity]{stroke-opacity:.55}
+#book.sc .bh::before{display:none}
