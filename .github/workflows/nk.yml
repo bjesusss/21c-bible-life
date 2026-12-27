@@ -1,0 +1,24 @@
+name: 새번역 낭독 확인
+on:
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+  push:
+    paths: ['.github/nk.py', '.github/workflows/nk.yml']
+permissions:
+  contents: write
+concurrency: nk
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 .github/nk.py
+      - run: |
+          git diff --quiet nk.json && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "새번역 낭독 목록 업데이트" nk.json
+          for i in 1 2 3; do git push && exit 0; git pull --rebase -q; done
+          exit 1
