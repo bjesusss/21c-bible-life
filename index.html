@@ -77,7 +77,7 @@ a,button{touch-action:manipulation}#yt{position:fixed;z-index:90;left:0;right:0;
 #sheet .off{background:var(--fill);color:var(--sub)}.nt{margin:-3px 4px 2px;color:var(--sub);font-size:14.500px;line-height:1.45}.lk{display:flex;align-items:center;justify-content:center;gap:5px;min-height:44px;color:var(--acc);font-weight:600}
 #toast{position:absolute;z-index:20;left:50%;bottom:86px;transform:translateX(-50%);width:max-content;max-width:88%;padding:12px 18px;border-radius:18px;background:#22262b;color:#fff;font-size:15px;text-align:center;opacity:0;pointer-events:none;transition:opacity .25s}#toast.on{opacity:1}
 .rl{flex-direction:column;align-items:stretch;justify-content:center;gap:7px;padding:0 12px}.rl .t{flex:none;display:flex;gap:8px;align-items:baseline}.rl .t b{-webkit-line-clamp:1;flex:0 1 auto}.rl .t small{flex:1 1 0;min-width:0;text-align:right}.rl .n{width:auto;min-width:34px}.rb{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:7px}.rb>*{display:flex;align-items:center;justify-content:center;gap:4px;height:44px;border-radius:13px;background:var(--soft);color:var(--acc);font-size:15.5px;letter-spacing:-.03em;font-weight:700}.rb>a,.rb>.au{background:var(--fill);color:var(--ink)}.rb .i{width:18px;height:18px}.rb>*:active{transform:scale(.97)}
-.cb{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;margin-top:12px;max-width:340px}.cb .au{display:flex;align-items:center;justify-content:center}.cb>*{height:46px;border-radius:99px;font-size:15.5px;letter-spacing:-.03em;font-weight:700;white-space:nowrap}.cb .play{margin:0;padding:0;font-size:15.5px;justify-content:center;align-self:auto}.cb .ms span,.rb .ms span{display:none}.rb .ms{background:var(--acc);color:var(--on)}@media(min-width:380px){.rb,.cb{grid-auto-columns:auto}.rb .ms span,.cb .ms span{display:inline}.rb>*,.cb>*{padding:0 6px!important}.cb{max-width:none!important}}.fl .rd{background:var(--soft);border-radius:6px}.lkf{display:flex;flex-direction:column;gap:12px}.lkf input{height:50px;border:0;border-radius:14px;background:var(--fill);padding:0 14px;font-size:17px}
+.cb{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;margin-top:12px;max-width:340px}.cb .au{display:flex;align-items:center;justify-content:center}.cb>*{height:46px;border-radius:99px;font-size:15.5px;letter-spacing:-.03em;font-weight:700;white-space:nowrap}.cb .play{margin:0;padding:0;font-size:15.5px;justify-content:center;align-self:auto}.cb .ms span,.rb .ms span{display:none}.rb .ms{background:var(--acc);color:var(--on)}@media(min-width:380px){.rb,.cb{grid-auto-columns:auto}.rb .ms span,.cb .ms span{display:inline}.rb>*,.cb>*{padding:0 6px!important}.cb{max-width:none!important}}.fl .rd{background:var(--soft);border-radius:6px}
 .cb button,.cb .au{padding:0;background:rgba(20,16,36,.5);color:#fff}
 #book{position:absolute;inset:0;z-index:12;background:var(--bg);display:flex;flex-direction:column;gap:10px;padding:calc(8px + env(safe-area-inset-top)) 0 calc(12px + env(safe-area-inset-bottom));animation:none}
 .bh{display:flex;align-items:center;gap:8px;padding:0 16px}.bh .sg{flex:1}.bh .sg button{flex:1;height:40px;font-size:16px}.bh>button{height:46px;min-width:46px;border-radius:13px;color:var(--acc);font-size:16px;font-weight:600}.bh .aa{background:var(--fill);color:var(--ink);font-weight:700}
@@ -282,8 +282,8 @@ prayer:{name:'기도',sub:'누구에게, 무엇을, 어떻게',v:`1|종교, 복 
 const PRE=`in001|서론 1강|인간의 마음, 무엇으로 채울 수 있는가?|서론|Ts2hXFQGwqA
 in002|서론 2강|그리스도인과 하나님의 말씀인 성경 (1)|서론|d4l0U54loXo
 in003|서론 3강|그리스도인과 하나님의 말씀인 성경 (2)|서론|_i9hv75H7V4
-in004|서론 4강|성경, 창세기부터 계시록까지 한눈에 파악하기|서론|
-in005|서론 5강|하나님의 말씀인 성경과의 동행, 이렇게 하라|서론|
+in004|서론 4강|성경, 창세기부터 계시록까지 한눈에 파악하기|서론|byPnX7W8Mck
+in005|서론 5강|하나님의 말씀인 성경과의 동행, 이렇게 하라|서론|Tv8SrQ8ly9o
 ossp|특별판|아! 성경이 이런 내용이었구나|한 편으로 보는 One Story|OpcqOX_mvmI`.split('\n').map(l=>{const[x,n,t,d,id]=l.split('|');return{k:'onestory',x,n,t,s:'',d,id}});
 // 걸음마다 묻는 질문 (시리즈마다 1강부터 차례로)
 const QS={onestory:[
@@ -665,20 +665,15 @@ $('back').onclick=()=>location.hash=V.kind==='lec'||V.kind==='ser'?'lec':V.kind=
 sel.onchange=()=>{const n=+sel.value;$('q').value='';page=0;draw();page=Math.floor((n+4)/per);draw();sel.value=n};
 let x0=0,y0=0;$('rows').addEventListener('touchstart',e=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});$('rows').addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;if(Math.abs(dx)>60&&Math.abs(dx)>2*Math.abs(dy))$(dx<0?'next':'prev').click()});
 /* 요약과 강의안: notes/ 폴더의 글을 볼 때만 불러와 책처럼 옆으로 넘긴다 */
-const MS=false; // true로 바꾸면 켜진다. 원고 듣기: ms/ 폴더의 원고를 연다
+const MS=true; // 원고 듣기: ms/ 폴더의 원고를 연다. false로 바꾸면 꺼진다
 const CO={onestory:'os',knowledge:'kn',walk:'wk',prayer:'pr'},KN2={s:'요약',o:'강의안',...(MS?{t:'원고'}:{})},ALL=Object.keys(D).flatMap(k=>D[k].all);
 const nid=v=>v.x||CO[v.k]+(/^\d/.test(v.n)?v.n.padStart(3,'0'):'sp'),NV=new Map(ALL.map(v=>[nid(v),v])),NF={};
 const nfile=id=>{if(/^in|^ossp/.test(id))return NF.in1??=fetch('notes/in1.json').then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).catch(e=>{delete NF.in1;throw e});const n=id.slice(2)==='sp'?18:+id.slice(2),f=id.slice(0,2)+Math.ceil(n/12);return NF[f]??=fetch(`notes/${f}.json`).then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).catch(e=>{delete NF[f];throw e})};
 let bv=null,bk='s',base='way',inside=false,bt=0;const ZS=[1,1.14,1.3];let zi=0;try{zi=+localStorage.getItem('life21-size')||0}catch{}if(!ZS[zi])zi=0;
 function nb(v,k){if(!KN2[k])return'';const b=mk('button',k==='t'?'ms':'');b.append(KN2[k]);if(k==='t')b.append(mk('span','',' 듣기'));b.setAttribute('aria-label',`${v.t} ${KN2[k]} ${k==='t'?'듣기':'읽기'}`);b.onclick=()=>{if(k==='t')prime();inside=true;location.hash=`note-${nid(v)}-${k}`};return b}
-/* 원고: ms/<강의>.json. 비밀번호로 잠겨 있으면 한 번 풀고 그 열쇠를 이 휴대폰에만 기억한다 */
-const u8=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),MF={};let mk0=null,auto=false;
-const getMs=f=>MF[f]??=fetch(`ms/${f}.json`).then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).catch(e=>{delete MF[f];throw e});
-const aes=raw=>crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
-const open1=async(o,key)=>JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:u8(o.iv)},key,u8(o.ct))));
-async function unlock(pw){const k=await getMs('key'),m=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw.toLowerCase().replace(/[^a-z0-9]/g,'')),'PBKDF2',false,['deriveBits']),raw=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:u8(k.salt),iterations:k.n},m,256)),key=await aes(raw);await open1(k.check,key);mk0=key;try{localStorage.setItem('life21-ms',btoa(String.fromCharCode(...raw)))}catch{}}
-async function tfile(id){const o=await getMs(id);if(!o.ct)return o;if(!mk0)try{const s=localStorage.getItem('life21-ms');if(s)mk0=await aes(u8(s))}catch{}if(!mk0)throw Error('lock');try{return await open1(o,mk0)}catch{mk0=null;try{localStorage.removeItem('life21-ms')}catch{}throw Error('lock')}}
-function lockForm(v){const f=mk('div','fl'),w=mk('form','w lkf'),i=mk('input'),b=mk('button','big','원고 열기');w.append(mk('b','','원고는 비밀번호가 필요합니다'),mk('p','','한 번 입력하면 이 휴대폰에서는 다시 묻지 않습니다.'),i,b);i.type='text';i.autocapitalize='none';i.autocomplete='off';i.spellcheck=false;i.setAttribute('aria-label','원고 비밀번호');i.placeholder='비밀번호';w.onsubmit=async e=>{e.preventDefault();if(!i.value.trim())return i.focus();prime();b.disabled=true;b.textContent='여는 중';try{await unlock(i.value);openBook(v,'t')}catch(x){b.disabled=false;b.textContent='원고 열기';toast(x.name==='OperationError'?'비밀번호가 맞지 않습니다':'열지 못했습니다. 인터넷 연결을 확인해 주세요')}};f.append(w);return f}
+/* 원고: ms/<강의>.json */
+const MF={};let auto=false;
+const tfile=id=>MF[id]??=fetch(`ms/${id}.json`).then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).catch(e=>{delete MF[id];throw e});
 // 아이폰은 손으로 누른 순간에 소리를 한 번 열어 두어야 글을 불러온 뒤에도 바로 읽을 수 있다
 function prime(){auto=true;try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;SS?.speak(u)}catch{}}
 const rich=(e,t)=>{t.split('**').forEach((x,i)=>{if(x)e.append(i%2?mk('b','',x):x)});return e};
@@ -772,7 +767,7 @@ if(SITE){for(const u of['https://www.youtube.com','https://i.ytimg.com']){const 
 async function openBook(v,k){bv=v;bk=k;const me=++bt,b=$('book');if(b.hidden||!$('bk')){const h=mk('header','bh'),x=mk('button','','닫기'),g=mk('div','sg'),z=mk('button','aa','가'),e=mk('div','bk'),f=mk('footer','bf'),p=mk('button','','이전'),n=mk('span'),q=mk('button','','다음'),a=mk('button','hr');x.onclick=closeB;g.setAttribute('role','group');for(const t in KN2){const c=mk('button','',KN2[t]);c.dataset.k=t;c.onclick=()=>{if(t===bk)return;stopReading();if(t==='t')prime();else auto=false;openBook(bv,t)};g.append(c)}g.id='bg';z.setAttribute('aria-label','글자 크기 바꾸기');z.onclick=()=>{const n=pgs(),r=n>1?pgi()/(n-1):0;zi=(zi+1)%3;try{localStorage.setItem('life21-size',zi)}catch{}lay(r)};e.id='bk';e.tabIndex=0;e.addEventListener('scroll',foot,{passive:true});p.id='bp';n.id='bn';q.id='bx';a.id='ba';p.onclick=()=>turn(-1);q.onclick=()=>turn(1);a.append(svg(HP,2),'듣기');a.onclick=()=>toggleReading();h.append(x,g,z);f.append(p,n,q,a);b.replaceChildren(h,e,f);b.hidden=false}
  for(const c of $('bg').children){const on=c.dataset.k===k;c.classList.toggle('on',on);c.setAttribute('aria-pressed',on)}stopReading();
  const put=(f)=>{$('bk').replaceChildren(f);lay();$('bk').focus({preventScroll:true})},wait=t=>{const f=mk('div','fl'),w=mk('div','w',t);f.append(w);put(f);return w};const id=nid(v);let slow=setTimeout(()=>me===bt&&wait('불러오는 중입니다'),200);
- try{const r=k==='t'?{t:await tfile(id)}:(await nfile(id)).find(x=>x.id===id);clearTimeout(slow);if(me===bt){put(flow(v,k,r[k]));if(k==='t'&&auto)startReading();auto=false}}catch(x){clearTimeout(slow);if(me!==bt)return;if(x.message==='lock')return void put(lockForm(v));const w=wait('글을 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.'),c=mk('button','','다시 불러오기');c.onclick=()=>openBook(v,k);w.append(c)}}
+ try{const r=k==='t'?{t:await tfile(id)}:(await nfile(id)).find(x=>x.id===id);clearTimeout(slow);if(me===bt){put(flow(v,k,r[k]));if(k==='t'&&auto)startReading();auto=false}}catch(x){clearTimeout(slow);if(me!==bt)return;const w=wait('글을 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.'),c=mk('button','','다시 불러오기');c.onclick=()=>openBook(v,k);w.append(c)}}
 function closeB(){const h=location.hash;if(!/^#note-/.test(h))return void($('book').hidden=true);location.replace('#'+base);sync()}
 addEventListener('keydown',e=>{if($('book').hidden)return;if(e.key==='ArrowRight')turn(1);else if(e.key==='ArrowLeft')turn(-1);else if(e.key==='Escape')closeB();else return;e.preventDefault();e.stopImmediatePropagation()},true);
 /* 복사와 코드 */
