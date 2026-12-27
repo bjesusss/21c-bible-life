@@ -1,7 +1,7 @@
-"""index.html(지금 버전)에 theme.css와 theme.js를 얹어 두 버전을 만든다.
-sunset/index.html은 노을 지도 버전(성경의 네 장소), seasons/index.html은 사계절 버전이다.
-index.html을 고친 뒤 저장소 맨 위에서 `python3 sunset/build.py`를 한 번 실행하면 고친 기능이 두 버전에도 들어간다.
-강의 자료(notes, ms, audio)와 휴대폰에 저장된 기록은 모든 버전이 함께 쓴다."""
+"""base.html(기능이 모두 들어 있는 원본)에 theme.css와 theme.js를 얹어 두 버전을 만든다.
+맨 위 index.html은 노을 버전(성경의 네 장소), seasons/index.html은 계절 버전이다.
+고칠 때는 base.html을 고치고 저장소 맨 위에서 `python3 themes/build.py`를 한 번 실행한다. 만들어진 index.html은 직접 고치지 않는다.
+강의 자료(notes, ms, audio)와 휴대폰에 저장된 기록은 두 버전이 함께 쓴다."""
 import pathlib
 
 here = pathlib.Path(__file__).parent
@@ -15,18 +15,19 @@ def read(name):
 def swap(old, new):
     global page
     if page.count(old) != 1:
-        raise SystemExit(f'index.html에서 한 곳만 있어야 할 글이 {page.count(old)}곳입니다: {old}')
+        raise SystemExit(f'base.html에서 한 곳만 있어야 할 글이 {page.count(old)}곳입니다: {old}')
     page = page.replace(old, new)
 
 
 def build(folder, more=''):
-    """more: places.js 뒤에 더할 그림과 배경"""
+    """folder: 저장소 안에서 만들 곳. more: places.js 뒤에 더할 그림과 배경"""
     global page
-    page = read('../index.html')
-    swap("fetch('notes/", "fetch('../notes/")
-    swap('fetch(`notes/', 'fetch(`../notes/')
-    swap('fetch(`ms/', 'fetch(`../ms/')
-    swap("const AD='audio/'", "const AD='../audio/'")
+    page = read('base.html')
+    if folder:  # 한 칸 아래 폴더에서도 같은 자료를 읽는다
+        swap("fetch('notes/", "fetch('../notes/")
+        swap('fetch(`notes/', 'fetch(`../notes/')
+        swap('fetch(`ms/', 'fetch(`../ms/')
+        swap("const AD='audio/'", "const AD='../audio/'")
     # 시리즈 고르기를 지도 안으로 옮긴 만큼 길을 아래에서 시작한다
     swap('112+ST.length*42', '150+ST.length*33')
     swap("V.kind==='lec'?104:68", "V.kind==='lec'?114:68")
@@ -48,5 +49,5 @@ def build(folder, more=''):
     (out / 'index.html').write_text(page, encoding='utf-8')
 
 
-build('sunset')
+build('')
 build('seasons', read('seasons.js'))
