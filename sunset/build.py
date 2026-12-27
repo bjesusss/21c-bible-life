@@ -1,10 +1,15 @@
-"""index.html(지금 버전)에 theme.css와 theme.js를 얹어 sunset/index.html(노을 지도 버전)을 만든다.
-index.html을 고친 뒤 저장소 맨 위에서 `python3 sunset/build.py`를 한 번 실행하면 고친 기능이 이 버전에도 들어간다.
-강의 자료(notes, ms, audio)와 휴대폰에 저장된 기록은 두 버전이 함께 쓴다."""
+"""index.html(지금 버전)에 theme.css와 theme.js를 얹어 두 버전을 만든다.
+sunset/index.html은 노을 지도 버전(성경의 네 장소), seasons/index.html은 사계절 버전이다.
+index.html을 고친 뒤 저장소 맨 위에서 `python3 sunset/build.py`를 한 번 실행하면 고친 기능이 두 버전에도 들어간다.
+강의 자료(notes, ms, audio)와 휴대폰에 저장된 기록은 모든 버전이 함께 쓴다."""
 import pathlib
 
 here = pathlib.Path(__file__).parent
-page = (here.parent / 'index.html').read_text(encoding='utf-8')
+page = ''
+
+
+def read(name):
+    return (here / name).read_text(encoding='utf-8')
 
 
 def swap(old, new):
@@ -14,24 +19,34 @@ def swap(old, new):
     page = page.replace(old, new)
 
 
-swap("fetch('notes/", "fetch('../notes/")
-swap('fetch(`notes/', 'fetch(`../notes/')
-swap('fetch(`ms/', 'fetch(`../ms/')
-swap("const AD='audio/'", "const AD='../audio/'")
-# 시리즈 고르기를 지도 안으로 옮긴 만큼 길을 아래에서 시작한다
-swap('112+ST.length*42', '150+ST.length*33')
-swap("V.kind==='lec'?104:68", "V.kind==='lec'?114:68")
-swap('const top=38,', 'const top=86,')
-swap("g0.style.top='7px'", "g0.style.top='56px'")
-swap('d="M${P0[0]} 30L', 'd="M${P0[0]} 78L')
-# 시리즈마다 다른 배경과 둥근 그림(places.js)을 여정 지도에 넣는다
-a, b = page.index('${Array.from({length:26},(_,i)=>`<circle cx="${(i*71)%w}"'), page.index('<path d="M${P0[0]} 78L')
-page = page[:a] + '${look()?scape(w,h,look()):`' + page[a:b] + '`}' + page[b:]
-swap('<svg x="${p[0]-14*fr}" y="${p[1]-14*fr}"', '${look()?medal(look().ic[i],p[0],p[1],fr):`<svg x="${p[0]-14*fr}" y="${p[1]-14*fr}"')
-swap("${FT[z[9]]('m'+i)}</g></svg>`", "${FT[z[9]]('m'+i)}</g></svg>`}`")
-swap("mk('b','hm','본향')", "mk('b','hm',look()?.end||'본향')")
-swap('/* 여정 지도 */', (here / 'places.js').read_text(encoding='utf-8') + '/* 여정 지도 */')
-# 원래 화면마다 붙은 <style>보다 뒤에 와야 이 버전의 모양이 이긴다
-swap('<nav class="tb"', '<style>\n' + (here / 'theme.css').read_text(encoding='utf-8') + '</style>\n<nav class="tb"')
-swap('/* 복사와 코드 */', (here / 'theme.js').read_text(encoding='utf-8') + '/* 복사와 코드 */')
-(here / 'index.html').write_text(page, encoding='utf-8')
+def build(folder, more=''):
+    """more: places.js 뒤에 더할 그림과 배경"""
+    global page
+    page = read('../index.html')
+    swap("fetch('notes/", "fetch('../notes/")
+    swap('fetch(`notes/', 'fetch(`../notes/')
+    swap('fetch(`ms/', 'fetch(`../ms/')
+    swap("const AD='audio/'", "const AD='../audio/'")
+    # 시리즈 고르기를 지도 안으로 옮긴 만큼 길을 아래에서 시작한다
+    swap('112+ST.length*42', '150+ST.length*33')
+    swap("V.kind==='lec'?104:68", "V.kind==='lec'?114:68")
+    swap('const top=38,', 'const top=86,')
+    swap("g0.style.top='7px'", "g0.style.top='56px'")
+    swap('d="M${P0[0]} 30L', 'd="M${P0[0]} 78L')
+    # 시리즈마다 다른 배경과 둥근 그림(places.js)을 여정 지도에 넣는다
+    a, b = page.index('${Array.from({length:26},(_,i)=>`<circle cx="${(i*71)%w}"'), page.index('<path d="M${P0[0]} 78L')
+    page = page[:a] + '${look()?scape(w,h,look()):`' + page[a:b] + '`}' + page[b:]
+    swap('<svg x="${p[0]-14*fr}" y="${p[1]-14*fr}"', '${look()?medal(look().ic[i],p[0],p[1],fr):`<svg x="${p[0]-14*fr}" y="${p[1]-14*fr}"')
+    swap("${FT[z[9]]('m'+i)}</g></svg>`", "${FT[z[9]]('m'+i)}</g></svg>`}`")
+    swap("mk('b','hm','본향')", "mk('b','hm',look()?.end||'본향')")
+    swap('/* 여정 지도 */', read('places.js') + more + '/* 여정 지도 */')
+    # 원래 화면마다 붙은 <style>보다 뒤에 와야 이 버전의 모양이 이긴다
+    swap('<nav class="tb"', '<style>\n' + read('theme.css') + '</style>\n<nav class="tb"')
+    swap('/* 복사와 코드 */', read('theme.js') + '/* 복사와 코드 */')
+    out = here.parent / folder
+    out.mkdir(exist_ok=True)
+    (out / 'index.html').write_text(page, encoding='utf-8')
+
+
+build('sunset')
+build('seasons', read('seasons.js'))
