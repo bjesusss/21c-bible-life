@@ -105,17 +105,7 @@ a,button{touch-action:manipulation}#yt{position:fixed;z-index:90;left:0;right:0;
 .tm .ro.two2{flex-direction:column;align-items:flex-start;justify-content:center;gap:1px}.tm .ro.two2 b,.tm .ro.two2 span{max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .tm .go0{position:absolute;padding:2px 11px;border-radius:99px;background:#ffd95e;color:#40300a;font-size:14px;font-weight:700;transform:translate(-50%,0)}.tm .hm{position:absolute;font-size:19px;color:#5a2a22;letter-spacing:-.02em}
 .act{flex:none;display:flex;gap:10px}.act>*{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;height:50px;border-radius:16px;background:var(--soft);color:var(--acc);font-size:16px;font-weight:700;letter-spacing:-.03em;white-space:nowrap}.act .i{width:19px;height:19px}.act>*:active{transform:scale(.98)}.act .ok{background:#ffd95e;color:#40300a}.act small{display:none}
-/* 통독은 종이, 큐티는 아침 빛, 강의는 칠판. 그림은 두지 않는다 */
-body[data-s=read]{background:#f5ecd9}body[data-s=read] :is(main,.tb,#sheet){--bg:#f5ecd9;--card:#fffaf0;--fill:rgba(120,84,40,.13);--ink:#33261a;--sub:#6f5b43;--line:rgba(90,62,28,.18);--acc:#7a4a21;--soft:rgba(122,74,33,.12);--on:#fff;--seg:#fffdf8;color:var(--ink)}
-body[data-s=qt]{background:linear-gradient(#d5e7f5,#eef3f3 45%,#fdf2e2) fixed}body[data-s=qt] :is(main,.tb,#sheet){--bg:#eaf2f6;--card:rgba(255,255,255,.78);--fill:rgba(60,100,140,.12);--ink:#1d2e3d;--sub:#51657a;--line:rgba(50,90,130,.17);--acc:#28608f;--soft:rgba(40,96,143,.12);--on:#fff;--seg:#fff;color:var(--ink)}
-body[data-s=lec]{background:#21423a}body[data-s=lec] :is(main,.tb,#sheet){--bg:#21423a;--card:#2c5046;--fill:rgba(255,255,255,.13);--ink:#f6f3e6;--sub:#bfd0c6;--line:rgba(255,255,255,.16);--acc:#ffdc8f;--soft:rgba(255,255,255,.13);--on:#2b2208;--seg:#53776c;color:var(--ink)}
-@media(prefers-color-scheme:dark){
-:root:not([data-theme=light]) body[data-s=read]{background:#1d1710}:root:not([data-theme=light]) body[data-s=read] :is(main,.tb,#sheet){--bg:#1d1710;--card:#2a2218;--fill:rgba(214,178,128,.16);--ink:#f3e8d6;--sub:#b9a78d;--line:rgba(214,178,128,.22);--acc:#e3b57e;--soft:rgba(227,181,126,.15);--on:#2a1a08;--seg:#5a4932;color:var(--ink)}
-:root:not([data-theme=light]) body[data-s=qt]{background:linear-gradient(#142130,#1a222b 55%,#2a231d) fixed}:root:not([data-theme=light]) body[data-s=qt] :is(main,.tb,#sheet){--bg:#16202b;--card:rgba(255,255,255,.08);--fill:rgba(150,190,225,.16);--ink:#eaf1f7;--sub:#a3b5c5;--line:rgba(150,190,225,.2);--acc:#8cc3ee;--soft:rgba(140,195,238,.15);--on:#0b1c2a;--seg:#47596a;color:var(--ink)}
-}
-:root[data-theme=dark] body[data-s=read]{background:#1d1710}:root[data-theme=dark] body[data-s=read] :is(main,.tb,#sheet){--bg:#1d1710;--card:#2a2218;--fill:rgba(214,178,128,.16);--ink:#f3e8d6;--sub:#b9a78d;--line:rgba(214,178,128,.22);--acc:#e3b57e;--soft:rgba(227,181,126,.15);--on:#2a1a08;--seg:#5a4932;color:var(--ink)}
-:root[data-theme=dark] body[data-s=qt]{background:linear-gradient(#142130,#1a222b 55%,#2a231d) fixed}:root[data-theme=dark] body[data-s=qt] :is(main,.tb,#sheet){--bg:#16202b;--card:rgba(255,255,255,.08);--fill:rgba(150,190,225,.16);--ink:#eaf1f7;--sub:#a3b5c5;--line:rgba(150,190,225,.2);--acc:#8cc3ee;--soft:rgba(140,195,238,.15);--on:#0b1c2a;--seg:#47596a;color:var(--ink)}
-body[data-s=read] .tb,body[data-s=qt] .tb{background:none}
+/* 통독, 큐티, 강의. 색과 그림은 버전마다 room.css, bloom.css에 있다 */
 #read,#qt,#way,#lec{gap:12px}#read .rv{flex:1 0 0;min-height:0;gap:12px}#read .la{min-height:50px;padding-top:3px;padding-bottom:3px}
 #read>.sg{flex:none}#read>.sg button{flex:1}
 #read .go1,#qt .go1,#lec .go1{box-shadow:none}.go1>.i{width:24px;height:24px;border-radius:0;background:none}
@@ -129,7 +119,7 @@ body[data-s=read] .tb,body[data-s=qt] .tb{background:none}
 #fbox input,#fbox select{background:var(--soft)}
 /* 한 걸음 쓰기와 읽기 */
 #sheet .card{box-shadow:0 12px 26px rgba(40,24,60,.22)}
-#book{padding-top:0}#book .bh{position:relative;padding-top:calc(10px + env(safe-area-inset-top));padding-bottom:22px;margin-bottom:-6px;background:#21423a;color:#fff}
+#book{padding-top:0}#book .bh{position:relative;padding-top:calc(10px + env(safe-area-inset-top));padding-bottom:22px;margin-bottom:-6px;background:var(--hd);color:#fff}
 #book .bh::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:16px;background:var(--bg);border-radius:50% 50% 0 0/100% 100% 0 0}
 #book .bh>*{position:relative;z-index:1}#book .bh>button{color:#fff}#book .bh .aa,#book .bh .sg{background:rgba(0,0,0,.24);color:#fff}#book .bh .sg .on{background:#fff;color:#1b2430}
 .pp button.on{background:var(--soft)}
@@ -142,6 +132,32 @@ body[data-s=read] .tb,body[data-s=qt] .tb{background:none}
 @media(max-height:600px){.pass{padding:2px 4px}.pass h2{font-size:28px}#read .ca{min-height:300px}#qt .go1{min-height:54px!important}#qt .wk{padding:4px 6px}#qt textarea{height:46px}}
 .act:has(>:nth-child(3))>*{flex:auto;padding:0 6px}
 .nl span{color:var(--sub);font-size:15px}.nl .i{color:var(--acc);margin-right:8px}
+/* 계절 버전의 통독, 큐티, 강의: 밝은 종이에 수채화 */
+:root{--hd:#5b6b4c}
+body[data-s=read]{--a:#55703f;--p:#fbf6ea;--i:url(../art/bloom-read.webp)}body[data-s=qt]{--a:#a84d66;--p:#f7f8f9;--i:url(../art/bloom-qt.webp)}body[data-s=lec]{--a:#654782;--p:#faf5f0;--i:url(../art/bloom-lec.webp)}
+body:is([data-s=read],[data-s=qt],[data-s=lec]){background:var(--p)}
+body:is([data-s=read],[data-s=qt],[data-s=lec]) #app::before{content:"";position:absolute;z-index:-1;inset:0;background:var(--i) center top/100% auto no-repeat;pointer-events:none}
+body:is([data-s=read],[data-s=qt],[data-s=lec]) :is(main,.tb,#sheet){--bg:var(--p);--card:rgba(255,255,255,.8);--fill:rgba(110,100,80,.11);--ink:#2d2a26;--sub:#655f57;--line:rgba(110,100,80,.2);--acc:var(--a);--soft:rgba(255,255,255,.74);--on:#fff;--seg:#fff;color:var(--ink)}
+body:is([data-s=read],[data-s=qt],[data-s=lec]) .tb{background:rgba(255,255,255,.66)}
+#read>.sg{background:var(--soft)}#read>.sg button.on{background:var(--acc);color:var(--on)}
+#read .pass{justify-content:flex-end;padding-bottom:12px}#qt .pass{padding-top:26px}
+#lec .g6{flex:0 1 340px;min-height:216px;margin-top:auto}:is(#read,#qt) .act>*,#list .rb>*{box-shadow:inset 0 0 0 1px var(--line)}
+/* 짧은 화면에서는 가지가 글에 겹치지 않게 위로 올린다 */
+@media(max-height:720px){body[data-s=read] #app::before{background-position:center -64px}}@media(max-height:600px){body[data-s=read] #app::before{background-position:center -110px}}
+@media(prefers-color-scheme:dark){
+:root:not([data-theme=light]) body[data-s=read]{--a:#b3cd97;--p:#1a1914}
+:root:not([data-theme=light]) body[data-s=qt]{--a:#f0a5b9;--p:#16181b}
+:root:not([data-theme=light]) body[data-s=lec]{--a:#cdb1ea;--p:#1a1719}
+:root:not([data-theme=light]) body:is([data-s=read],[data-s=qt],[data-s=lec]) #app::before{filter:invert(1) hue-rotate(180deg);opacity:.62}
+:root:not([data-theme=light]) body:is([data-s=read],[data-s=qt],[data-s=lec]) :is(main,.tb,#sheet){--card:rgba(255,255,255,.09);--fill:rgba(240,235,220,.13);--ink:#f2efe8;--sub:#b8b2a7;--line:rgba(240,235,220,.2);--soft:rgba(255,255,255,.1);--on:#1b1a16;--seg:rgba(255,255,255,.22)}
+:root:not([data-theme=light]) body:is([data-s=read],[data-s=qt],[data-s=lec]) .tb{background:rgba(0,0,0,.35)}
+}
+:root[data-theme=dark] body[data-s=read]{--a:#b3cd97;--p:#1a1914}
+:root[data-theme=dark] body[data-s=qt]{--a:#f0a5b9;--p:#16181b}
+:root[data-theme=dark] body[data-s=lec]{--a:#cdb1ea;--p:#1a1719}
+:root[data-theme=dark] body:is([data-s=read],[data-s=qt],[data-s=lec]) #app::before{filter:invert(1) hue-rotate(180deg);opacity:.62}
+:root[data-theme=dark] body:is([data-s=read],[data-s=qt],[data-s=lec]) :is(main,.tb,#sheet){--card:rgba(255,255,255,.09);--fill:rgba(240,235,220,.13);--ink:#f2efe8;--sub:#b8b2a7;--line:rgba(240,235,220,.2);--soft:rgba(255,255,255,.1);--on:#1b1a16;--seg:rgba(255,255,255,.22)}
+:root[data-theme=dark] body:is([data-s=read],[data-s=qt],[data-s=lec]) .tb{background:rgba(0,0,0,.35)}
 </style>
 <nav class="tb" id="tb" aria-label="아래 메뉴"></nav><section id="sheet" role="dialog" aria-modal="true" hidden></section><section id="book" role="dialog" aria-modal="true" aria-label="요약과 강의안" hidden></section><div id="toast" role="status"></div></div>
 <script>
@@ -1017,6 +1033,7 @@ draw=function(){if(!V)return;const R0=$('rows'),K=V.kind,walk=K==='stage'||K==='
  const rows=part.map((v,i)=>{const e=src[i];return{t:e.querySelector('.t b').textContent,s:e.querySelector('.t small').textContent,n:v.i,ok:K==='stage'&&!!rec(v.k).log[v.i],on:K==='stage'&&v.i===nx,go:()=>e.onclick()}});
  R0.replaceChildren(m);trail(m,rows,{two:1,L,at:rows.findIndex(r=>r.on)})};
 
+setTimeout(()=>{for(const k of['read','qt','lec'])new Image().src=`../art/bloom-${k}.webp`},300);
 /* 복사와 코드 */
 const enc=o=>btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o)))),dec=s=>JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s),c=>c.charCodeAt(0))));
 async function copy(t,m){try{await navigator.clipboard.writeText(t);toast(m)}catch{const a=mk('textarea');a.value=t;a.readOnly=true;a.setAttribute('aria-label','복사할 글');sheet('길게 눌러 전체 복사하세요',a);a.style.height='50%';a.focus();a.select()}}

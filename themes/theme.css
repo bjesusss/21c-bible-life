@@ -15,17 +15,7 @@
 .tm .ro.two2{flex-direction:column;align-items:flex-start;justify-content:center;gap:1px}.tm .ro.two2 b,.tm .ro.two2 span{max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .tm .go0{position:absolute;padding:2px 11px;border-radius:99px;background:#ffd95e;color:#40300a;font-size:14px;font-weight:700;transform:translate(-50%,0)}.tm .hm{position:absolute;font-size:19px;color:#5a2a22;letter-spacing:-.02em}
 .act{flex:none;display:flex;gap:10px}.act>*{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;height:50px;border-radius:16px;background:var(--soft);color:var(--acc);font-size:16px;font-weight:700;letter-spacing:-.03em;white-space:nowrap}.act .i{width:19px;height:19px}.act>*:active{transform:scale(.98)}.act .ok{background:#ffd95e;color:#40300a}.act small{display:none}
-/* 통독은 종이, 큐티는 아침 빛, 강의는 칠판. 그림은 두지 않는다 */
-body[data-s=read]{background:#f5ecd9}body[data-s=read] :is(main,.tb,#sheet){--bg:#f5ecd9;--card:#fffaf0;--fill:rgba(120,84,40,.13);--ink:#33261a;--sub:#6f5b43;--line:rgba(90,62,28,.18);--acc:#7a4a21;--soft:rgba(122,74,33,.12);--on:#fff;--seg:#fffdf8;color:var(--ink)}
-body[data-s=qt]{background:linear-gradient(#d5e7f5,#eef3f3 45%,#fdf2e2) fixed}body[data-s=qt] :is(main,.tb,#sheet){--bg:#eaf2f6;--card:rgba(255,255,255,.78);--fill:rgba(60,100,140,.12);--ink:#1d2e3d;--sub:#51657a;--line:rgba(50,90,130,.17);--acc:#28608f;--soft:rgba(40,96,143,.12);--on:#fff;--seg:#fff;color:var(--ink)}
-body[data-s=lec]{background:#21423a}body[data-s=lec] :is(main,.tb,#sheet){--bg:#21423a;--card:#2c5046;--fill:rgba(255,255,255,.13);--ink:#f6f3e6;--sub:#bfd0c6;--line:rgba(255,255,255,.16);--acc:#ffdc8f;--soft:rgba(255,255,255,.13);--on:#2b2208;--seg:#53776c;color:var(--ink)}
-@media(prefers-color-scheme:dark){
-:root:not([data-theme=light]) body[data-s=read]{background:#1d1710}:root:not([data-theme=light]) body[data-s=read] :is(main,.tb,#sheet){--bg:#1d1710;--card:#2a2218;--fill:rgba(214,178,128,.16);--ink:#f3e8d6;--sub:#b9a78d;--line:rgba(214,178,128,.22);--acc:#e3b57e;--soft:rgba(227,181,126,.15);--on:#2a1a08;--seg:#5a4932;color:var(--ink)}
-:root:not([data-theme=light]) body[data-s=qt]{background:linear-gradient(#142130,#1a222b 55%,#2a231d) fixed}:root:not([data-theme=light]) body[data-s=qt] :is(main,.tb,#sheet){--bg:#16202b;--card:rgba(255,255,255,.08);--fill:rgba(150,190,225,.16);--ink:#eaf1f7;--sub:#a3b5c5;--line:rgba(150,190,225,.2);--acc:#8cc3ee;--soft:rgba(140,195,238,.15);--on:#0b1c2a;--seg:#47596a;color:var(--ink)}
-}
-:root[data-theme=dark] body[data-s=read]{background:#1d1710}:root[data-theme=dark] body[data-s=read] :is(main,.tb,#sheet){--bg:#1d1710;--card:#2a2218;--fill:rgba(214,178,128,.16);--ink:#f3e8d6;--sub:#b9a78d;--line:rgba(214,178,128,.22);--acc:#e3b57e;--soft:rgba(227,181,126,.15);--on:#2a1a08;--seg:#5a4932;color:var(--ink)}
-:root[data-theme=dark] body[data-s=qt]{background:linear-gradient(#142130,#1a222b 55%,#2a231d) fixed}:root[data-theme=dark] body[data-s=qt] :is(main,.tb,#sheet){--bg:#16202b;--card:rgba(255,255,255,.08);--fill:rgba(150,190,225,.16);--ink:#eaf1f7;--sub:#a3b5c5;--line:rgba(150,190,225,.2);--acc:#8cc3ee;--soft:rgba(140,195,238,.15);--on:#0b1c2a;--seg:#47596a;color:var(--ink)}
-body[data-s=read] .tb,body[data-s=qt] .tb{background:none}
+/* 통독, 큐티, 강의. 색과 그림은 버전마다 room.css, bloom.css에 있다 */
 #read,#qt,#way,#lec{gap:12px}#read .rv{flex:1 0 0;min-height:0;gap:12px}#read .la{min-height:50px;padding-top:3px;padding-bottom:3px}
 #read>.sg{flex:none}#read>.sg button{flex:1}
 #read .go1,#qt .go1,#lec .go1{box-shadow:none}.go1>.i{width:24px;height:24px;border-radius:0;background:none}
@@ -39,7 +29,7 @@ body[data-s=read] .tb,body[data-s=qt] .tb{background:none}
 #fbox input,#fbox select{background:var(--soft)}
 /* 한 걸음 쓰기와 읽기 */
 #sheet .card{box-shadow:0 12px 26px rgba(40,24,60,.22)}
-#book{padding-top:0}#book .bh{position:relative;padding-top:calc(10px + env(safe-area-inset-top));padding-bottom:22px;margin-bottom:-6px;background:#21423a;color:#fff}
+#book{padding-top:0}#book .bh{position:relative;padding-top:calc(10px + env(safe-area-inset-top));padding-bottom:22px;margin-bottom:-6px;background:var(--hd);color:#fff}
 #book .bh::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:16px;background:var(--bg);border-radius:50% 50% 0 0/100% 100% 0 0}
 #book .bh>*{position:relative;z-index:1}#book .bh>button{color:#fff}#book .bh .aa,#book .bh .sg{background:rgba(0,0,0,.24);color:#fff}#book .bh .sg .on{background:#fff;color:#1b2430}
 .pp button.on{background:var(--soft)}

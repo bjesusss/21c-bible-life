@@ -1,0 +1,26 @@
+/* 계절 버전의 통독, 큐티, 강의: 밝은 종이에 수채화 */
+:root{--hd:#5b6b4c}
+body[data-s=read]{--a:#55703f;--p:#fbf6ea;--i:url(ART/bloom-read.webp)}body[data-s=qt]{--a:#a84d66;--p:#f7f8f9;--i:url(ART/bloom-qt.webp)}body[data-s=lec]{--a:#654782;--p:#faf5f0;--i:url(ART/bloom-lec.webp)}
+body:is([data-s=read],[data-s=qt],[data-s=lec]){background:var(--p)}
+body:is([data-s=read],[data-s=qt],[data-s=lec]) #app::before{content:"";position:absolute;z-index:-1;inset:0;background:var(--i) center top/100% auto no-repeat;pointer-events:none}
+body:is([data-s=read],[data-s=qt],[data-s=lec]) :is(main,.tb,#sheet){--bg:var(--p);--card:rgba(255,255,255,.8);--fill:rgba(110,100,80,.11);--ink:#2d2a26;--sub:#655f57;--line:rgba(110,100,80,.2);--acc:var(--a);--soft:rgba(255,255,255,.74);--on:#fff;--seg:#fff;color:var(--ink)}
+body:is([data-s=read],[data-s=qt],[data-s=lec]) .tb{background:rgba(255,255,255,.66)}
+#read>.sg{background:var(--soft)}#read>.sg button.on{background:var(--acc);color:var(--on)}
+#read .pass{justify-content:flex-end;padding-bottom:12px}#qt .pass{padding-top:26px}
+#lec .g6{flex:0 1 340px;min-height:216px;margin-top:auto}:is(#read,#qt) .act>*,#list .rb>*{box-shadow:inset 0 0 0 1px var(--line)}
+/* 짧은 화면에서는 가지가 글에 겹치지 않게 위로 올린다 */
+@media(max-height:720px){body[data-s=read] #app::before{background-position:center -64px}}@media(max-height:600px){body[data-s=read] #app::before{background-position:center -110px}}
+@media(prefers-color-scheme:dark){
+:root:not([data-theme=light]) body[data-s=read]{--a:#b3cd97;--p:#1a1914}
+:root:not([data-theme=light]) body[data-s=qt]{--a:#f0a5b9;--p:#16181b}
+:root:not([data-theme=light]) body[data-s=lec]{--a:#cdb1ea;--p:#1a1719}
+:root:not([data-theme=light]) body:is([data-s=read],[data-s=qt],[data-s=lec]) #app::before{filter:invert(1) hue-rotate(180deg);opacity:.62}
+:root:not([data-theme=light]) body:is([data-s=read],[data-s=qt],[data-s=lec]) :is(main,.tb,#sheet){--card:rgba(255,255,255,.09);--fill:rgba(240,235,220,.13);--ink:#f2efe8;--sub:#b8b2a7;--line:rgba(240,235,220,.2);--soft:rgba(255,255,255,.1);--on:#1b1a16;--seg:rgba(255,255,255,.22)}
+:root:not([data-theme=light]) body:is([data-s=read],[data-s=qt],[data-s=lec]) .tb{background:rgba(0,0,0,.35)}
+}
+:root[data-theme=dark] body[data-s=read]{--a:#b3cd97;--p:#1a1914}
+:root[data-theme=dark] body[data-s=qt]{--a:#f0a5b9;--p:#16181b}
+:root[data-theme=dark] body[data-s=lec]{--a:#cdb1ea;--p:#1a1719}
+:root[data-theme=dark] body:is([data-s=read],[data-s=qt],[data-s=lec]) #app::before{filter:invert(1) hue-rotate(180deg);opacity:.62}
+:root[data-theme=dark] body:is([data-s=read],[data-s=qt],[data-s=lec]) :is(main,.tb,#sheet){--card:rgba(255,255,255,.09);--fill:rgba(240,235,220,.13);--ink:#f2efe8;--sub:#b8b2a7;--line:rgba(240,235,220,.2);--soft:rgba(255,255,255,.1);--on:#1b1a16;--seg:rgba(255,255,255,.22)}
+:root[data-theme=dark] body:is([data-s=read],[data-s=qt],[data-s=lec]) .tb{background:rgba(0,0,0,.35)}
