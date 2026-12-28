@@ -30,14 +30,17 @@ const BG={
 geth:()=>stars(34,230)+glowc(27,168,76,'#fff1c0')+o(27,168,18,'#fff6d8')+o(21,163,4,'#eadfb4','opacity=".6"')+o(32,174,3,'#eadfb4','opacity=".6"')+f('M0 300q70-40 150-18t210-26v184H0z','#275a63','opacity=".75"')+f('M40 282h64v-9h9v9h20v-13h11v13h26v10H40z','#1c4753','opacity=".8"')+f('M0 340q110-34 210-8t150-14v122H0z','#1b4a46')+tree(322,392,1.550,'#2f6650','#4c8763','#2a2b26')+tree(28,372,.8,'#28584a','#417858','#25261f')+f('M0 384q120-22 220-4t140-8v68H0z','#123631')+f('M246 422l8-20 20-10 22 6 12 24z','#8fa3a0')+f('M274 392l-6 18 12 12h28l-12-24z','#6d8483')+`<g transform="translate(212 382) scale(.95)">${BI.pray[1]}</g>`,
 sinai:()=>stars(14,90)+`<g transform="translate(350 44) scale(-1 1)">`+glowc(222,106,150,'#fff0bd',1.100)+f('M0 330L64 246l34 30 46-84 28 22 46-104 36 74 22-18 48 100 36-20v194H0z','#8a5b57')+f('M218 110l36 74 22-18 48 100 36-20v194H190l30-120-24-60z','#6b4350')+f('M218 110l-20 46 14 26-16 40 26-22 8-46z','#c98768')+f('M144 192l-22 40 16 22 14-30z','#b0756a')+f('M168 128a13 13 0 0 1 10-20 21 21 0 0 1 38-13 17 17 0 0 1 32 6 14 14 0 0 1 14 27z','#fff7e4','opacity=".95"')+'</g>'+f('M0 350q100-28 200-6t160-14v110H0z','#d99a5c')+f('M0 392q120-22 230-2t130-10v60H0z','#b87440')+[[206,404,1],[250,398,.8],[290,408,1.150],[330,400,.8]].map(([x,y,s])=>`<g transform="translate(${x} ${y}) scale(${s})">${f('M-18 14L0-12l18 26z','#fff0d2')}${f('M-4 14L0-1l5 15z','#8a4f35')}</g>`).join(''),
 galilee:()=>glowc(268,92,130,'#fffbe0',1.300)+o(268,92,24,'#fffdf0')+[[60,70],[96,54],[126,78]].map(([x,y])=>k(`M${x-9} ${y}q5-7 9 0 4-7 9 0`,'#fff',2)).join('')+f('M0 246q60-42 120-14t110-24 130 22v60H0z','#7f9fc0')+f('M0 262q90-22 170-6t190-14v40H0z','#6f9a9c')+f('M0 268h360v172H0z','#4aa3b5')+f('M0 306h360v134H0z','#2f8ba3')+many(16,i=>k(`M${(i*83)%340} ${282+(i*29)%92}h${14+(i*7)%22}`,i%3?'#8fd3da':'#fff6cf',2))+`<g transform="translate(252 294) scale(1.700)">${f('M4 30h38q-3 10-10 10H14q-7 0-10-10z','#7a4326')}${f('M25 0v27h17Q39 9 25 0z','#fffaf0')}${f('M22 7v20H8Q11 14 22 7z','#ffe0a8')}</g>`+f('M0 392q110-32 210-8t150-10v66H0z','#f2d8a0')+f('M0 418q130-18 360-2v24H0z','#dcb878')+many(6,i=>ov(206+i*15,408+(i%2)*7,3.600,2,'#a77b4a',-10))+`<g transform="translate(156 372)">${BI.two[1]}</g>`};
-/* sky 하늘색, bg 큰 배경, ic 구간 순서대로 둥근 그림, end 길 끝의 이름 */
-const PLACE={ // One Story는 처음의 노을 길을 그대로 쓴다
-prayer:{sky:'#06122a,#0f2a4c 28%,#1c4d63 58%,#3a7568 82%,#6e9a7c',bg:'geth',ic:['olive','moon','hands','pray','lamp','rock'],end:'겟세마네',ink:'#e8f3d8'},
-knowledge:{sky:'#1b2d62,#40598f 24%,#8a86ad 44%,#e6a886 64%,#f7cf92 84%,#e2a764',bg:'sinai',ic:['scroll','bush','tablets','tent','cloud'],end:'시내산',ink:'#4a2413'},
-walk:{sky:'#2c7db3,#5fabcf 26%,#a3d6de 50%,#fbe9c0 72%,#f7dba8',bg:'galilee',ic:['two','net','lamp','sandal','boat','bread','well','fish','sun'],end:'갈릴리',ink:'#5a3a1c'}};
-const look=(s=SK)=>PLACE[s];
-const scape=(w,h,L)=>`<svg x="0" y="0" width="${w}" height="${h}" viewBox="0 0 360 440" preserveAspectRatio="xMidYMax slice">${BG[L.bg]()}</svg>`;
+/* 두 모양: room 노을, bloom 계절(seasons.js). sky 하늘색, bg 큰 배경, gr 배경 아래로 이어지는 땅의 색, ic 구간 순서대로 둥근 그림(없으면 원래 그림), end 길 끝의 이름 */
+BG.home=()=>stars(26,200)+glowc(84,384,120,'#fffdf0')+f('M0 440v-38q108-28 216-11t144-7v56z','#e3a994');
+const PLACE={bloom:{},room:{
+onestory:{sky:'#10163a,#343670 20%,#6b5082 40%,#a96a82 58%,#dc8f80 75%,#f4bb8d 89%,#ffe6bb',bg:'home',gr:'#e3a994',end:'본향'},
+prayer:{sky:'#06122a,#0f2a4c 28%,#1c4d63 58%,#3a7568 82%,#6e9a7c',bg:'geth',gr:'#123631',ic:['olive','moon','hands','pray','lamp','rock'],end:'겟세마네'},
+knowledge:{sky:'#1b2d62,#40598f 24%,#8a86ad 44%,#e6a886 64%,#f7cf92 84%,#e2a764',bg:'sinai',gr:'#b87440',ic:['scroll','bush','tablets','tent','cloud'],end:'시내산'},
+walk:{sky:'#2c7db3,#5fabcf 26%,#a3d6de 50%,#fbe9c0 72%,#f7dba8',bg:'galilee',gr:'#dcb878',ic:['two','net','lamp','sandal','boat','bread','well','fish','sun'],end:'갈릴리'}}};
+PLACE.room.list=PLACE.room.onestory; // 나의 이야기의 배경
+let LK=document.documentElement.dataset.look;const look=(s=SK)=>PLACE[LK][s];
 const medal=(n,x,y,fr)=>`<svg x="${x-15*fr}" y="${y-15*fr}" width="${30*fr}" height="${30*fr}" viewBox="0 0 48 48"><circle cx="24" cy="24" r="24" fill="${BI[n][0]}"/><g transform="translate(4.800 4.800) scale(.8)">${BI[n][1]}</g></svg>`;
-// 그림 한 장을 배경 이미지로: 목록과 읽기 화면에 깐다
-const PIC={};const pic=L=>PIC[L.bg]??=`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 440" preserveAspectRatio="xMidYMax slice">${BG[L.bg]()}</svg>`)}")`;
-const paint=(e,L,dim='')=>{e.style.background=L?`${dim}${pic(L)} center bottom/cover no-repeat,linear-gradient(180deg,${L.sky})`:''};
+/* 하늘과 풍경은 화면 전체에 깔고, 풍경의 아래 끝을 길이 그려진 곳(m)의 아래 끝에 맞춘다. 그 밑은 땅의 색으로 채운다 */
+const drawSky=(L,m)=>{const a=$('app').getBoundingClientRect(),y=Math.round(m.getBoundingClientRect().bottom-a.top),h=Math.round(Math.min(y,a.width*1.35));
+ $('sky').style.background=`linear-gradient(${L.gr},${L.gr}) 0 ${y-1}px no-repeat,linear-gradient(180deg,${L.sky}) 0 0/100% ${y}px no-repeat`;
+ $('sky').innerHTML=`<svg style="top:${y-h}px" width="100%" height="${h}" viewBox="0 0 360 440" preserveAspectRatio="xMidYMax slice">${BG[L.bg]()}</svg>`};

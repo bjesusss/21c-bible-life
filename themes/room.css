@@ -1,8 +1,7 @@
-/* 노을 버전의 통독, 큐티, 강의: 빛 드는 방. 위는 그림, 아래는 종이 */
+/* 노을 모양의 통독, 큐티, 강의: 빛 드는 방. 위는 그림, 아래는 종이 */
 body[data-s=read]{--a:#8a5243;--k:#f0cfc1;--s:#f3e3da;--p:#faf5ef;--w:#c9b2ac}body[data-s=qt]{--a:#43617f;--k:#c5d7e6;--s:#e0e8ef;--p:#f5f7f8;--w:#a3adc0}body[data-s=lec]{--a:#77602f;--k:#ecdcb6;--s:#f0e8d6;--p:#f9f6ee;--w:#a99b95}
 body:is([data-s=read],[data-s=qt],[data-s=lec]){background:var(--p)}
 body:is([data-s=read],[data-s=qt],[data-s=lec]) :is(main,.tb,#sheet){--bg:var(--p);--acc:var(--a);--btn:var(--k);--soft:var(--s)}
-body:is([data-s=read],[data-s=qt],[data-s=lec]) .tb{background:var(--p)}
 /* 그림은 아래 끝을 종이에 맞춘다. 화면이 길면 위로 벽이 더 보인다 */
 :is(#read,#qt,#lec)::before{content:"";position:absolute;z-index:-1;top:0;left:0;right:0;height:calc(150px + env(safe-area-inset-top));background:linear-gradient(rgba(255,255,255,.72),rgba(255,255,255,.5) 55%,transparent);pointer-events:none}
 #read .pass,#qt .pass,#lec .g6,#read:has(.ca,.tl)>.sg{position:relative}

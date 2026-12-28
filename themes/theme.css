@@ -1,15 +1,15 @@
-/* 두 버전이 함께 쓰는 모양. 북유럽풍 파스텔톤이라 바탕은 밝고 글씨는 늘 짙은 회청색이다
+/* 두 모양이 함께 쓰는 모양. 북유럽풍 파스텔톤이라 바탕은 밝고 글씨는 늘 짙은 회청색이다
    --acc 글씨와 작은 표시, --btn 큰 단추의 바탕, --hi 오늘과 끝낸 곳 */
-:root{--night:linear-gradient(180deg,#9098b5 0%,#a2a7d1 20%,#c2b0d3 40%,#e5bac9 58%,#fcc9bf 75%,#ffddc0 89%,#fff0d5 100%);--glass:rgba(255,255,255,.7);--hi:#f7dfa3;--ink:#333c48;--sub:#5d6672;--bg:#f6f4ef;--line:rgba(80,90,105,.17);--fill:rgba(95,105,120,.11);--acc:#3f6857;--soft:#dfe9e2;--btn:#bdd5c8;--hd:#cfdfd6}
-main,.tb,#sheet{color:var(--ink)}#map{background:local var(--night)}
+:root{--glass:rgba(255,255,255,.7);--hi:#f7dfa3;--ink:#333c48;--sub:#5d6672;--bg:#f6f4ef;--line:rgba(80,90,105,.17);--fill:rgba(95,105,120,.11);--acc:#3f6857;--soft:#dfe9e2;--btn:#bdd5c8;--hd:#cfdfd6}
+main,.tb,#sheet{color:var(--ink)}
 .wh{flex:none}.wh>div{flex:1}.wh small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wh button{display:flex;align-items:center;gap:5px;height:44px;padding:0 13px;border-radius:14px;background:var(--soft);color:var(--acc);font-size:15px;font-weight:600;white-space:nowrap}
 /* 지도 위의 고르기 단추 */
-.box{position:relative;flex:1 0 0;min-height:240px;display:flex;flex-direction:column;border-radius:26px;overflow:hidden}
-.box>#map,.box>.tm{flex:1;min-height:0;border-radius:26px}
-.box>.sg{position:absolute;z-index:3;left:10px;right:10px;top:10px;padding:3px;border-radius:15px;background:rgba(255,255,255,.62);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.box{position:relative;flex:1 0 0;min-height:240px;display:flex;flex-direction:column;margin:0 -12px}
+.box>#map{flex:1;min-height:0;border-radius:0;background:none}
+.box>.sg{position:absolute;z-index:3;left:12px;right:12px;top:6px}
 .box>.sg button,#sp.sg button{flex:1;padding:0 4px;height:36px;border-radius:12px}.box>.sg button.on,#sp.sg button.on{background:#fff;box-shadow:0 1px 5px rgba(70,80,110,.22)}
 /* 길을 따라 놓인 줄 */
-.tm{position:relative;overflow:hidden auto;scrollbar-width:none;overscroll-behavior:contain;background:var(--night)}.tm::-webkit-scrollbar{display:none}
+.tm{position:relative;overflow:hidden auto;scrollbar-width:none;overscroll-behavior:contain}.tm::-webkit-scrollbar{display:none}
 .tm>svg.m{position:absolute;left:0;top:0;width:100%}.tm .pu{animation:pu 2s infinite;transform-origin:center;transform-box:fill-box}
 .tm .ro{position:absolute;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 14px;border-radius:14px;background:var(--glass);text-align:left}
 .tm .ro b{font-weight:600;letter-spacing:-.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tm .ro span{flex:none;font-size:.8em;opacity:.92;white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -27,7 +27,7 @@ main,.tb,#sheet{color:var(--ink)}#map{background:local var(--night)}
 #qt .act>*{height:46px;font-size:15px}#qgo{flex:none;display:flex;flex-direction:column;gap:10px}
 .g6{flex:1 0 0;min-height:250px;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:12px}.g6 a{display:flex;flex-direction:column;justify-content:center;gap:3px;padding:8px 16px;border-radius:20px;background:var(--card)}.g6 a:active{transform:scale(.98)}.g6 b{font-size:20px;line-height:1.22;letter-spacing:-.04em}.g6 span{color:var(--sub);font-size:15px}
 /* 목록 */
-.rows.sun{position:relative;border-radius:26px;background:var(--night)}.rows.sun>.tm{height:100%;border-radius:26px}
+.rows.sun{position:relative;margin:0 -12px;border-radius:0;background:none}.rows.sun>.tm{height:100%}
 .rows.sun p{font-weight:600;padding-top:46px}
 #fbox input,#fbox select{background:var(--soft)}
 /* 한 걸음 쓰기와 읽기 */
@@ -38,10 +38,26 @@ main,.tb,#sheet{color:var(--ink)}#map{background:local var(--night)}
 #book .bh>*{position:relative;z-index:1}#book .bh>button{color:var(--ink)}#book .bh .aa,#book .bh .sg{background:rgba(255,255,255,.5);color:var(--ink)}#book .bh .sg .on{background:#fff}
 .pp button.on{background:var(--soft)}
 @media(max-height:700px){#way,#read,#read .rv,#qt,#lec{gap:9px}.act>*{height:44px}.go1{min-height:62px;padding-top:7px;padding-bottom:7px}#qgo{gap:8px}#qgo .act>*{height:40px}main{padding-top:6px;padding-bottom:9px}}
-:is(#map,.tm) path[stroke-opacity]{stroke-opacity:.8}
+:is(#map,.tm) path[stroke-opacity]{stroke-opacity:.72}
 .tl .r b{-webkit-line-clamp:1}
 .ln{flex:none;display:flex;background:var(--card);border-radius:16px}.ln a{flex:1;min-height:48px;display:grid;place-items:center;font-size:15px;font-weight:600;color:var(--acc)}.ln a+a{border-left:.5px solid var(--line)}
 #fbox input::placeholder{color:var(--sub);opacity:1}
 @media(max-height:600px){.pass{padding:2px 4px}.pass h2{font-size:28px}#read .ca{min-height:300px}#qt .go1{min-height:54px!important}#qt .wk{padding:4px 6px}#qt textarea{height:46px}}
 .act:has(>:nth-child(3))>*{flex:auto;padding:0 6px}
 .nl span{color:var(--sub);font-size:15px}.nl .i{color:var(--acc);margin-right:8px}
+/* 애플식: 풍경은 화면 끝까지 차고, 단추와 아래 메뉴는 그 위에 뜬 유리다 */
+:root{--glass:rgba(255,255,255,.66);--lift:inset 0 0 0 .5px rgba(255,255,255,.85),0 6px 20px rgba(70,80,105,.13)}
+#sky{position:absolute;z-index:-1;inset:0;overflow:hidden;pointer-events:none}#sky svg{position:absolute;left:0;overflow:visible}#sky::after{content:"";position:absolute;inset:0 0 auto;height:calc(190px + env(safe-area-inset-top));background:linear-gradient(rgba(255,255,255,.62),rgba(255,255,255,.4) 50%,transparent)}
+body:not([data-s=""]) #sky{display:none}
+.tb,.box>.sg,#way .go1,.wh :is(a,button),body[data-s=""] #list :is(.pg button,.two .big){background:rgba(255,255,255,.6);-webkit-backdrop-filter:blur(22px) saturate(1.7);backdrop-filter:blur(22px) saturate(1.7);box-shadow:var(--lift)}
+.tb{margin:0 14px max(8px,calc(env(safe-area-inset-bottom) - 8px));padding:4px;border:0;border-radius:31px}.tb a{height:50px;border-radius:27px}.tb a.on{background:rgba(95,105,125,.12)}
+main{padding-bottom:10px}#way .go1{border-radius:26px;background:rgba(255,255,255,.76)}#way .go1>svg{background:#7da696}#way .go1>svg g{fill:#fff}#way .go1>svg path{stroke:#fff}
+#way .wh small{color:var(--ink)}#way .wh nav{display:flex;gap:8px}.wh :is(a,button){border-radius:99px;color:var(--ink)}#way .wh :is(a,button){gap:4px;padding:0 13px 0 10px}#way .wh .i{width:19px;height:19px}#way .wh a{padding:0 13px}#way .wh a .i{display:none}#way .wh h1{font-size:28px}
+.box>.sg,.tm .ro,#map button{border-radius:99px}.box>.sg button,#sp.sg button{border-radius:99px}.tm .ro.two2{border-radius:20px}
+.sg,.big,.act>*,.pg button,.la button,.pc>button,.rb>*{border-radius:99px}.sg button{border-radius:99px}.go1{border-radius:26px}
+.r+.r{border-top:0;background:linear-gradient(var(--line),var(--line)) right top/calc(100% - 59px) 1px no-repeat}.rl+.rl{background-size:calc(100% - 12px) 1px}.r.on{background:var(--soft)}
+@keyframes in{from{opacity:0}}@keyframes up{from{transform:translateY(40px);opacity:0}}
+main:not([hidden]){animation:in .22s ease-out}:is(#sheet,#book):not([hidden]){animation:up .34s cubic-bezier(.2,.9,.25,1)}
+button,a{transition:transform .25s cubic-bezier(.2,.9,.25,1)}
+@media(max-width:360px){#way .wh :is(a,button){padding:0 9px;font-size:14px;letter-spacing:-.04em}#way .wh .i{display:none}#way .wh nav{gap:5px}#way .wh h1{font-size:25px}}
+@media(max-height:600px){.tb{margin-bottom:max(4px,calc(env(safe-area-inset-bottom) - 12px));padding:3px}.tb a{height:46px}main{padding-bottom:7px}}

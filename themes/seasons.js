@@ -1,4 +1,4 @@
-/* 사계절 버전: places.js 위에 네 계절의 그림과 배경을 더한다. One Story 봄, 기도 여름, 지식 가을, 동행 겨울 */
+/* 계절 모양: places.js에 네 계절의 그림과 배경을 더한다. One Story 봄, 기도 여름, 지식 가을, 동행 겨울 */
 Object.assign(BI,{
 wheat:['#5f8a5a',k('M24 42V14','#f3d27a')+[14,20,26].map(y=>ov(19,y,2.600,5,'#ffdc7a',-35)+ov(29,y,2.600,5,'#ffdc7a',35)).join('')+ov(24,9,2.600,5,'#ffdc7a')],
 blossom:['#8fb7dc',many(5,i=>`<ellipse cx="24" cy="14" rx="6" ry="8" fill="#ffdbe6" transform="rotate(${i*72} 24 24)"/>`)+o(24,24,4,'#e2799b')],
@@ -30,10 +30,10 @@ spring:()=>glowc(280,80,120,'#fff8dc',1.300)+o(280,80,24,'#fffbe8')+f('M0 296q80
 summer:()=>glowc(272,96,150,'#fff6b8',1.500)+o(272,96,32,'#fffbe0')+f('M0 262q90-36 180-12t180-18v210H0z','#7fbf94')+f('M0 300q110-28 210-8t150-14v162H0z','#4f9f6e')+`<g transform="translate(262 232) scale(4)">${BI.palm[1]}</g>`+f('M0 356q120-22 220-4t140-8v96H0z','#f0c04e')+many(46,i=>`<g transform="translate(${(i*37)%370-6} ${370+(i*19)%50}) scale(.62)">${BI.wheat[1]}</g>`),
 autumn:()=>glowc(262,120,140,'#ffe9b0',1.200)+o(262,120,26,'#fff2cc')+f('M0 286q80-44 170-16t190-24v194H0z','#a85a3c')+f('M0 326q110-34 210-8t150-14v136H0z','#8a4430')+many(5,r=>k(`M${150+r*6} ${344+r*11}q100-14 210-4`,'#c98a45',2.500))+tree(320,396,1.500,'#d9622b','#f5a63c','#4a2a20')+tree(26,372,.85,'#c9472b','#ee8a35','#4a2a20')+f('M0 388q120-22 220-4t140-8v64H0z','#6b3424')+`<g transform="translate(176 362) scale(1.450)">${BI.booth[1]}</g>`+many(22,i=>ov((i*97)%360,80+(i*67)%290,5,2.600,['#ffb347','#e2582e','#ffd66b'][i%3],i*50)),
 winter:()=>stars(30,200)+f('M0 330L78 214l40 44 74-122 54 76 30-30 84 110v148H0z','#5f86b0')+f('M192 136l-40 66 16-6 12 16 14-18 16 14 14-16zM78 214l-26 38 14-4 10 10 12-12 12 6zM276 182l-18 18 14 2 8 8 16-6z','#fff')+f('M0 350q100-28 200-8t160-14v112H0z','#a9c6e0')+tree(326,390,1.300,'#d9e8f5','#fff','#3e4660')+`<g transform="translate(196 336) scale(1.500)">${BI.house[1]}</g>`+f('M0 398q120-24 230-4t130-12v58H0z','#eef6fc')+`<g transform="translate(-4 326) scale(1.700)">${BI.cedar[1]}</g>`+many(50,i=>o((i*97)%360,(i*61)%400,i%4?1.800:2.900,'#fff','opacity=".85"'))});
-Object.assign(PLACE,{
-onestory:{sky:'#6f97d2,#a9bfe8 26%,#e9c6df 52%,#fbdcd6 74%,#fdeccf',bg:'spring',ic:['sprout','lamb','rain','butter','blossom','bird','nest','lily','rainbow'],end:'봄',ink:'#fff'},
-prayer:{sky:'#1b86c4,#53b3dc 34%,#a5dcdc 62%,#fdf0b4',bg:'summer',ic:['sun','spring','wheat','palm','fig','boat'],end:'여름',ink:'#5a3a10'},
-knowledge:{sky:'#4b2a52,#8c4354 26%,#d06a48 52%,#f3a650 76%,#fbd58c',bg:'autumn',ic:['grape','leaf','pome','olive','booth'],end:'가을',ink:'#ffe7bd'},
-walk:{sky:'#0f1f4a,#274680 30%,#5d86b8 60%,#a9c9e4 84%,#dcebf6',bg:'winter',ic:['star','coat','candle','snowm','cedar','house','fire','moon','flake'],end:'겨울',ink:'#27456e'}});
+Object.assign(PLACE.bloom,{
+onestory:{sky:'#6f97d2,#a9bfe8 26%,#e9c6df 52%,#fbdcd6 74%,#fdeccf',bg:'spring',gr:'#5fa35c',ic:['sprout','lamb','rain','butter','blossom','bird','nest','lily','rainbow'],end:'봄'},
+prayer:{sky:'#1b86c4,#53b3dc 34%,#a5dcdc 62%,#fdf0b4',bg:'summer',gr:'#f0c04e',ic:['sun','spring','wheat','palm','fig','boat'],end:'여름'},
+knowledge:{sky:'#4b2a52,#8c4354 26%,#d06a48 52%,#f3a650 76%,#fbd58c',bg:'autumn',gr:'#6b3424',ic:['grape','leaf','pome','olive','booth'],end:'가을'},
+walk:{sky:'#0f1f4a,#274680 30%,#5d86b8 60%,#a9c9e4 84%,#dcebf6',bg:'winter',gr:'#eef6fc',ic:['star','coat','candle','snowm','cedar','house','fire','moon','flake'],end:'겨울'}});
 // 나의 이야기는 겨울 길
-PLACE.list=PLACE.walk;
+PLACE.bloom.list=PLACE.bloom.walk;

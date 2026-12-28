@@ -1,9 +1,8 @@
-/* 계절 버전의 통독, 큐티, 강의: 밝은 종이에 수채화 */
+/* 계절 모양의 통독, 큐티, 강의: 밝은 종이에 수채화 */
 body[data-s=read]{--a:#51693f;--k:#cbdabb;--p:#faf7ee;--i:url(ART/bloom-read.webp)}body[data-s=qt]{--a:#925064;--k:#f1ced6;--p:#f8f8f8;--i:url(ART/bloom-qt.webp)}body[data-s=lec]{--a:#675583;--k:#dacfe8;--p:#f9f6f3;--i:url(ART/bloom-lec.webp)}
 body:is([data-s=read],[data-s=qt],[data-s=lec]){background:var(--p)}
 body:is([data-s=read],[data-s=qt],[data-s=lec]) #app::before{content:"";position:absolute;z-index:-1;inset:0;background:var(--i) center top/100% auto no-repeat;pointer-events:none}
 body:is([data-s=read],[data-s=qt],[data-s=lec]) :is(main,.tb,#sheet){--bg:var(--p);--card:rgba(255,255,255,.8);--acc:var(--a);--btn:var(--k);--soft:rgba(255,255,255,.74)}
-body:is([data-s=read],[data-s=qt],[data-s=lec]) .tb{background:rgba(255,255,255,.66)}
 #read>.sg{background:var(--soft)}#read>.sg button.on{background:var(--btn);box-shadow:none}
 #read .pass{justify-content:flex-end;padding-bottom:12px}#qt .pass{padding-top:26px}
 #lec .g6{flex:0 1 340px;min-height:216px;margin-top:auto}:is(#read,#qt) .act>*,#list .rb>*{box-shadow:inset 0 0 0 1px var(--line)}
