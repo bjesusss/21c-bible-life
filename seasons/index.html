@@ -148,6 +148,10 @@ body:is([data-s=read],[data-s=qt],[data-s=lec]) .tb{background:rgba(255,255,255,
 </style>
 <nav class="tb" id="tb" aria-label="아래 메뉴"></nav><section id="sheet" role="dialog" aria-modal="true" hidden></section><section id="book" role="dialog" aria-modal="true" aria-label="요약과 강의안" hidden></section><div id="toast" role="status"></div></div>
 <script>
+/* 주소 끝에 ?debug 를 붙이면 화면 아래에 오류를 보여 준다 */
+if(/[?&]debug/.test(location.search)){const L=[],sh=()=>{let d=document.getElementById('dbg');if(!d){d=document.createElement('pre');d.id='dbg';d.style.cssText='position:fixed;z-index:999;left:0;right:0;top:0;max-height:40vh;overflow:auto;margin:0;padding:6px;background:#b58c85;color:#fafafa;font:11px/1.3 monospace;white-space:pre-wrap;pointer-events:none';document.body.append(d)}d.textContent=L.join('\n')};addEventListener('error',e=>{L.push('ERR '+e.message+' @'+(e.lineno||'')+':'+(e.colno||''));sh()});addEventListener('unhandledrejection',e=>{L.push('REJ '+(e.reason&&(e.reason.stack||e.reason.message)||e.reason));sh()});const ce=console.error;console.error=(...a)=>{L.push('CE '+a.join(' '));sh();ce(...a)}}
+</script>
+<script>
 {
 // 새 강의 추가: 번호|제목|성경(없으면 비움)|길이|유튜브 영상 ID
 const D={
