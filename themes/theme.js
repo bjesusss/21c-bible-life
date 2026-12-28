@@ -5,26 +5,26 @@ function trail(m,rows,o={}){const w=m.clientWidth,vh=m.clientHeight,M=rows.lengt
  const u='t'+tn++,top=12,min=40,foot0=22,h=Math.max(vh,top+foot0+M*min),rh=Math.min((h-top-foot0)/M,78);
  const X=t=>64+30*Math.sin(t*Math.PI*.72),Y=t=>top+rh*(t+.5),E=M-1,fr=Math.max(.72,Math.min(1,rh/46)),end=E+.9,ex=X(end),ey=Math.min(Y(end),h-14);
  const road=(a,b)=>{let d='';const k0=Math.max(8,Math.ceil((b-a)*9));for(let k=0;k<=k0;k++){const t=a+(b-a)*k/k0;d+=(k?'L':'M')+X(t).toFixed(1)+' '+Math.min(Y(t),h+20).toFixed(1)}return d};
- let s=`<svg class="m" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true"><defs>${glow(u+'g','#fffdf0')}</defs>${L?'':Array.from({length:26},(_,i)=>`<circle cx="${(i*137.5)%w}" cy="${(i*53)%(vh*.45)}" r="${i%3?1:1.7}" fill="#fff" opacity=".7"/>`).join('')+`<circle cx="${ex}" cy="${ey}" r="${Math.min(h,vh)*.23}" fill="url(#${u}g)"/><path d="M0 ${h}v-20q${w*.3}-26 ${w*.6}-10t${w*.4}-6v40z" fill="#a85c4c" opacity=".55"/>`}`;
+ let s=`<svg class="m" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true"><defs>${glow(u+'g','#fffdf0')}</defs>${L?'':Array.from({length:26},(_,i)=>`<circle cx="${(i*137.5)%w}" cy="${(i*53)%(vh*.45)}" r="${i%3?1:1.7}" fill="#fff" opacity=".7"/>`).join('')+`<circle cx="${ex}" cy="${ey}" r="${Math.min(h,vh)*.23}" fill="url(#${u}g)"/><path d="M0 ${h}v-20q${w*.3}-26 ${w*.6}-10t${w*.4}-6v40z" fill="#d3aca3" opacity=".55"/>`}`;
  s+=`<path d="${road(0,end)}" fill="none" stroke="#fff" stroke-opacity=".34" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>`;
- rows.forEach((r,i)=>{const x=X(i),y=Y(i);s+=`<circle cx="${x}" cy="${y}" r="${17*fr}" fill="${r.ok?'#ffd95e':r.on?'#fff':'#39406f'}" stroke="${r.ok?'#ffd95e':'#fff'}" stroke-width="${r.ok?4:2}"/>`+`<text x="${x}" y="${y+5.5*fr}" text-anchor="middle" font-size="${16*fr}" font-weight="700" fill="${r.ok?'#40300a':r.on?'#1b2430':'#fff'}">${r.n}</text>`});
- if(o.at>=0)s+=`<g transform="translate(${X(o.at)} ${Y(o.at)}) scale(${fr})"><circle class="pu" r="21" fill="#ffd95e"/><circle r="19" fill="#fff" stroke="#ffd95e" stroke-width="3"/>${P(-1,14,.62,'#1f6b4f')}</g>`;
+ rows.forEach((r,i)=>{const x=X(i),y=Y(i);s+=`<circle cx="${x}" cy="${y}" r="${17*fr}" fill="${r.ok?'#f7dfa3':r.on?'#fff':'#8c9ab8'}" stroke="${r.ok?'#f7dfa3':'#fff'}" stroke-width="${r.ok?4:2}"/>`+`<text x="${x}" y="${y+5.5*fr}" text-anchor="middle" font-size="${16*fr}" font-weight="700" fill="${r.ok?'#333c48':r.on?'#333c48':'#fff'}">${r.n}</text>`});
+ if(o.at>=0)s+=`<g transform="translate(${X(o.at)} ${Y(o.at)}) scale(${fr})"><circle class="pu" r="21" fill="#f7dfa3"/><circle r="19" fill="#fff" stroke="#eccb7c" stroke-width="3"/>${P(-1,14,.62,'#5d8a77')}</g>`;
  m.innerHTML=s+'</svg>';
  const nr=w<335,rhh=Math.min(rh-5,66);
  rows.forEach((r,i)=>{const b=mk(r.href?'a':'button','ro'+(r.on?' now':'')+(r.late?' late':'')+(o.two?' two2':''));b.append(mk('b','',r.t),mk('span','',r.s||''));if(r.href){b.href=r.href;if(!r.href.startsWith('#')){b.target='_blank';b.rel='noopener'}if(r.vt)b.dataset.t=r.vt}else b.onclick=r.go;if(r.lb)b.setAttribute('aria-label',r.lb);if(r.on)b.setAttribute('aria-current','true');
   const wd=[...r.t].reduce((a,c)=>a+(/[ -~–]/.test(c)?.56:.95),0)+(o.two?0:[...(r.s||'')].reduce((a,c)=>a+(/[ -~–]/.test(c)?.56:.95),0)*.8+.9),room=w-(nr?104+8+18:122+12+28);
   b.style.cssText=`left:${nr?104:122}px;right:${nr?8:12}px;${nr?'padding:0 9px;gap:4px;':''}top:${Y(i)-rhh/2}px;height:${rhh}px;font-size:${Math.max(12.5,Math.min(o.two?17:18,rh*(o.two?.29:.4),o.two?99:room/wd)).toFixed(1)}px`;m.append(b)});
  const f=rows.findIndex(r=>r.on);if(f>=0&&h>vh+4)m.scrollTop=Y(f)<vh*.6?0:Y(f)-vh*.45}
-const walker=(t,s)=>{const f=document.createDocumentFragment(),i=mk('template'),x=mk('span');i.innerHTML=`<svg viewBox="0 0 44 44" aria-hidden="true">${P(21,36,.68,'#1f6b4f')}</svg>`;x.append(mk('b','',t),mk('small','',s));f.append(i.content,x);return f};
+const walker=(t,s)=>{const f=document.createDocumentFragment(),i=mk('template'),x=mk('span');i.innerHTML=`<svg viewBox="0 0 44 44" aria-hidden="true">${P(21,36,.68,'#5d8a77')}</svg>`;x.append(mk('b','',t),mk('small','',s));f.append(i.content,x);return f};
 const boxed=(e,c='box')=>{const b=mk('div',c);e.before(b);b.append(e);return b};
 /* 걷기: 시리즈 고르기를 지도 안에 얹어 지도를 크게 쓴다 */
 boxed($('map')).prepend($('sp'));
 const drawMap0=drawMap;
-drawMap=function(from){const m=$('map');drawMap0(from);const L=look();m.classList.toggle('sc',!!L);m.style.background=L?`local linear-gradient(180deg,${L.sky})`:'';const e=m.querySelector('.hm');if(e&&L)e.style.color=L.ink};
+drawMap=function(from){const m=$('map');drawMap0(from);const L=look();m.classList.toggle('sc',!!L);m.style.background=L?`local linear-gradient(180deg,${L.sky})`:''};
 // 화면이 자리를 잡으며 지도 높이가 바뀌면 다시 맞춘다
 new ResizeObserver(()=>{const m=$('map'),v=m.querySelector('svg.m');if(v&&m.clientWidth&&m.clientHeight>+v.getAttribute('height')+1)drawMap()}).observe($('map'));
 // 한 걸음 쓰기의 그림도 그 시리즈의 장소로
-const scene0=scene;scene=z=>{const L=look();if(!L)return scene0(z);const c=L.sky.split(',').map(x=>x.trim().split(' '));return`<svg viewBox="0 0 360 440" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="scs" x1="0" y1="0" x2="0" y2="1">${c.map(([k,p],i)=>`<stop offset="${p||(i?'100%':'0%')}" stop-color="${k}"/>`).join('')}</linearGradient><linearGradient id="scd" x1="0" y1="0" x2="0" y2="1"><stop offset=".25" stop-color="#0a1428" stop-opacity=".62"/><stop offset=".75" stop-color="#0a1428" stop-opacity="0"/></linearGradient></defs><path fill="url(#scs)" d="M0 0h360v440H0z"/>${BG[L.bg]()}<path fill="url(#scd)" d="M0 0h360v440H0z"/></svg>`};
+const scene0=scene;scene=z=>{const L=look();if(!L)return scene0(z);const c=L.sky.split(',').map(x=>x.trim().split(' '));return`<svg viewBox="0 0 360 440" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="scs" x1="0" y1="0" x2="0" y2="1">${c.map(([k,p],i)=>`<stop offset="${p||(i?'100%':'0%')}" stop-color="${k}"/>`).join('')}</linearGradient></defs><path fill="url(#scs)" d="M0 0h360v440H0z"/>${BG[L.bg]()}</svg>`};
 /* 통독, 큐티, 강의: 그림 없이 화면마다 바탕색만 다르게 한다(theme.css의 body[data-s]) */
 const next1=(t,s)=>{const f=document.createDocumentFragment(),x=mk('span');x.append(mk('b','',t),mk('small','',s));f.append(x,svg('M9 5l7 7-7 7',2.6));return f};
 /* 통독: 종이 */

@@ -1,0 +1,17 @@
+/* 노을 버전의 통독, 큐티, 강의: 빛 드는 방. 위는 그림, 아래는 종이 */
+body[data-s=read]{--a:#8a5243;--k:#f0cfc1;--s:#f3e3da;--p:#faf5ef;--w:#c9b2ac}body[data-s=qt]{--a:#43617f;--k:#c5d7e6;--s:#e0e8ef;--p:#f5f7f8;--w:#a3adc0}body[data-s=lec]{--a:#77602f;--k:#ecdcb6;--s:#f0e8d6;--p:#f9f6ee;--w:#a99b95}
+body:is([data-s=read],[data-s=qt],[data-s=lec]){background:var(--p)}
+body:is([data-s=read],[data-s=qt],[data-s=lec]) :is(main,.tb,#sheet){--bg:var(--p);--acc:var(--a);--btn:var(--k);--soft:var(--s)}
+body:is([data-s=read],[data-s=qt],[data-s=lec]) .tb{background:var(--p)}
+/* 그림은 아래 끝을 종이에 맞춘다. 화면이 길면 위로 벽이 더 보인다 */
+:is(#read,#qt,#lec)::before{content:"";position:absolute;z-index:-1;top:0;left:0;right:0;height:calc(150px + env(safe-area-inset-top));background:linear-gradient(rgba(255,255,255,.72),rgba(255,255,255,.5) 55%,transparent);pointer-events:none}
+#read .pass,#qt .pass,#lec .g6,#read:has(.ca,.tl)>.sg{position:relative}
+#read .pass::before,#qt .pass::before,#lec .g6::before,#read:has(.ca,.tl)>.sg::before{content:"";position:absolute;z-index:-2;left:-16px;right:-16px;bottom:var(--b);height:100vh;background:url(ART/room-read.webp) center bottom/100% auto no-repeat var(--w);pointer-events:none}
+#read .pass::after,#qt .pass::after,#lec .g6::after,#read:has(.ca,.tl)>.sg::after{content:"";position:absolute;z-index:-1;left:-16px;right:-16px;bottom:calc(var(--b) - 1px);height:28px;border-radius:28px 28px 0 0;background:var(--p);pointer-events:none}
+#read .pass{--b:calc(100% - 10px);flex:none;margin-top:auto;gap:2px;padding:6px 4px 4px}#read .pass h2{font-size:clamp(28px,9.2vw,38px)}#read .bar{margin-top:8px}
+#read:has(.ca,.tl)>.sg{--b:-60px}
+#qt .pass{--b:-44px;justify-content:flex-start;padding-top:12px}#qt .pass h2{font-size:clamp(24px,7.4vw,31px)}#qt .pass::before{background-image:url(ART/room-qt.webp)}
+#lec .g6{--b:calc(100% - 44px);flex:0 1 270px;min-height:216px;margin-top:auto}#lec .g6 a{border-radius:16px}#lec .g6::before{background-image:url(ART/room-lec.webp)}
+:is(#read,#qt,#lec)>.wh small{color:var(--ink)}:is(#read,#qt,#lec)>.wh :is(a,button){background:rgba(255,255,255,.72);color:var(--ink)}
+#read>.sg{background:rgba(255,255,255,.6)}#read>.sg button.on{background:#fff}
+@media(max-height:600px){:is(#read,#qt,#lec)::before{height:calc(104px + env(safe-area-inset-top))}}

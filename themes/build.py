@@ -4,8 +4,12 @@
 강의 자료(notes, ms, audio)와 휴대폰에 저장된 기록은 두 버전이 함께 쓴다."""
 import pathlib
 
+from pastel import soften
+
 here = pathlib.Path(__file__).parent
 page = ''
+# 화면을 넘길 때 그림이 늦게 뜨지 않도록 미리 받아 둔다
+PRELOAD = "setTimeout(()=>{for(const k of['read','qt','lec'])new Image().src=`%s/%s-${k}.webp`},300);\n"
 
 
 def read(name):
@@ -19,10 +23,13 @@ def swap(old, new):
     page = page.replace(old, new)
 
 
-def build(folder, more=''):
-    """folder: 저장소 안에서 만들 곳. more: places.js 뒤에 더할 그림과 배경"""
+def build(folder, look, more=''):
+    """folder: 저장소 안에서 만들 곳. look: 통독, 큐티, 강의의 모양. more: places.js 뒤에 더할 그림과 배경"""
+    art = '../art' if folder else 'art'
     global page
-    page = read('base.html')
+    head, script = read('base.html').split('<script', 1)
+    page = head + '<script' + soften(script)  # 그림의 색은 파스텔톤으로
+    swap('<html lang="ko">', '<html lang="ko" data-theme="light">')  # 휴대폰이 어두운 화면이어도 파스텔톤으로 보인다
     if folder:  # 한 칸 아래 폴더에서도 같은 자료를 읽는다
         swap("fetch('notes/", "fetch('../notes/")
         swap('fetch(`notes/', 'fetch(`../notes/')
@@ -40,14 +47,14 @@ def build(folder, more=''):
     swap('<svg x="${p[0]-14*fr}" y="${p[1]-14*fr}"', '${look()?medal(look().ic[i],p[0],p[1],fr):`<svg x="${p[0]-14*fr}" y="${p[1]-14*fr}"')
     swap("${FT[z[9]]('m'+i)}</g></svg>`", "${FT[z[9]]('m'+i)}</g></svg>`}`")
     swap("mk('b','hm','본향')", "mk('b','hm',look()?.end||'본향')")
-    swap('/* 여정 지도 */', read('places.js') + more + '/* 여정 지도 */')
+    swap('/* 여정 지도 */', soften(read('places.js') + more) + '/* 여정 지도 */')
     # 원래 화면마다 붙은 <style>보다 뒤에 와야 이 버전의 모양이 이긴다
-    swap('<nav class="tb"', '<style>\n' + read('theme.css') + '</style>\n<nav class="tb"')
-    swap('/* 복사와 코드 */', read('theme.js') + '/* 복사와 코드 */')
+    swap('<nav class="tb"', '<style>\n' + read('theme.css') + read(look).replace('ART/', art + '/') + '</style>\n<nav class="tb"')
+    swap('/* 복사와 코드 */', read('theme.js') + PRELOAD % (art, look[:-4]) + '/* 복사와 코드 */')
     out = here.parent / folder
     out.mkdir(exist_ok=True)
     (out / 'index.html').write_text(page, encoding='utf-8')
 
 
-build('')
-build('seasons', read('seasons.js'))
+build('', 'room.css')
+build('seasons', 'bloom.css', read('seasons.js'))
