@@ -44,4 +44,3 @@ main,.tb,#sheet{color:var(--ink)}#map{background:local var(--night)}
 #fbox input::placeholder{color:var(--sub);opacity:1}
 @media(max-height:600px){.pass{padding:2px 4px}.pass h2{font-size:28px}#read .ca{min-height:300px}#qt .go1{min-height:54px!important}#qt .wk{padding:4px 6px}#qt textarea{height:46px}}
 .act:has(>:nth-child(3))>*{flex:auto;padding:0 6px}
-.nl span{color:var(--sub);font-size:15px}.nl .i{color:var(--acc);margin-right:8px}
