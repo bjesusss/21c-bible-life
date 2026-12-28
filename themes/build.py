@@ -36,13 +36,13 @@ def build(folder, look, more=''):
         swap('fetch(`ms/', 'fetch(`../ms/')
         swap("const AD='audio/'", "const AD='../audio/'")
     # 시리즈 고르기를 지도 안으로 옮긴 만큼 길을 아래에서 시작한다
-    swap('112+ST.length*42', '150+ST.length*33')
+    swap('112+ST.length*52', '146+ST.length*50')
     swap("V.kind==='lec'?104:68", "V.kind==='lec'?114:68")
-    swap('const top=38,', 'const top=86,')
-    swap("g0.style.top='7px'", "g0.style.top='56px'")
-    swap('d="M${P0[0]} 30L', 'd="M${P0[0]} 78L')
+    swap('const top=38,', 'const top=92,')
+    swap("g0.style.top='7px'", "g0.style.top='62px'")
+    swap('d="M${P0[0]} 30L', 'd="M${P0[0]} 84L')
     # 시리즈마다 다른 배경과 둥근 그림(places.js)을 여정 지도에 넣는다
-    a, b = page.index('${Array.from({length:26},(_,i)=>`<circle cx="${(i*71)%w}"'), page.index('<path d="M${P0[0]} 78L')
+    a, b = page.index('${Array.from({length:26},(_,i)=>`<circle cx="${(i*71)%w}"'), page.index('<path d="M${P0[0]} 84L')
     page = page[:a] + '${look()?scape(w,h,look()):`' + page[a:b] + '`}' + page[b:]
     swap('<svg x="${p[0]-14*fr}" y="${p[1]-14*fr}"', '${look()?medal(look().ic[i],p[0],p[1],fr):`<svg x="${p[0]-14*fr}" y="${p[1]-14*fr}"')
     swap("${FT[z[9]]('m'+i)}</g></svg>`", "${FT[z[9]]('m'+i)}</g></svg>`}`")

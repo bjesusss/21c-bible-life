@@ -10,10 +10,11 @@ function trail(m,rows,o={}){const w=m.clientWidth,vh=m.clientHeight,M=rows.lengt
  rows.forEach((r,i)=>{const x=X(i),y=Y(i);s+=`<circle cx="${x}" cy="${y}" r="${17*fr}" fill="${r.ok?'#f7dfa3':r.on?'#fff':'#8c9ab8'}" stroke="${r.ok?'#f7dfa3':'#fff'}" stroke-width="${r.ok?4:2}"/>`+`<text x="${x}" y="${y+5.5*fr}" text-anchor="middle" font-size="${16*fr}" font-weight="700" fill="${r.ok?'#333c48':r.on?'#333c48':'#fff'}">${r.n}</text>`});
  if(o.at>=0)s+=`<g transform="translate(${X(o.at)} ${Y(o.at)}) scale(${fr})"><circle class="pu" r="21" fill="#f7dfa3"/><circle r="19" fill="#fff" stroke="#eccb7c" stroke-width="3"/>${P(-1,14,.62,'#5d8a77')}</g>`;
  m.innerHTML=s+'</svg>';
- const nr=w<335,rhh=Math.min(rh-5,66);
+ const nr=w<335,rhh=Math.min(rh-5,66),room=w-(nr?104+8+18:122+12+28),wd=r=>[...r.t].reduce((a,c)=>a+(/[ -~–]/.test(c)?.56:.95),0)+(o.two?0:[...(r.s||'')].reduce((a,c)=>a+(/[ -~–]/.test(c)?.56:.95),0)*.8+.9);
+ // 모든 줄이 같은 글자 크기: 가장 긴 줄에 맞추되 15px보다 작아지지 않는다(넘치면 … 으로 줄인다)
+ const fs=Math.max(15,Math.min(o.two?17:18,rh*(o.two?.3:.4),...(o.two?[]:rows.map(r=>room/wd(r))))).toFixed(1);
  rows.forEach((r,i)=>{const b=mk(r.href?'a':'button','ro'+(r.on?' now':'')+(r.late?' late':'')+(o.two?' two2':''));b.append(mk('b','',r.t),mk('span','',r.s||''));if(r.href){b.href=r.href;if(!r.href.startsWith('#')){b.target='_blank';b.rel='noopener'}if(r.vt)b.dataset.t=r.vt}else b.onclick=r.go;if(r.lb)b.setAttribute('aria-label',r.lb);if(r.on)b.setAttribute('aria-current','true');
-  const wd=[...r.t].reduce((a,c)=>a+(/[ -~–]/.test(c)?.56:.95),0)+(o.two?0:[...(r.s||'')].reduce((a,c)=>a+(/[ -~–]/.test(c)?.56:.95),0)*.8+.9),room=w-(nr?104+8+18:122+12+28);
-  b.style.cssText=`left:${nr?104:122}px;right:${nr?8:12}px;${nr?'padding:0 9px;gap:4px;':''}top:${Y(i)-rhh/2}px;height:${rhh}px;font-size:${Math.max(12.5,Math.min(o.two?17:18,rh*(o.two?.29:.4),o.two?99:room/wd)).toFixed(1)}px`;m.append(b)});
+  b.style.cssText=`left:${nr?104:122}px;right:${nr?8:12}px;${nr?'padding:0 9px;gap:4px;':''}top:${Y(i)-rhh/2}px;height:${rhh}px;font-size:${fs}px`;m.append(b)});
  const f=rows.findIndex(r=>r.on);if(f>=0&&h>vh+4)m.scrollTop=Y(f)<vh*.6?0:Y(f)-vh*.45}
 const walker=(t,s)=>{const f=document.createDocumentFragment(),i=mk('template'),x=mk('span');i.innerHTML=`<svg viewBox="0 0 44 44" aria-hidden="true">${P(21,36,.68,'#5d8a77')}</svg>`;x.append(mk('b','',t),mk('small','',s));f.append(i.content,x);return f};
 const boxed=(e,c='box')=>{const b=mk('div',c);e.before(b);b.append(e);return b};
@@ -47,7 +48,7 @@ drawQt=function(){drawQt0();const h=$('qhe'),A=[...h.querySelectorAll('a')],q=QP
  $('qt').querySelector('small').textContent=`매일성경 · ${qk===iso(td0())?'오늘 ':''}${mdw(n)}`;h.replaceChildren(mk('h2','',t))};
 /* 강의: 칠판 */
 const drawLec=()=>{const v=OS[(nextN()||1)-1],go=$('lgo');go.replaceChildren(next1('다음 강의 보기',`${D[SK].name} ${lab(v)} · ${v.t}`));go.onclick=()=>location.hash=`note-${nid(v)}-s`};
-{const L=$('lec'),h=mk('header','wh'),d=mk('div'),b=mk('div','g6'),n=mk('nav','ln'),g=mk('button','go1'),old=$('g');g.id='lgo';n.setAttribute('aria-label','바로가기');n.append(...[...L.querySelectorAll('.ln a')].filter(a=>!a.getAttribute('href').startsWith('#')));d.append(mk('small','',`네 시리즈 · ${ALL.length}강`),mk('h1','','강의'));h.append(d);
+{const L=$('lec'),h=mk('header','wh'),d=mk('div'),b=mk('div','g6'),n=mk('nav','ln'),g=mk('button','go1'),old=$('g');g.id='lgo';n.setAttribute('aria-label','바로가기');n.append(...[...L.querySelectorAll('.ln a')].filter(a=>!a.getAttribute('href').startsWith('#')));d.append(mk('small','',`네 시리즈 · ${ALL.length}강`),mk('h1','','강의'));const sb=mk('button','gear');sb.append(svg(SLD,2.2));sb.setAttribute('aria-label','보기 설정');sb.onclick=openSet;h.append(d,sb);
  for(const[t,s,k]of[...SRS.map(([k])=>[D[k].name,D[k].all.length+'강','lec-'+k]),['원스토리 실황',HN.length+'강','hana'],['말씀 시리즈',SR.length+'묶음','series']]){const a=mk('a');a.href='#'+k;a.append(mk('b','',t),mk('span','',s));b.append(a)}
  old.hidden=true;L.replaceChildren(h,b,n,g,old)}
 const screen0=screen1;screen1=function(h){screen0(h);const m=['read','qt','lec'].find(k=>!$(k).hidden);document.body.dataset.s=V?{lec:'lec',ser:'lec',qt:'qt'}[V.kind]||'':m||'';if(m==='lec')drawLec()};
