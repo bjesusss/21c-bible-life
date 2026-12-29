@@ -91,7 +91,7 @@ body.dk #book{bottom:calc(61px + env(safe-area-inset-bottom))}
 #sheet .big.done{background:var(--acc);color:var(--on);margin-top:4px}
 /* 강의: 이어 보기 하나, 시리즈는 한 목록, 바깥 링크는 조용히 맨 아래 */
 #lec .g6{flex:none;display:flex;flex-direction:column;gap:0;min-height:0;background:var(--card);border-radius:18px;overflow:hidden}
-#lec .g6 a{flex-direction:row;align-items:center;justify-content:space-between;min-height:58px;padding:0 16px;border-radius:0!important;background:none}
+#lec .g6 a{flex-direction:row;align-items:center;justify-content:space-between;min-height:62px;padding:0 16px;border-radius:0!important;background:none}
 #lec .g6 a+a{border-top:.5px solid var(--line)}
 #lec .g6 b{font-size:18px;letter-spacing:-.03em}#lec .g6 span{font-size:15px}#lec .g6 span::after{content:"  ›";color:var(--sub)}
 #lec .ln{margin-top:auto;background:none}#lec .ln a{color:var(--sub);font-weight:500;min-height:44px}#lec .ln a+a{border-left:.5px solid var(--line)}

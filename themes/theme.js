@@ -37,7 +37,7 @@ today1=function(v){const p=W.td.plan,D=done(),c=Object.keys(D).length,q=span(p,s
  i.style.width=c/p*100+'%';bar.append(i);he.append(mk('p','',`${sd}일째 · ${at===td0()?'오늘 ':''}${mdw(at)}`),mk('h2','',q.t),mk('p','',`${q.n}장`),bar);
  const wk=mk('div','wk'),w0=at-dow(at);for(let i=0;i<7;i++){const d=w0+i-s0+1,x=mk('button',d===sd?'pk':''),z=st(d);x.append(mk('span','',WD[i]),mk('span','c '+z,new Date((w0+i)*DAY).getUTCDate()));x.disabled=z==='none';x.setAttribute('aria-label',`${mdw(w0+i)} ${say[z]}`);x.onclick=()=>{sd=d;drawRead()};wk.append(x)}
  const go=mk('a','go1');go.href=bible(q);go.target='_blank';go.rel='noopener';go.append(next1('본문 읽기',q.t));
- const ac=mk('div','act'),b=mk('button',ok?'ok':'');b.id='rd';b.append(svg(CHK,3),ok?'읽었습니다':'읽기 완료');b.setAttribute('aria-pressed',ok);b.onclick=()=>mark(sd);ac.append(b);const nb1=mk('button');nb1.append(svg(HP,2),'새번역(저자낭독)');nb1.onclick=()=>{rm='nk';drawRead()};ac.append(nb1);v.append(he,wk,go,ac);
+ const ac=mk('div','act'),b=mk('button',ok?'ok':'');b.id='rd';b.append(svg(CHK,3),ok?'읽었습니다':'읽기 완료');b.setAttribute('aria-pressed',ok);b.onclick=()=>mark(sd);ac.append(b);v.append(he,wk,go,ac);
  const la=(t,s,f)=>{const e=mk('div','la'),x=mk('button','',s);x.onclick=f;e.append(mk('b','',t),x);v.append(e)};
  if(L)la(`밀린 날 ${L}일`,'오늘부터 이어 읽기',resume);else if(sd!==n&&n>=1&&n<=p)la(`${sd}일째를 보고 있습니다`,'오늘로 가기',()=>{sd=n;drawRead()});hit=false};
 /* 큐티: 아침 빛 */
