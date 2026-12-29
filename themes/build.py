@@ -34,6 +34,8 @@ def build(folder, look, more=''):
         swap("fetch('notes/", "fetch('../notes/")
         swap('fetch(`notes/', 'fetch(`../notes/')
         swap('fetch(`ms/', 'fetch(`../ms/')
+        swap('fetch(`fw/', 'fetch(`../fw/')
+        swap("FWI='fw/img/'", "FWI='../fw/img/'")
         swap("const AD='audio/'", "const AD='../audio/'")
     # 시리즈 고르기를 지도 안으로 옮긴 만큼 길을 아래에서 시작한다
     swap('112+ST.length*52', '146+ST.length*50')

@@ -62,3 +62,9 @@ main,.tb,#sheet{color:var(--ink)}#map{background:local var(--night)}
 .set input{-webkit-appearance:none;appearance:none;position:relative;flex:none;width:51px;height:31px;margin:0;border-radius:99px;background:rgba(120,120,128,.32);transition:background .2s;cursor:pointer}
 .set input::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.22);transition:transform .2s}
 .set input:checked{background:#34c759}.set input:checked::after{transform:translateX(20px)}
+/* 가정예배 글: 성경 구절과 그림, 단추가 다섯 개일 때 */
+.fl .sc{padding:.45em .8em;border-left:3px solid var(--acc);background:var(--soft);border-radius:4px;font-size:.95em;break-inside:avoid-column}
+.fl .fi{display:block;width:100%;height:auto;max-height:52vh;object-fit:contain;border-radius:10px;break-inside:avoid;margin:0 0 .72em}
+#list .rb.n5{gap:6px}#list .rb.n5>*{font-size:14.5px;letter-spacing:-.05em}#list .rb.n5 .i{display:none}
+#sheet .cb.n5{gap:6px}#sheet .cb.n5>*{font-size:14.5px;letter-spacing:-.05em}#sheet .cb.n5 .i{display:none}
+#book .bh .sg button{font-size:15px;letter-spacing:-.03em}
