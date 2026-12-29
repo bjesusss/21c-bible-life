@@ -181,3 +181,5 @@ html[data-theme=dark] #list .rb>*:not(a){background:var(--card)}
 #sheet .dgc{margin:auto 0 0;text-align:center;color:var(--ink);opacity:.7;font-size:14px}
 #sheet .snav .st{flex:1;min-width:0;height:40px;line-height:40px;text-align:center;padding:0 10px;border-radius:12px;background:var(--fill);color:var(--ink);font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bk{touch-action:pan-x}
+#sheet .dg.one button span{-webkit-line-clamp:1}
+#sheet .dg button{flex:none;min-height:0}

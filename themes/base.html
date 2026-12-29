@@ -579,11 +579,12 @@ function stepNav(n,k,lec){const its=D[k].items,L=its.length,nav=mk('div','snav')
 /* 걸음 고르기: 번호를 한 화면에 모두 보여 주고 한 번 눌러 고른다(단어장의 Day 고르기처럼) */
 function pickGrid(k=SK,lec=false,cur=0){const its=D[k].items,L=its.length,r=rec(k),zs=STS[k]||[[1,L,0,'걸음']],nn=(()=>{for(let i=(r.last||0)+1;i<=L;i++)if(!r.log[i])return i;for(let i=1;i<=L;i++)if(!r.log[i])return i;return 0})();let si=Math.max(0,zs.findIndex(z=>(cur||nn||1)<=z[1]));
  const sec=mk('div','dsec'),g=mk('div','dg'),cap=mk('p','dgc');sec.setAttribute('role','group');sec.setAttribute('aria-label','구간');
- const draw=()=>{const z=zs[si],a=z[0],e=z[1],m=e-a+1,cols=m>16?4:m>6?3:2,rows=Math.ceil(m/cols),hh=Math.max(52,Math.min(84,Math.floor((innerHeight-330)/rows)-8));
+ let rows=1;const fit=()=>{const S=$('sheet');if(S.hidden||!g.isConnected)return;const av=S.clientHeight-g.offsetTop-cap.offsetHeight-30,h=Math.max(46,Math.min(84,Math.floor(av/rows)-8));g.classList.toggle('one',h<72);for(const b of g.children)b.style.height=h+'px'};
+ const draw=()=>{const z=zs[si],a=z[0],e=z[1],m=e-a+1,cols=m>16?4:m>6?3:2;rows=Math.ceil(m/cols);const hh=72;
   sec.replaceChildren(...zs.map((q,i)=>{const d=its.slice(q[0]-1,q[1]).filter(x=>r.log[x.i]).length,b=mk('button',i===si?'on':'');b.append(mk('b','',q[2]),mk('small','',`${d}/${q[1]-q[0]+1}`));b.setAttribute('aria-pressed',i===si);b.onclick=()=>{si=i;draw()};return b}));
   g.style.gridTemplateColumns=`repeat(${cols},1fr)`;g.replaceChildren(...its.slice(a-1,e).map(x=>{const n=x.i,b=mk('button',(r.log[n]?'ok':'')+(n===nn?' nx':'')+(n===cur?' on':''));b.style.height=hh+'px';b.append(mk('b','',r.log[n]?'✓ '+n:String(n)),mk('span','',x.t));b.setAttribute('aria-label',`${n}걸음 ${x.t}${r.log[n]?', 마침':''}`);b.onclick=()=>step(n,k,lec);return b}));
-  cap.textContent=`${z[2]} · ${m}걸음`};
- draw();sheet(`${D[k].name} · 걸음 고르기`,sec,g,cap);$('sheet').classList.add('dpick');$('sheet').scrollTop=0}
+  cap.textContent=`${z[2]} · ${m}걸음`;requestAnimationFrame(fit)};
+ draw();sheet(`${D[k].name} · 걸음 고르기`,sec,g,cap);$('sheet').classList.add('dpick');$('sheet').scrollTop=0;requestAnimationFrame(fit)}
 /* 강의 하나가 몇째 걸음인지: 서론·특별 강의는 걸음이 없다 */
 const stepOf=v=>{const n=D[v.k]?.items.indexOf(v)+1;return n>0&&QS[v.k]?.[n-1]?n:0};
 /* 끝까지 들은 강의는 그 걸음을 지도에 표시한다(한 줄은 나중에 써도 된다) */
