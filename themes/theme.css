@@ -103,3 +103,19 @@ body.dk #book{bottom:calc(61px + env(safe-area-inset-bottom))}
 .pb{height:60px;margin:0 12px;padding:0 8px 0 6px;background:var(--card)!important;color:var(--ink)!important;box-shadow:0 -4px 18px rgba(40,50,60,.12);border-radius:18px}
 .pb>button:first-child{width:46px;height:46px;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(40,50,60,.15)}
 .pb progress::-webkit-progress-value{background:var(--acc)}.pb progress::-moz-progress-bar{background:var(--acc)}
+
+/* 2026-12-30 넘치거나 가려진 것 바로잡기 */
+#list .rb>a .i,.cb>a .i{color:inherit}
+/* 지도: 긴 이름과 숫자가 붙지 않게 */
+#map button{padding:0 9px 0 11px!important;gap:6px!important}#map button b{min-width:0;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.05em}#map button span{flex:none;font-size:.75em;letter-spacing:-.03em}
+/* 단추가 다섯 개면 걸음 화면은 두 줄, 목록은 글자 길이에 맞춘 한 줄 */
+#sheet .card.plain .cb.n5{grid-auto-flow:row;grid-template-columns:repeat(6,1fr)}#sheet .card.plain .cb.n5>*{grid-column:span 2;font-size:16px!important}#sheet .card.plain .cb.n5>:nth-child(n+4){grid-column:span 3}#sheet .card.plain .cb.n5 .i{display:block}
+#list .rb.n5{grid-auto-flow:row;grid-template-columns:1fr 1fr 1.2fr 1fr 1.55fr}
+/* 읽는 화면 위쪽 칸: 글자 길이만큼 자리를 준다 */
+#book .bh .sg button{flex:1 1 auto;padding:0 2px}
+/* 듣기 막대가 이전, 다음 단추를 가리지 않게 */
+body.dk:has(#yt.a) #book{bottom:calc(84px + env(safe-area-inset-bottom));box-shadow:0 24px 0 var(--bg)}
+.bf .hr{justify-content:center;padding:0 10px}
+@media(max-width:360px){#sp.sg button,.box>.sg button{flex:1 1 auto;padding:0 3px;font-size:15px}#sheet .card.plain{padding:16px 14px}#list .rb.n5{gap:4px}#list .rb.n5>*{font-size:13.5px;letter-spacing:-.07em}#book .bh{gap:4px;padding-left:10px;padding-right:10px}#book .bh .sg button{font-size:14px;letter-spacing:-.06em}#book .bh>button{min-width:38px}}
+/* 듣기 막대가 있을 때는 아래 듣기 단추를 숨겨 듣기를 하나로 */
+body:has(#yt.a) .bf .hr{display:none}
