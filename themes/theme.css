@@ -190,3 +190,8 @@ html[data-theme=dark] #list .rb>*:not(a){background:var(--card)}
 #list .rb.n5{grid-template-columns:repeat(5,minmax(0,1fr))}
 @media(max-width:400px){#list .rb.n5>*{font-size:12.5px;letter-spacing:-.08em}}
 #sheet .dg.one button{padding:4px 11px;gap:2px}
+
+/* 짧은 화면(앱 안 브라우저 등): 제목 대신 시리즈 고르기를 위로, 지도 구간 단추는 44px 이상 */
+@media(max-height:779px){#way>.wh{display:none}#way .box{overflow:visible;gap:9px}#way .box>#sp{position:static;flex:none}#way>.gox>*{height:48px}#sheet.dpick .dgc{display:none}}
+#sheet .dsec button{height:42px;font-size:16px;padding:0 14px;border-radius:21px}
+#sheet .dsec button small{font-size:13px}
