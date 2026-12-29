@@ -95,3 +95,11 @@ body.dk #book{bottom:calc(61px + env(safe-area-inset-bottom))}
 #lec .g6 a+a{border-top:.5px solid var(--line)}
 #lec .g6 b{font-size:18px;letter-spacing:-.03em}#lec .g6 span{font-size:15px}#lec .g6 span::after{content:"  ›";color:var(--sub)}
 #lec .ln{margin-top:auto;background:none}#lec .ln a{color:var(--sub);font-weight:500;min-height:44px}#lec .ln a+a{border-left:.5px solid var(--line)}
+
+/* 영상은 강조색 하나, 나머지(요약·강의안·원고·가정예배)는 듣기 */
+#list .rb>a,.cb>a{background:var(--acc)!important;color:var(--on)!important;border-color:transparent!important}
+#sheet .card.plain .cb>a{background:var(--acc)!important;color:var(--on)!important}
+/* 휴대폰 목소리로 읽을 때 아래 막대: 듣기 막대와 같은 모양 */
+.pb{height:60px;margin:0 12px;padding:0 8px 0 6px;background:var(--card)!important;color:var(--ink)!important;box-shadow:0 -4px 18px rgba(40,50,60,.12);border-radius:18px}
+.pb>button:first-child{width:46px;height:46px;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(40,50,60,.15)}
+.pb progress::-webkit-progress-value{background:var(--acc)}.pb progress::-moz-progress-bar{background:var(--acc)}
