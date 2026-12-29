@@ -119,3 +119,6 @@ body.dk:has(#yt.a) #book{bottom:calc(84px + env(safe-area-inset-bottom));box-sha
 @media(max-width:360px){#sp.sg button,.box>.sg button{flex:1 1 auto;padding:0 3px;font-size:15px}#sheet .card.plain{padding:16px 14px}#list .rb.n5{gap:4px}#list .rb.n5>*{font-size:13.5px;letter-spacing:-.07em}#book .bh{gap:4px;padding-left:10px;padding-right:10px}#book .bh .sg button{font-size:14px;letter-spacing:-.06em}#book .bh>button{min-width:38px}}
 /* 듣기 막대가 있을 때는 아래 듣기 단추를 숨겨 듣기를 하나로 */
 body:has(#yt.a) .bf .hr{display:none}
+#yt.a .th img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#yt.a .bar{height:6px;cursor:pointer;background-clip:content-box;padding:6px 0;margin:-6px 0;box-sizing:content-box}
+#yt.a .bar i{border-radius:4px}
