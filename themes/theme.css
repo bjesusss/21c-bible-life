@@ -71,7 +71,8 @@ main,.tb,#sheet{color:var(--ink)}#map{background:local var(--night)}
 /* 듣기 막대: 소리만 듣는 작은 재생기 */
 #yt.a{top:auto;display:flex;align-items:center;gap:10px;padding:8px 10px calc(8px + env(safe-area-inset-bottom)) 10px;background:var(--hd);color:var(--ink);box-shadow:0 -6px 22px rgba(40,50,60,.14);border-radius:18px 18px 0 0}
 #yt.a div{height:auto;padding:0}
-#yt.a .th{flex:none;width:80px;height:45px;border-radius:9px;overflow:hidden;background:#000}
+#yt.a .th{position:relative;flex:none;width:80px;height:45px;border-radius:9px;overflow:hidden;background:#000}
+#yt.a .th img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
 #yt.a .th iframe{display:block;width:100%;height:100%;border:0}
 #yt.a .ac{flex:1;min-width:0;display:flex;flex-direction:column;align-items:stretch;gap:5px}
 #yt.a .ac b{flex:none;font-size:15px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

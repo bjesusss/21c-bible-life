@@ -827,11 +827,11 @@ const SITE=self===top&&/^https?:$/.test(location.protocol)&&!/claude|anthropic/.
 let AUD=null;
 function playAu(q,t){stopReading();shutYt();const e=mk('section','a'),f=mk('iframe'),th=mk('div','th'),c=mk('div','ac'),tm=mk('small'),bar=mk('i','bar'),fill=mk('i'),pb=mk('button','ap'),x=mk('button','x','✕');
  e.id='yt';e.dataset.q=q;e.setAttribute('aria-label',t+' 듣기');
- f.src=`https://www.youtube.com/embed/${q}?autoplay=1&playsinline=1&rel=0&controls=0&modestbranding=1&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`;f.title=t+' 소리';f.allow='autoplay; encrypted-media';f.referrerPolicy='strict-origin-when-cross-origin';
+ const src=`https://www.youtube.com/embed/${q}?autoplay=1&playsinline=1&rel=0&controls=0&modestbranding=1&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`;f.src=src;const im=mk('img');im.src=`https://i.ytimg.com/vi/${q}/mqdefault.jpg`;im.alt='';f.title=t+' 소리';f.allow='autoplay; encrypted-media';f.referrerPolicy='strict-origin-when-cross-origin';
  f.onload=()=>f.contentWindow.postMessage('{"event":"listening","id":2,"channel":"widget"}','https://www.youtube.com');
  const cmd=(fn,a=[])=>f.contentWindow?.postMessage(JSON.stringify({event:'command',func:fn,args:a}),'https://www.youtube.com');
- AUD={f,cmd,st:-1,t:0,d:0,pb,tm,fill};pb.onclick=()=>AUD&&(AUD.st===1||AUD.st===3?cmd('pauseVideo'):cmd('playVideo'));x.onclick=shutYt;x.setAttribute('aria-label','듣기 닫기');
- th.append(f);bar.append(fill);c.append(mk('b','',t),bar,tm);e.append(th,c,pb,x);document.body.append(e);document.body.classList.add('dk');relay();updateReadButton();auUi()}
+ AUD={f,cmd,st:-1,t:0,d:0,pb,tm,fill};pb.onclick=()=>{const a=AUD;if(!a)return;if(a.st===1||a.st===3){cmd('pauseVideo');return}cmd('playVideo');setTimeout(()=>{if(AUD===a&&a.st!==1&&a.st!==3){a.st=3;f.src=src+'&start='+Math.floor(a.t);auUi()}},1500)};x.onclick=shutYt;x.setAttribute('aria-label','듣기 닫기');
+ th.append(f,im);bar.append(fill);c.append(mk('b','',t),bar,tm);e.append(th,c,pb,x);document.body.append(e);document.body.classList.add('dk');relay();updateReadButton();auUi()}
 function auUi(){const a=AUD;if(!a)return;const on=a.st===1||a.st===3;a.pb.textContent=on?'❚❚':'▶';a.pb.setAttribute('aria-label',on?'잠시 멈추기':'재생');a.tm.textContent=on||a.t>0?`${a.st===3?'불러오는 중 · ':a.st===2?'멈춤 · ':''}${mmss(a.t)}${a.d?' / '+mmss(a.d):''}`:'▶를 누르거나 왼쪽 그림을 눌러 재생';a.fill.style.width=(a.d?Math.min(100,a.t/a.d*100):0)+'%'}
 addEventListener('message',e=>{const a=AUD;if(!a||e.origin!=='https://www.youtube.com'||e.source!==a.f.contentWindow)return;let i;try{i=JSON.parse(e.data).info}catch{return}if(!i)return;if(typeof i.playerState==='number')a.st=i.playerState;if(i.currentTime>=0)a.t=i.currentTime;if(i.duration>0)a.d=i.duration;auUi()});
 function shutYt(){AUD=null;const e=$('yt');if(!e)return;e.remove();if(document.body.classList.contains('dk')){document.body.classList.remove('dk');relay()}updateReadButton()}
