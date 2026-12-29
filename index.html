@@ -33,7 +33,7 @@ a,button{touch-action:manipulation}#yt{position:fixed;z-index:90;left:0;right:0;
 #map button{position:absolute;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 14px;border-radius:14px;background:rgba(14,16,38,.5);color:#fff;text-align:left}#map button b{font-weight:600;letter-spacing:-.02em;white-space:nowrap}#map button span{font-size:.8em;opacity:.88;white-space:nowrap;font-variant-numeric:tabular-nums}#map button.now{background:#fff;color:#1b2430;box-shadow:0 5px 16px rgba(10,10,40,.3)}#map button:active{transform:scale(.98)}
 #map .go0{position:absolute;padding:2px 11px;border-radius:99px;background:#ffd95e;color:#40300a;font-size:14px;font-weight:700;transform:translate(-50%,0)}#map .hm{position:absolute;font-size:19px;color:#5a2a22;letter-spacing:-.02em}
 .go1{flex:none;display:flex;align-items:center;gap:13px;width:100%;min-height:72px;padding:10px 18px;border-radius:22px;background:var(--acc);color:var(--on);text-align:left;box-shadow:0 10px 24px rgba(31,107,79,.28)}.go1:active{transform:scale(.98)}.go1>svg{flex:none;width:44px;height:44px;border-radius:50%;background:#fff}.go1 b{display:block;font-size:21px;letter-spacing:-.03em;line-height:1.2}.go1 span{flex:1}.go1 small{display:block;font-size:15px;opacity:.92;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-</style><header class="wh"><div><small id="ws"></small><h1>본향 가는 길</h1></div><span class="hb2"><a href="#steps" id="pk">걸음 고르기</a><a href="#mine" id="mn">내 한 줄</a></span></header><div class="sg" id="sp" role="group" aria-label="강의 시리즈"></div><div id="map"></div><button class="go1" id="go"></button></main>
+</style><header class="wh"><div><small id="ws"></small><h1>본향 가는 길</h1></div></header><div class="sg" id="sp" role="group" aria-label="강의 시리즈"></div><div id="map"></div><button class="go1" id="go"></button><div class="gox"><a href="#steps" id="pk">걸음 고르기</a><a href="#mine" id="mn">내 한 줄</a></div></main>
 <main id="read" hidden><style>
 #read{gap:11px}.rh{display:flex;align-items:center;justify-content:space-between;gap:10px}.rh h1{white-space:nowrap}.sg{display:flex;padding:3px;border-radius:13px;background:var(--fill)}.sg button{height:38px;padding:0 13px;border-radius:10px;font-size:15px;font-weight:600;white-space:nowrap}.sg button.on{background:var(--seg);box-shadow:0 1px 5px rgba(0,0,0,.16)}
 .rv{flex:1 0 auto;display:flex;flex-direction:column;gap:11px}
@@ -238,13 +238,17 @@ html[data-theme=dark] img{filter:brightness(.92)}
 #list .rb{grid-auto-columns:minmax(0,1fr)!important}
 html[data-theme=dark] #list .rb>*:not(a){background:var(--card)}
 
-.hb2{display:flex;gap:6px;flex:none}.hb2 a{height:40px!important;padding:0 11px!important;font-size:14.5px!important}
 
 /* 걸음 화면 위 고르기 */
 #sheet .snav{display:flex;align-items:center;gap:4px;flex:1;min-width:0;margin-right:6px}
 #sheet .snav .sv{flex:none;width:40px;height:40px;border-radius:20px;background:var(--fill);color:var(--ink);font-size:22px;line-height:1}
 #sheet .snav .sv:disabled{opacity:.3}
 #sheet .snav select{flex:1;min-width:0;height:40px;padding:0 28px 0 12px;border:0;border-radius:12px;background:var(--fill) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23888' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 11px center;-webkit-appearance:none;appearance:none;color:var(--ink);font-size:16px;font-weight:600;text-overflow:ellipsis}
+
+/* 지도 따라 걷기 안의 걸음 고르기·내 한 줄 */
+.gox{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.gox>*{display:flex;align-items:center;justify-content:center;height:46px;border-radius:14px;background:var(--card);color:var(--acc);font-size:16px;font-weight:700;box-shadow:inset 0 0 0 1px var(--line)}
+#sheet .gox{margin-top:auto}
 /* 노을 버전의 통독, 큐티, 강의: 그림 없이 차분한 종이 바탕. 색은 화면마다 강조색만 다르다 */
 body[data-s=read]{--a:#8a5243;--k:#f0dcd2;--s:#f5ebe5}body[data-s=qt]{--a:#43617f;--k:#d6e2ec;--s:#e8eef3}body[data-s=lec]{--a:#77602f;--k:#efe4c8;--s:#f3ede0}
 body:is([data-s=read],[data-s=qt],[data-s=lec]){--p:#f6f5f2;background:var(--p)}
@@ -741,7 +745,8 @@ function step(n,k=SK,lec){const W=rec(k),v=D[k].items[n-1],old=W.log[n],ta=mk('t
  const b=mk('button','big done',old?'고쳐 두기':lec?'한 줄 남기기':'이 걸음 마치기');
  b.onclick=()=>{W.log[n]={a:ta.value.trim(),d:old?.d||today()};delete W.draft[n];if(lec){save();closeS();if(V)draw();return toast(old?'고쳐 두었습니다':'남겼습니다. 지도 따라 걷기에 모입니다')}if(!old){W.last=n}save();closeS();if(old){route();return toast('고쳐 두었습니다')}
   location.hash='way';setTimeout(()=>{drawMap(n);toast(cnt()===N?`${D[SK].name}, 본향에 이르렀습니다`:`${cnt()}걸음째입니다`)},60)};
- const cd=mk('section','card plain'),p=vid(v,'play'),cb=mk('div','cb');p.append(svg('M8 5.5v13l10.5-6.5z',2.2),'영상');cb.append(...acts(v,p));cb.classList.toggle('n5',cb.children.length>4);cd.append(mk('h3','',v.t),mk('p','',(v.s?v.s+' · ':'')+v.d),cb);const yc=mk('button','yc','유튜브 댓글로도 남기기');yc.onclick=()=>ytLine(v,ta.value.trim());sheet(lec?`${D[k].name} ${lab(v)} · 한 줄`:`${n}걸음 · ${ST[stage(n)][2]}`,cd,mk('h2','',QS[k][n-1]),ta,b,...(v.id?[yc]:[]));$('sheet').scrollTop=0;stepNav(n,k,lec)}
+ const cd=mk('section','card plain'),p=vid(v,'play'),cb=mk('div','cb');p.append(svg('M8 5.5v13l10.5-6.5z',2.2),'영상');cb.append(...acts(v,p));cb.classList.toggle('n5',cb.children.length>4);cd.append(mk('h3','',v.t),mk('p','',(v.s?v.s+' · ':'')+v.d),cb);const yc=mk('button','yc','유튜브 댓글로도 남기기');yc.onclick=()=>ytLine(v,ta.value.trim());sheet(lec?`${D[k].name} ${lab(v)} · 한 줄`:`${n}걸음 · ${ST[stage(n)][2]}`,cd,mk('h2','',QS[k][n-1]),ta,b,...(v.id?[yc]:[]),goRow(k));$('sheet').scrollTop=0;stepNav(n,k,lec)}
+function goRow(k){const g=mk('div','gox'),a=mk('button','','걸음 고르기'),m=mk('button','',(()=>{const c=lines().length;return c?`내 한 줄 ${c}`:'내 한 줄'})());a.onclick=()=>{if(k!==SK){setS(k);W.sr=k;save()}closeS();location.hash='steps'};m.onclick=()=>{closeS();location.hash='mine'};g.append(a,m);return g}
 /* 걸음 화면 위에서 바로 다른 걸음 고르기: 쓰던 글은 걸음마다 그대로 남는다 */
 function stepNav(n,k,lec){const its=D[k].items,L=its.length,r=rec(k),nav=mk('div','snav'),pv=mk('button','sv','‹'),nx=mk('button','sv','›'),sl=mk('select');pv.setAttribute('aria-label','앞 걸음');nx.setAttribute('aria-label','다음 걸음');pv.disabled=n<2;nx.disabled=n>=L;pv.onclick=()=>step(n-1,k,lec);nx.onclick=()=>step(n+1,k,lec);sl.setAttribute('aria-label','걸음 고르기');its.forEach((x,i)=>{const o=mk('option','',`${i+1}걸음 · ${x.t}${r.log[i+1]?'  ✓':''}`);o.value=i+1;sl.append(o)});sl.value=n;sl.onchange=()=>step(+sl.value,k,lec);nav.append(pv,sl,nx);$('sheet').querySelector('header small')?.replaceWith(nav)}
 /* 강의 하나가 몇째 걸음인지: 서론·특별 강의는 걸음이 없다 */
