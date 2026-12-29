@@ -4,7 +4,7 @@ import json,os,re,sys,time,subprocess,difflib,tempfile
 import numpy as np,torch,soundfile as sf,librosa,onnxruntime as ort
 from scipy.signal import butter,sosfiltfilt
 HERE=os.path.dirname(os.path.abspath(__file__));M=os.environ.get('MODELS','/tmp/models')
-TONE=128.;BATCH=int(os.environ.get('BATCH','12'));SR=24000
+LOW,HIGH=126.,141.;BATCH=int(os.environ.get('BATCH','8'));SR=24000
 D='영일이삼사오육칠팔구'
 def sino(n):
     n=int(n)
@@ -35,7 +35,7 @@ def clean(t):
     t=re.sub(r'\s+',' ',t);t=re.sub(r'\s+([,.!?])',r'\1',t);t=re.sub(r',(\s*[,.!?])+',lambda m:m[1].strip(),t);t=re.sub(r'([.!?])[,.]+',r'\1',t).strip(' ,')
     if t and t[-1] not in '.!?':t+='.'
     return t
-def chunks(t,lim=130):
+def chunks(t,lim=170):
     S=[]
     for x in re.findall(r'[^.!?]+[.!?]*',t):
         x=x.strip()
@@ -68,8 +68,8 @@ def rb(y,**k):
         return sf.read(d+'/b.wav',dtype='float32')[0]
 def tidy(y):
     y,_=librosa.effects.trim(y,top_db=42);f0,v,_=librosa.pyin(librosa.resample(y,orig_sr=SR,target_sr=8000),fmin=60,fmax=350,sr=8000,frame_length=1024)
-    m=np.nanmedian(f0[v]) if v.any() else TONE;r=float(np.clip(TONE/m,2**(-3/12),2**(3/12)))
-    y=rb(y,pitch=round(r,4),tempo=0.97);e=np.sqrt((y[abs(y)>.01]**2).mean()) if (abs(y)>.01).any() else .1
+    m=np.nanmedian(f0[v]) if v.any() else LOW;r=float(np.clip(np.clip(m,LOW,HIGH)/m,2**(-3/12),2**(3/12)))
+    y=rb(y,pitch=round(r,4)) if abs(r-1)>.004 else y;e=np.sqrt((y[abs(y)>.01]**2).mean()) if (abs(y)>.01).any() else .1
     y=y*min(.11/e,4);n=int(.012*SR);y[:n]*=np.linspace(0,1,n);y[-n:]*=np.linspace(1,0,n);return y,m
 _up=None
 def bright(y):
@@ -90,11 +90,11 @@ def main():
     for name in names:
         if os.path.exists(f'{out}/{name}.json'):continue
         if time.time()>end:print('시간이 다 되어 멈춤');break
-        T0=time.time();J=[(i,c) for i,t in enumerate(docs[name]) for c in chunks(clean(t))];done={};todo=list(range(len(J)));seed=102
+        T0=time.time();J=[(i,c) for i,t in enumerate(docs[name]) for c in chunks(clean(t))];done={};todo=list(range(len(J)));seed=5
         for go in range(4):
             todo.sort(key=lambda j:len(J[j][1]));bad=[]
             for a in range(0,len(todo),BATCH):
-                q=todo[a:a+BATCH];torch.manual_seed(seed+a);n=len(q);tp=(.45,.55,.35,.6)[go]
+                q=todo[a:a+BATCH];torch.manual_seed(seed+a);n=len(q);tp=(.7,.6,.5,.8)[go]
                 with torch.inference_mode():
                     w,_=m.generate_voice_clone(text=[J[j][1] for j in q],language=['Korean']*n,voice_clone_prompt=[P]*n,max_new_tokens=int(max(len(J[j][1]) for j in q)*3.2+30),temperature=tp,subtalker_temperature=tp)
                 for j,y in zip(q,w):
@@ -111,7 +111,7 @@ def main():
                 parts.append(np.zeros(int(gap*SR),'f'));pos+=len(parts[-1])
                 while len(start)<=i:start.append(round(pos/SR,2))
                 last=i
-            elif j:parts.append(np.zeros(int(.42*SR),'f'));pos+=len(parts[-1])
+            elif j:parts.append(np.zeros(int(.45*SR),'f'));pos+=len(parts[-1])
             y,p=tidy(done[j][1]);pitch.append(p);parts.append(y.astype('f'));pos+=len(y)
         while len(start)<len(docs[name]):start.append(round(pos/SR,2))
         y=bright(np.concatenate(parts));wav=f'/tmp/{name}.wav';sf.write(wav,y,48000)
