@@ -157,20 +157,27 @@ html[data-theme=dark] #list .rb>*:not(a){background:var(--card)}
 
 /* 지도 따라 걷기 안의 걸음 고르기·내 한 줄 */
 .gox{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.gox>*{display:flex;align-items:center;justify-content:center;height:46px;border-radius:14px;background:var(--card);color:var(--acc);font-size:16px;font-weight:700;box-shadow:inset 0 0 0 1px var(--line)}
-#sheet .gox{margin-top:auto}
+.gox>*{display:flex;align-items:center;justify-content:center;gap:7px;height:48px;border-radius:16px;background:var(--soft);color:var(--acc);font-size:16px;font-weight:700}
+.gox>*::before{content:'';width:18px;height:18px;background:currentColor;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}
+.gox>:first-child{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z'/%3E%3C/svg%3E")}
+.gox>:last-child{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 17.2V21h3.8L18 9.8 14.2 6zM20.7 7a1 1 0 000-1.4l-2.3-2.3a1 1 0 00-1.4 0l-1.8 1.8L19 8.8z'/%3E%3C/svg%3E")}
+#sheet .gox{margin-top:4px}
 
-/* 걸음 고르기 번호판 */
-#sheet .dg{display:grid;gap:6px}
-#sheet .dg button{border-radius:12px;background:var(--card);color:var(--ink);font-size:17px;font-weight:700;box-shadow:inset 0 0 0 1px var(--line)}
-#sheet .dg button.alt{background:var(--fill)}
-#sheet .dg button.ok{background:var(--acc);color:var(--on);box-shadow:none}
-#sheet .dg button.nx{box-shadow:inset 0 0 0 3px var(--acc)}
-#sheet .dg button.on{outline:3px solid #d99a2b;outline-offset:1px}
-#sheet .dgl{display:flex;gap:16px;font-size:14px;color:var(--sub)}
-#sheet .dgl span::before{content:"";display:inline-block;width:14px;height:14px;margin-right:6px;border-radius:4px;vertical-align:-2px}
-#sheet .dgl .k1::before{background:var(--acc)}#sheet .dgl .k2::before{box-shadow:inset 0 0 0 3px var(--acc)}
-#sheet .dgc{margin:2px 0 0;text-align:center;color:var(--sub);font-size:15px;min-height:1.4em}
+/* 걸음 고르기: 지도의 구간을 고르고 그 구간 걸음을 크게 */
+#sheet.dpick{background:var(--night);gap:14px}
+#sheet.dpick header small{color:var(--ink);font-weight:700;font-size:16px}
+#sheet .dsec{display:flex;flex-wrap:wrap;gap:7px}
+#sheet .dsec button{display:flex;align-items:baseline;gap:6px;height:38px;padding:0 13px;border-radius:19px;background:var(--glass);color:var(--ink);font-size:15px;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+#sheet .dsec button small{font-size:12.5px;color:var(--sub)}
+#sheet .dsec button.on{background:var(--card);box-shadow:0 2px 10px rgba(60,50,80,.2)}
+#sheet .dsec button.on b{color:var(--acc)}
+#sheet .dg{display:grid;gap:8px}
+#sheet .dg button{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;padding:6px 11px;border-radius:16px;background:var(--glass);color:var(--ink);text-align:left;overflow:hidden;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+#sheet .dg button b{font-size:19px;line-height:1.1;color:var(--acc)}
+#sheet .dg button span{font-size:13px;line-height:1.3;color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all}
+#sheet .dg button.ok{background:var(--acc)}#sheet .dg button.ok b,#sheet .dg button.ok span{color:var(--on)}
+#sheet .dg button.nx{background:var(--card);box-shadow:inset 0 0 0 3px var(--acc)}
+#sheet .dg button.on{box-shadow:inset 0 0 0 3px #d99a2b}
+#sheet .dgc{margin:auto 0 0;text-align:center;color:var(--ink);opacity:.7;font-size:14px}
 #sheet .snav .st{flex:1;min-width:0;height:40px;line-height:40px;text-align:center;padding:0 10px;border-radius:12px;background:var(--fill);color:var(--ink);font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bk{touch-action:pan-x}
-#sheet .dgl .k3::before{box-shadow:inset 0 0 0 3px #d99a2b}

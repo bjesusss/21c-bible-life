@@ -247,23 +247,30 @@ html[data-theme=dark] #list .rb>*:not(a){background:var(--card)}
 
 /* 지도 따라 걷기 안의 걸음 고르기·내 한 줄 */
 .gox{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.gox>*{display:flex;align-items:center;justify-content:center;height:46px;border-radius:14px;background:var(--card);color:var(--acc);font-size:16px;font-weight:700;box-shadow:inset 0 0 0 1px var(--line)}
-#sheet .gox{margin-top:auto}
+.gox>*{display:flex;align-items:center;justify-content:center;gap:7px;height:48px;border-radius:16px;background:var(--soft);color:var(--acc);font-size:16px;font-weight:700}
+.gox>*::before{content:'';width:18px;height:18px;background:currentColor;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}
+.gox>:first-child{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z'/%3E%3C/svg%3E")}
+.gox>:last-child{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 17.2V21h3.8L18 9.8 14.2 6zM20.7 7a1 1 0 000-1.4l-2.3-2.3a1 1 0 00-1.4 0l-1.8 1.8L19 8.8z'/%3E%3C/svg%3E")}
+#sheet .gox{margin-top:4px}
 
-/* 걸음 고르기 번호판 */
-#sheet .dg{display:grid;gap:6px}
-#sheet .dg button{border-radius:12px;background:var(--card);color:var(--ink);font-size:17px;font-weight:700;box-shadow:inset 0 0 0 1px var(--line)}
-#sheet .dg button.alt{background:var(--fill)}
-#sheet .dg button.ok{background:var(--acc);color:var(--on);box-shadow:none}
-#sheet .dg button.nx{box-shadow:inset 0 0 0 3px var(--acc)}
-#sheet .dg button.on{outline:3px solid #d99a2b;outline-offset:1px}
-#sheet .dgl{display:flex;gap:16px;font-size:14px;color:var(--sub)}
-#sheet .dgl span::before{content:"";display:inline-block;width:14px;height:14px;margin-right:6px;border-radius:4px;vertical-align:-2px}
-#sheet .dgl .k1::before{background:var(--acc)}#sheet .dgl .k2::before{box-shadow:inset 0 0 0 3px var(--acc)}
-#sheet .dgc{margin:2px 0 0;text-align:center;color:var(--sub);font-size:15px;min-height:1.4em}
+/* 걸음 고르기: 지도의 구간을 고르고 그 구간 걸음을 크게 */
+#sheet.dpick{background:var(--night);gap:14px}
+#sheet.dpick header small{color:var(--ink);font-weight:700;font-size:16px}
+#sheet .dsec{display:flex;flex-wrap:wrap;gap:7px}
+#sheet .dsec button{display:flex;align-items:baseline;gap:6px;height:38px;padding:0 13px;border-radius:19px;background:var(--glass);color:var(--ink);font-size:15px;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+#sheet .dsec button small{font-size:12.5px;color:var(--sub)}
+#sheet .dsec button.on{background:var(--card);box-shadow:0 2px 10px rgba(60,50,80,.2)}
+#sheet .dsec button.on b{color:var(--acc)}
+#sheet .dg{display:grid;gap:8px}
+#sheet .dg button{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;padding:6px 11px;border-radius:16px;background:var(--glass);color:var(--ink);text-align:left;overflow:hidden;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+#sheet .dg button b{font-size:19px;line-height:1.1;color:var(--acc)}
+#sheet .dg button span{font-size:13px;line-height:1.3;color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all}
+#sheet .dg button.ok{background:var(--acc)}#sheet .dg button.ok b,#sheet .dg button.ok span{color:var(--on)}
+#sheet .dg button.nx{background:var(--card);box-shadow:inset 0 0 0 3px var(--acc)}
+#sheet .dg button.on{box-shadow:inset 0 0 0 3px #d99a2b}
+#sheet .dgc{margin:auto 0 0;text-align:center;color:var(--ink);opacity:.7;font-size:14px}
 #sheet .snav .st{flex:1;min-width:0;height:40px;line-height:40px;text-align:center;padding:0 10px;border-radius:12px;background:var(--fill);color:var(--ink);font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bk{touch-action:pan-x}
-#sheet .dgl .k3::before{box-shadow:inset 0 0 0 3px #d99a2b}
 /* 노을 버전의 통독, 큐티, 강의: 그림 없이 차분한 종이 바탕. 색은 화면마다 강조색만 다르다 */
 body[data-s=read]{--a:#8a5243;--k:#f0dcd2;--s:#f5ebe5}body[data-s=qt]{--a:#43617f;--k:#d6e2ec;--s:#e8eef3}body[data-s=lec]{--a:#77602f;--k:#efe4c8;--s:#f3ede0}
 body:is([data-s=read],[data-s=qt],[data-s=lec]){--p:#f6f5f2;background:var(--p)}
@@ -752,7 +759,7 @@ if(CID){const g=mk('script');g.src='https://accounts.google.com/gsi/client';g.as
 const login=()=>new Promise((ok,no)=>{if(tok&&Date.now()<tokEnd)return ok(tok);if(!window.google?.accounts)return no(Error('login'));gc??=google.accounts.oauth2.initTokenClient({client_id:CID,scope:'https://www.googleapis.com/auth/youtube.force-ssl',callback:()=>{}});gc.callback=r=>{if(!r.access_token)return no(Error('login'));tok=r.access_token;tokEnd=Date.now()+(r.expires_in-60)*1e3;ok(tok)};gc.error_callback=()=>no(Error('login'));gc.requestAccessToken({prompt:''})});
 async function post(id,text){const t=await login(),r=await fetch('https://www.googleapis.com/youtube/v3/commentThreads?part=snippet',{method:'POST',headers:{Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify({snippet:{videoId:id,topLevelComment:{snippet:{textOriginal:text}}}})});if(r.status===401)tok='';if(!r.ok)throw Error((await r.json().catch(()=>0))?.error?.errors?.[0]?.reason||'post')}
 /* 한 걸음 쓰기 */
-let ret=null;function sheet(title,...els){ret=document.activeElement;const h=mk('header'),x=mk('button','','닫기');x.onclick=closeS;h.append(mk('small','',title),x);$('sheet').replaceChildren(h,...els);$('sheet').hidden=false}
+let ret=null;function sheet(title,...els){ret=document.activeElement;$('sheet').classList.remove('dpick');const h=mk('header'),x=mk('button','','닫기');x.onclick=closeS;h.append(mk('small','',title),x);$('sheet').replaceChildren(h,...els);$('sheet').hidden=false}
 function closeS(){$('sheet').hidden=true;ret?.focus?.()}
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('sheet').hidden)closeS()});
 function step(n,k=SK,lec){const W=rec(k),v=D[k].items[n-1],old=W.log[n],ta=mk('textarea');ta.id='ans';ta.maxLength=300;ta.setAttribute('aria-label','내 답');ta.placeholder='한 줄 써도 되고, 비워 두어도 됩니다';ta.value=W.draft[n]??old?.a??'';
@@ -765,9 +772,13 @@ function goRow(k,lec){const g=mk('div','gox'),a=mk('button','','걸음 고르기
 /* 걸음 화면 위에서 바로 다른 걸음 고르기: 쓰던 글은 걸음마다 그대로 남는다 */
 function stepNav(n,k,lec){const its=D[k].items,L=its.length,nav=mk('div','snav'),pv=mk('button','sv','‹'),nx=mk('button','sv','›'),t=mk('span','st',`${n}걸음 · ${its[n-1].t}`);pv.setAttribute('aria-label','앞 걸음');nx.setAttribute('aria-label','다음 걸음');pv.disabled=n<2;nx.disabled=n>=L;pv.onclick=()=>step(n-1,k,lec);nx.onclick=()=>step(n+1,k,lec);nav.append(pv,t,nx);$('sheet').querySelector('header small')?.replaceWith(nav)}
 /* 걸음 고르기: 번호를 한 화면에 모두 보여 주고 한 번 눌러 고른다(단어장의 Day 고르기처럼) */
-function pickGrid(k=SK,lec=false,cur=0){const its=D[k].items,L=its.length,r=rec(k),nn=(()=>{for(let i=(r.last||0)+1;i<=L;i++)if(!r.log[i])return i;for(let i=1;i<=L;i++)if(!r.log[i])return i;return 0})(),cols=L>48?7:L>20?6:5,rows=Math.ceil(L/cols),hh=Math.max(34,Math.min(56,Math.floor((innerHeight-170)/rows)-6)),g=mk('div','dg'),cap=mk('p','dgc'),zs=STS[k]||[];g.style.gridTemplateColumns=`repeat(${cols},1fr)`;
- its.forEach((x,i)=>{const n=i+1,b=mk('button',(r.log[n]?'ok':'')+(n===nn?' nx':'')+(n===cur?' on':''),String(n)),z=zs.findIndex(q=>n<=q[1]);b.style.height=hh+'px';if(z%2)b.classList.add('alt');b.setAttribute('aria-label',`${n}걸음 ${x.t}${r.log[n]?', 마침':''}`);b.onpointerenter=()=>cap.textContent=`${n}걸음 · ${x.t}`;b.onclick=()=>step(n,k,lec);g.append(b)});
- cap.textContent=cur?`${cur}걸음 · ${its[cur-1].t}`:nn?`다음 걸음 · ${nn}. ${its[nn-1].t}`:'모든 걸음을 마쳤습니다';const lg=mk('div','dgl');lg.append(mk('span','k1','마친 걸음'),mk('span','k2','다음 걸음'));if(cur)lg.append(mk('span','k3','지금 걸음'));sheet(`${D[k].name} · 걸음 고르기`,lg,g,cap);$('sheet').scrollTop=0}
+function pickGrid(k=SK,lec=false,cur=0){const its=D[k].items,L=its.length,r=rec(k),zs=STS[k]||[[1,L,0,'걸음']],nn=(()=>{for(let i=(r.last||0)+1;i<=L;i++)if(!r.log[i])return i;for(let i=1;i<=L;i++)if(!r.log[i])return i;return 0})();let si=Math.max(0,zs.findIndex(z=>(cur||nn||1)<=z[1]));
+ const sec=mk('div','dsec'),g=mk('div','dg'),cap=mk('p','dgc');sec.setAttribute('role','group');sec.setAttribute('aria-label','구간');
+ const draw=()=>{const z=zs[si],a=z[0],e=z[1],m=e-a+1,cols=m>16?4:m>6?3:2,rows=Math.ceil(m/cols),hh=Math.max(52,Math.min(84,Math.floor((innerHeight-330)/rows)-8));
+  sec.replaceChildren(...zs.map((q,i)=>{const d=its.slice(q[0]-1,q[1]).filter(x=>r.log[x.i]).length,b=mk('button',i===si?'on':'');b.append(mk('b','',q[2]),mk('small','',`${d}/${q[1]-q[0]+1}`));b.setAttribute('aria-pressed',i===si);b.onclick=()=>{si=i;draw()};return b}));
+  g.style.gridTemplateColumns=`repeat(${cols},1fr)`;g.replaceChildren(...its.slice(a-1,e).map(x=>{const n=x.i,b=mk('button',(r.log[n]?'ok':'')+(n===nn?' nx':'')+(n===cur?' on':''));b.style.height=hh+'px';b.append(mk('b','',r.log[n]?'✓ '+n:String(n)),mk('span','',x.t));b.setAttribute('aria-label',`${n}걸음 ${x.t}${r.log[n]?', 마침':''}`);b.onclick=()=>step(n,k,lec);return b}));
+  cap.textContent=`${z[2]} · ${m}걸음`};
+ draw();sheet(`${D[k].name} · 걸음 고르기`,sec,g,cap);$('sheet').classList.add('dpick');$('sheet').scrollTop=0}
 /* 강의 하나가 몇째 걸음인지: 서론·특별 강의는 걸음이 없다 */
 const stepOf=v=>{const n=D[v.k]?.items.indexOf(v)+1;return n>0&&QS[v.k]?.[n-1]?n:0};
 /* 끝까지 들은 강의는 그 걸음을 지도에 표시한다(한 줄은 나중에 써도 된다) */
