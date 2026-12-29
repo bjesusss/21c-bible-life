@@ -1,0 +1,18 @@
+name: 강의 소리 만들기
+on:
+  push:
+    paths: ['tools/audio-list.json', 'tools/lecture_audio.py', '.github/workflows/lecture-audio.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: lecture-audio
+jobs:
+  audio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get -qq update && sudo apt-get -qq install -y ffmpeg && pip install -q -U yt-dlp
+      - run: python3 tools/lecture_audio.py
+        env:
+          GH_TOKEN: ${{ github.token }}
