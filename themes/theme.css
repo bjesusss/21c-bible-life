@@ -189,3 +189,4 @@ html[data-theme=dark] #list .rb>*:not(a){background:var(--card)}
 #way>.gox #pk::before{background:var(--on)}
 #list .rb.n5{grid-template-columns:repeat(5,minmax(0,1fr))}
 @media(max-width:400px){#list .rb.n5>*{font-size:12.5px;letter-spacing:-.08em}}
+#sheet .dg.one button{padding:4px 11px;gap:2px}
