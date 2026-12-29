@@ -33,7 +33,7 @@ a,button{touch-action:manipulation}#yt{position:fixed;z-index:90;left:0;right:0;
 #map button{position:absolute;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 14px;border-radius:14px;background:rgba(14,16,38,.5);color:#fff;text-align:left}#map button b{font-weight:600;letter-spacing:-.02em;white-space:nowrap}#map button span{font-size:.8em;opacity:.88;white-space:nowrap;font-variant-numeric:tabular-nums}#map button.now{background:#fff;color:#1b2430;box-shadow:0 5px 16px rgba(10,10,40,.3)}#map button:active{transform:scale(.98)}
 #map .go0{position:absolute;padding:2px 11px;border-radius:99px;background:#ffd95e;color:#40300a;font-size:14px;font-weight:700;transform:translate(-50%,0)}#map .hm{position:absolute;font-size:19px;color:#5a2a22;letter-spacing:-.02em}
 .go1{flex:none;display:flex;align-items:center;gap:13px;width:100%;min-height:72px;padding:10px 18px;border-radius:22px;background:var(--acc);color:var(--on);text-align:left;box-shadow:0 10px 24px rgba(31,107,79,.28)}.go1:active{transform:scale(.98)}.go1>svg{flex:none;width:44px;height:44px;border-radius:50%;background:#fff}.go1 b{display:block;font-size:21px;letter-spacing:-.03em;line-height:1.2}.go1 span{flex:1}.go1 small{display:block;font-size:15px;opacity:.92;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-</style><header class="wh"><div><small id="ws"></small><h1>본향 가는 길</h1></div><a href="#mine"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20l1-4L17 5l3 3L9 19zM14 8l3 3"/></svg>나의 이야기</a></header><div class="sg" id="sp" role="group" aria-label="강의 시리즈"></div><div id="map"></div><button class="go1" id="go"></button></main>
+</style><header class="wh"><div><small id="ws"></small><h1>본향 가는 길</h1></div></header><div class="sg" id="sp" role="group" aria-label="강의 시리즈"></div><div id="map"></div><button class="go1" id="go"></button></main>
 <main id="read" hidden><style>
 #read{gap:11px}.rh{display:flex;align-items:center;justify-content:space-between;gap:10px}.rh h1{white-space:nowrap}.sg{display:flex;padding:3px;border-radius:13px;background:var(--fill)}.sg button{height:38px;padding:0 13px;border-radius:10px;font-size:15px;font-weight:600;white-space:nowrap}.sg button.on{background:var(--seg);box-shadow:0 1px 5px rgba(0,0,0,.16)}
 .rv{flex:1 0 auto;display:flex;flex-direction:column;gap:11px}
@@ -171,23 +171,28 @@ main,.tb,#sheet{color:var(--ink)}#map{background:local var(--night)}
 #yt.a button{flex:none;height:46px;min-width:46px;padding:0;color:var(--ink);font-weight:700}
 #yt.a .ap{border-radius:50%;background:#fff;font-size:17px;box-shadow:0 2px 8px rgba(40,50,60,.15)}#yt.a .x{min-width:36px;font-size:17px;color:var(--sub)}
 body.dk #book{bottom:calc(61px + env(safe-area-inset-bottom))}
-/* 노을 버전의 통독, 큐티, 강의: 빛 드는 방. 위는 그림, 아래는 종이 */
-body[data-s=read]{--a:#8a5243;--k:#f0cfc1;--s:#f3e3da;--p:#faf5ef;--w:#c9b2ac}body[data-s=qt]{--a:#43617f;--k:#c5d7e6;--s:#e0e8ef;--p:#f5f7f8;--w:#a3adc0}body[data-s=lec]{--a:#77602f;--k:#ecdcb6;--s:#f0e8d6;--p:#f9f6ee;--w:#a99b95}
-body:is([data-s=read],[data-s=qt],[data-s=lec]){background:var(--p)}
+
+/* 한 걸음: 그림 없는 카드, 같은 크기의 네 단추, 언제나 누를 수 있는 한 단추 */
+#sheet .card.plain{flex:none;max-height:none;background:var(--card);color:var(--ink);padding:18px;box-shadow:0 6px 18px rgba(60,70,90,.08)}
+#sheet .card.plain h3,#sheet .card.plain p{text-shadow:none}#sheet .card.plain p{color:var(--sub)}
+#sheet .card.plain .cb{grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)!important;gap:8px;max-width:none!important;margin-top:14px}
+#sheet .card.plain .cb>*{display:flex;align-items:center;justify-content:center;gap:5px;height:50px;margin:0;padding:0 4px!important;border-radius:14px;background:var(--fill)!important;color:var(--ink)!important;box-shadow:none!important;font-size:16px!important;font-weight:700;letter-spacing:-.03em!important}
+#sheet .card.plain .cb .i,#sheet .card.plain .cb svg{width:17px;height:17px}
+#sheet .big.done{background:var(--acc);color:var(--on);margin-top:4px}
+/* 강의: 이어 보기 하나, 시리즈는 한 목록, 바깥 링크는 조용히 맨 아래 */
+#lec .g6{flex:none;display:flex;flex-direction:column;gap:0;min-height:0;background:var(--card);border-radius:18px;overflow:hidden}
+#lec .g6 a{flex-direction:row;align-items:center;justify-content:space-between;min-height:58px;padding:0 16px;border-radius:0!important;background:none}
+#lec .g6 a+a{border-top:.5px solid var(--line)}
+#lec .g6 b{font-size:18px;letter-spacing:-.03em}#lec .g6 span{font-size:15px}#lec .g6 span::after{content:"  ›";color:var(--sub)}
+#lec .ln{margin-top:auto;background:none}#lec .ln a{color:var(--sub);font-weight:500;min-height:44px}#lec .ln a+a{border-left:.5px solid var(--line)}
+/* 노을 버전의 통독, 큐티, 강의: 그림 없이 차분한 종이 바탕. 색은 화면마다 강조색만 다르다 */
+body[data-s=read]{--a:#8a5243;--k:#f0dcd2;--s:#f5ebe5}body[data-s=qt]{--a:#43617f;--k:#d6e2ec;--s:#e8eef3}body[data-s=lec]{--a:#77602f;--k:#efe4c8;--s:#f3ede0}
+body:is([data-s=read],[data-s=qt],[data-s=lec]){--p:#f6f5f2;background:var(--p)}
 body:is([data-s=read],[data-s=qt],[data-s=lec]) :is(main,.tb,#sheet){--bg:var(--p);--acc:var(--a);--btn:var(--k);--soft:var(--s)}
 body:is([data-s=read],[data-s=qt],[data-s=lec]) .tb{background:var(--p)}
-/* 그림은 아래 끝을 종이에 맞춘다. 화면이 길면 위로 벽이 더 보인다 */
-:is(#read,#qt,#lec)::before{content:"";position:absolute;z-index:-1;top:0;left:0;right:0;height:calc(150px + env(safe-area-inset-top));background:linear-gradient(rgba(255,255,255,.72),rgba(255,255,255,.5) 55%,transparent);pointer-events:none}
-#read .pass,#qt .pass,#lec .g6,#read:has(.ca,.tl)>.sg{position:relative}
-#read .pass::before,#qt .pass::before,#lec .g6::before,#read:has(.ca,.tl)>.sg::before{content:"";position:absolute;z-index:-2;left:-16px;right:-16px;bottom:var(--b);height:100vh;background:url(art/room-read.webp) center bottom/100% auto no-repeat var(--w);pointer-events:none}
-#read .pass::after,#qt .pass::after,#lec .g6::after,#read:has(.ca,.tl)>.sg::after{content:"";position:absolute;z-index:-1;left:-16px;right:-16px;bottom:calc(var(--b) - 1px);height:28px;border-radius:28px 28px 0 0;background:var(--p);pointer-events:none}
-#read .pass{--b:calc(100% - 10px);flex:none;margin-top:auto;gap:2px;padding:6px 4px 4px}#read .pass h2{font-size:clamp(28px,9.2vw,38px)}#read .bar{margin-top:8px}
-#read:has(.ca,.tl)>.sg{--b:-60px}
-#qt .pass{--b:-44px;justify-content:flex-start;padding-top:12px}#qt .pass h2{font-size:clamp(24px,7.4vw,31px)}#qt .pass::before{background-image:url(art/room-qt.webp)}
-#lec .g6{--b:calc(100% - 44px);flex:0 1 270px;min-height:216px;margin-top:auto}#lec .g6 a{border-radius:16px}#lec .g6::before{background-image:url(art/room-lec.webp)}
-:is(#read,#qt,#lec)>.wh small{color:var(--ink)}:is(#read,#qt,#lec)>.wh :is(a,button){background:rgba(255,255,255,.72);color:var(--ink)}
-#read>.sg{background:rgba(255,255,255,.6)}#read>.sg button.on{background:#fff}
-@media(max-height:600px){:is(#read,#qt,#lec)::before{height:calc(104px + env(safe-area-inset-top))}}
+#read .pass{flex:none;margin-top:6px;gap:2px;padding:6px 4px 4px}#read .pass h2{font-size:clamp(28px,9.2vw,38px)}#read .bar{margin-top:8px}
+#qt .pass{flex:none;justify-content:flex-start;padding:6px 4px 2px}#qt .pass h2{font-size:clamp(26px,8vw,34px)}
+:is(#read,#qt,#lec)>.wh small{color:var(--sub)}:is(#read,#qt,#lec)>.wh :is(a,button){background:var(--card);color:var(--ink)}
 </style>
 <nav class="tb" id="tb" aria-label="아래 메뉴"></nav><section id="sheet" role="dialog" aria-modal="true" hidden></section><section id="book" role="dialog" aria-modal="true" aria-label="요약과 강의안" hidden></section><div id="toast" role="status"></div></div>
 <script>
@@ -669,13 +674,12 @@ async function post(id,text){const t=await login(),r=await fetch('https://www.go
 let ret=null;function sheet(title,...els){ret=document.activeElement;const h=mk('header'),x=mk('button','','닫기');x.onclick=closeS;h.append(mk('small','',title),x);$('sheet').replaceChildren(h,...els);$('sheet').hidden=false}
 function closeS(){$('sheet').hidden=true;ret?.focus?.()}
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('sheet').hidden)closeS()});
-function step(n){const W=R(),v=OS[n-1],old=W.log[n],ta=mk('textarea');ta.id='ans';ta.maxLength=300;ta.setAttribute('aria-label','내 답');ta.placeholder='한 줄이면 충분합니다';ta.value=W.draft[n]??old?.a??'';
- const b=mk('button','big w',old?'댓글 없이 고쳐 두기':'댓글 없이 걷기'),y=vid(v,'big'),nt=mk('p','nt',CID?'내 유튜브 이름으로 이 강의에 바로 올라가 모두에게 보입니다.':'누르면 한 줄이 복사되고 유튜브가 열립니다. 댓글 칸에 붙여 넣고 올리면 내 유튜브 이름으로 모두에게 보입니다.');y.id='ytc';y.textContent=old?'유튜브 댓글로 남기기':'걷고 유튜브 댓글로 남기기';const ok=()=>{b.disabled=!ta.value.trim();y.classList.toggle('off',b.disabled);y.setAttribute('aria-disabled',b.disabled)};ok();
- ta.oninput=()=>{W.draft[n]=ta.value;save();ok()};
- y.onclick=e=>{const t=ta.value.trim();if(!t){e.preventDefault();ta.focus();return toast('먼저 한 줄을 써 주세요')}const c=t+`\n\n본향 가는 길 ${SK==='onestory'?'':D[SK].name+' '}${n}걸음`;if(CID){e.preventDefault();if(y.dataset.w)return;y.dataset.w=1;y.textContent='올리는 중';return post(v.id,c).then(()=>{keep();setTimeout(()=>toast('유튜브 댓글로 올렸습니다'),400)},x=>{delete y.dataset.w;y.textContent='다시 올리기';toast({login:'구글 로그인을 마치면 올라갑니다',commentsDisabled:'이 영상은 댓글이 닫혀 있습니다',quotaExceeded:'오늘은 댓글이 많아 내일 올릴 수 있습니다'}[x.message]||'올리지 못했습니다. 쓴 글은 그대로 있습니다')})}let ps;try{ps=navigator.clipboard.writeText(c)}catch(x){ps=Promise.reject(x)}ps.then(()=>true,()=>false).then(good=>setTimeout(()=>{keep();setTimeout(()=>good?toast('유튜브 댓글 칸을 길게 눌러 붙여 넣으세요'):copy(c,'복사했습니다'),250)},60))};
- const keep=b.onclick=()=>{const from=W.last||n;W.log[n]={a:ta.value.trim(),d:old?.d||today()};delete W.draft[n];if(!old){W.last=n}save();closeS();if(old){route();return toast('고쳐 두었습니다')}
+function step(n){const W=R(),v=OS[n-1],old=W.log[n],ta=mk('textarea');ta.id='ans';ta.maxLength=300;ta.setAttribute('aria-label','내 답');ta.placeholder='한 줄 써도 되고, 비워 두어도 됩니다';ta.value=W.draft[n]??old?.a??'';
+ ta.oninput=()=>{W.draft[n]=ta.value;save()};
+ const b=mk('button','big done',old?'고쳐 두기':'이 걸음 마치기');
+ b.onclick=()=>{W.log[n]={a:ta.value.trim(),d:old?.d||today()};delete W.draft[n];if(!old){W.last=n}save();closeS();if(old){route();return toast('고쳐 두었습니다')}
   location.hash='way';setTimeout(()=>{drawMap(n);toast(cnt()===N?`${D[SK].name}, 본향에 이르렀습니다`:`${cnt()}걸음째입니다`)},60)};
- const cd=mk('section','card');cd.innerHTML=scene(ST[stage(n)]);const p=vid(v,'play'),cb=mk('div','cb');p.append(svg('M8 5.5v13l10.5-6.5z',2.2),'영상');cb.append(...acts(v,p));cb.classList.toggle('n5',cb.children.length>4);cd.append(mk('h3','',v.t),mk('p','',(v.s?v.s+' · ':'')+v.d),cb);sheet(`${n}걸음 · ${ST[stage(n)][2]}`,cd,mk('h2','',QS[SK][n-1]),ta,y,nt,b);$('sheet').scrollTop=0}
+ const cd=mk('section','card plain'),p=vid(v,'play'),cb=mk('div','cb');p.append(svg('M8 5.5v13l10.5-6.5z',2.2),'영상');cb.append(...acts(v,p));cb.classList.toggle('n5',cb.children.length>4);cd.append(mk('h3','',v.t),mk('p','',(v.s?v.s+' · ':'')+v.d),cb);sheet(`${n}걸음 · ${ST[stage(n)][2]}`,cd,mk('h2','',QS[SK][n-1]),ta,b);$('sheet').scrollTop=0}
 /* 시리즈마다 다른 배경과 둥근 그림. 배경은 360x440 그림을 지도 아래에 맞추어 깔고, 둥근 그림은 48x48에 그린다 */
 const f=(d,c,x='')=>`<path d="${d}" fill="${c}" ${x}/>`,k=(d,c,w=2.500)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`,o=(x,y,r,c,a='')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" ${a}/>`,ov=(x,y,a,b,c,r=0)=>`<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${c}" transform="rotate(${r} ${x} ${y})"/>`;
 const many=(n,g)=>Array.from({length:n},(_,i)=>g(i)).join('');
@@ -1041,13 +1045,13 @@ today1=function(v){const p=W.td.plan,D=done(),c=Object.keys(D).length,q=span(p,s
 {const h=$('qt').querySelector('header'),d=mk('div'),a=h.querySelector('a'),g=mk('div');h.className='wh';d.append(mk('small','','매일성경'),mk('h1','','큐티'));h.replaceChildren(d,a);$('qhe').className='pass';g.id='qgo';$('qw').after(g)}
 const drawQt0=drawQt;
 drawQt=function(){drawQt0();const h=$('qhe'),A=[...h.querySelectorAll('a')],q=QP[qk],n=Date.parse(qk)/DAY,t=q?q.t:md(n),read=A.find(a=>a.classList.contains('m')),he=A.find(a=>a.classList.contains('n')),more=[...h.querySelectorAll('.hl a')],go=read||he,ac=mk('div','act');
- go.className='go1';go.replaceChildren(next1(read?'말씀 읽기':'해설 듣기',t));if(read){he.className='';he.replaceChildren(svg(HP,2),'해설 듣기');ac.append(he)}more[0].textContent='홈페이지';more[0].setAttribute('aria-label','매일성경 홈페이지');more[1].textContent='해설 모음';ac.append(...more);$('qgo').replaceChildren(go,ac);
+ go.className='go1';go.replaceChildren(next1(read?'말씀 읽기':'해설 듣기',t));if(read){he.className='';he.replaceChildren(svg(HP,2),'해설 듣기');ac.append(he)}more[0].textContent='홈페이지';more[0].setAttribute('aria-label','매일성경 홈페이지');more[1].textContent='해설 모음';ac.append(more[1]);$('qgo').replaceChildren(go,ac);
  $('qt').querySelector('small').textContent=`매일성경 · ${qk===iso(td0())?'오늘 ':''}${mdw(n)}`;h.replaceChildren(mk('h2','',t))};
 /* 강의: 칠판 */
 const drawLec=()=>{const v=OS[(nextN()||1)-1],go=$('lgo');go.replaceChildren(next1('다음 강의 보기',`${D[SK].name} ${lab(v)} · ${v.t}`));go.onclick=()=>location.hash=`note-${nid(v)}-s`};
 {const L=$('lec'),h=mk('header','wh'),d=mk('div'),b=mk('div','g6'),n=mk('nav','ln'),g=mk('button','go1'),old=$('g');g.id='lgo';n.setAttribute('aria-label','바로가기');n.append(...[...L.querySelectorAll('.ln a')].filter(a=>!a.getAttribute('href').startsWith('#')));d.append(mk('small','',`네 시리즈 · ${ALL.length}강`),mk('h1','','강의'));const sb=mk('button','gear');sb.append(svg(SLD,2.2));sb.setAttribute('aria-label','보기 설정');sb.onclick=openSet;h.append(d,sb);
  for(const[t,s,k]of[...SRS.map(([k])=>[D[k].name,D[k].all.length+'강','lec-'+k]),['원스토리 실황',HN.length+'강','hana'],['말씀 시리즈',SR.length+'묶음','series']]){const a=mk('a');a.href='#'+k;a.append(mk('b','',t),mk('span','',s));b.append(a)}
- old.hidden=true;L.replaceChildren(h,b,n,g,old)}
+ old.hidden=true;L.replaceChildren(h,g,b,n,old)}
 const screen0=screen1;screen1=function(h){screen0(h);const m=['read','qt','lec'].find(k=>!$(k).hidden);document.body.dataset.s=V?{lec:'lec',ser:'lec',qt:'qt'}[V.kind]||'':m||'';if(m==='lec')drawLec()};
 /* 목록: 걸음과 나의 이야기만 길로 그린다 */
 const draw0=draw;

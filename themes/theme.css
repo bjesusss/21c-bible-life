@@ -81,3 +81,17 @@ main,.tb,#sheet{color:var(--ink)}#map{background:local var(--night)}
 #yt.a button{flex:none;height:46px;min-width:46px;padding:0;color:var(--ink);font-weight:700}
 #yt.a .ap{border-radius:50%;background:#fff;font-size:17px;box-shadow:0 2px 8px rgba(40,50,60,.15)}#yt.a .x{min-width:36px;font-size:17px;color:var(--sub)}
 body.dk #book{bottom:calc(61px + env(safe-area-inset-bottom))}
+
+/* 한 걸음: 그림 없는 카드, 같은 크기의 네 단추, 언제나 누를 수 있는 한 단추 */
+#sheet .card.plain{flex:none;max-height:none;background:var(--card);color:var(--ink);padding:18px;box-shadow:0 6px 18px rgba(60,70,90,.08)}
+#sheet .card.plain h3,#sheet .card.plain p{text-shadow:none}#sheet .card.plain p{color:var(--sub)}
+#sheet .card.plain .cb{grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)!important;gap:8px;max-width:none!important;margin-top:14px}
+#sheet .card.plain .cb>*{display:flex;align-items:center;justify-content:center;gap:5px;height:50px;margin:0;padding:0 4px!important;border-radius:14px;background:var(--fill)!important;color:var(--ink)!important;box-shadow:none!important;font-size:16px!important;font-weight:700;letter-spacing:-.03em!important}
+#sheet .card.plain .cb .i,#sheet .card.plain .cb svg{width:17px;height:17px}
+#sheet .big.done{background:var(--acc);color:var(--on);margin-top:4px}
+/* 강의: 이어 보기 하나, 시리즈는 한 목록, 바깥 링크는 조용히 맨 아래 */
+#lec .g6{flex:none;display:flex;flex-direction:column;gap:0;min-height:0;background:var(--card);border-radius:18px;overflow:hidden}
+#lec .g6 a{flex-direction:row;align-items:center;justify-content:space-between;min-height:58px;padding:0 16px;border-radius:0!important;background:none}
+#lec .g6 a+a{border-top:.5px solid var(--line)}
+#lec .g6 b{font-size:18px;letter-spacing:-.03em}#lec .g6 span{font-size:15px}#lec .g6 span::after{content:"  ›";color:var(--sub)}
+#lec .ln{margin-top:auto;background:none}#lec .ln a{color:var(--sub);font-weight:500;min-height:44px}#lec .ln a+a{border-left:.5px solid var(--line)}

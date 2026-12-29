@@ -44,13 +44,13 @@ today1=function(v){const p=W.td.plan,D=done(),c=Object.keys(D).length,q=span(p,s
 {const h=$('qt').querySelector('header'),d=mk('div'),a=h.querySelector('a'),g=mk('div');h.className='wh';d.append(mk('small','','매일성경'),mk('h1','','큐티'));h.replaceChildren(d,a);$('qhe').className='pass';g.id='qgo';$('qw').after(g)}
 const drawQt0=drawQt;
 drawQt=function(){drawQt0();const h=$('qhe'),A=[...h.querySelectorAll('a')],q=QP[qk],n=Date.parse(qk)/DAY,t=q?q.t:md(n),read=A.find(a=>a.classList.contains('m')),he=A.find(a=>a.classList.contains('n')),more=[...h.querySelectorAll('.hl a')],go=read||he,ac=mk('div','act');
- go.className='go1';go.replaceChildren(next1(read?'말씀 읽기':'해설 듣기',t));if(read){he.className='';he.replaceChildren(svg(HP,2),'해설 듣기');ac.append(he)}more[0].textContent='홈페이지';more[0].setAttribute('aria-label','매일성경 홈페이지');more[1].textContent='해설 모음';ac.append(...more);$('qgo').replaceChildren(go,ac);
+ go.className='go1';go.replaceChildren(next1(read?'말씀 읽기':'해설 듣기',t));if(read){he.className='';he.replaceChildren(svg(HP,2),'해설 듣기');ac.append(he)}more[0].textContent='홈페이지';more[0].setAttribute('aria-label','매일성경 홈페이지');more[1].textContent='해설 모음';ac.append(more[1]);$('qgo').replaceChildren(go,ac);
  $('qt').querySelector('small').textContent=`매일성경 · ${qk===iso(td0())?'오늘 ':''}${mdw(n)}`;h.replaceChildren(mk('h2','',t))};
 /* 강의: 칠판 */
 const drawLec=()=>{const v=OS[(nextN()||1)-1],go=$('lgo');go.replaceChildren(next1('다음 강의 보기',`${D[SK].name} ${lab(v)} · ${v.t}`));go.onclick=()=>location.hash=`note-${nid(v)}-s`};
 {const L=$('lec'),h=mk('header','wh'),d=mk('div'),b=mk('div','g6'),n=mk('nav','ln'),g=mk('button','go1'),old=$('g');g.id='lgo';n.setAttribute('aria-label','바로가기');n.append(...[...L.querySelectorAll('.ln a')].filter(a=>!a.getAttribute('href').startsWith('#')));d.append(mk('small','',`네 시리즈 · ${ALL.length}강`),mk('h1','','강의'));const sb=mk('button','gear');sb.append(svg(SLD,2.2));sb.setAttribute('aria-label','보기 설정');sb.onclick=openSet;h.append(d,sb);
  for(const[t,s,k]of[...SRS.map(([k])=>[D[k].name,D[k].all.length+'강','lec-'+k]),['원스토리 실황',HN.length+'강','hana'],['말씀 시리즈',SR.length+'묶음','series']]){const a=mk('a');a.href='#'+k;a.append(mk('b','',t),mk('span','',s));b.append(a)}
- old.hidden=true;L.replaceChildren(h,b,n,g,old)}
+ old.hidden=true;L.replaceChildren(h,g,b,n,old)}
 const screen0=screen1;screen1=function(h){screen0(h);const m=['read','qt','lec'].find(k=>!$(k).hidden);document.body.dataset.s=V?{lec:'lec',ser:'lec',qt:'qt'}[V.kind]||'':m||'';if(m==='lec')drawLec()};
 /* 목록: 걸음과 나의 이야기만 길로 그린다 */
 const draw0=draw;
