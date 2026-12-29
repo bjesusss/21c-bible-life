@@ -158,6 +158,18 @@ main,.tb,#sheet{color:var(--ink)}#map{background:local var(--night)}
 #list .rb.n5{gap:6px}#list .rb.n5>*{font-size:14.5px;letter-spacing:-.05em}#list .rb.n5 .i{display:none}
 #sheet .cb.n5{gap:6px}#sheet .cb.n5>*{font-size:14.5px;letter-spacing:-.05em}#sheet .cb.n5 .i{display:none}
 #book .bh .sg button{font-size:15px;letter-spacing:-.03em}
+/* 듣기 막대: 소리만 듣는 작은 재생기 */
+#yt.a{top:auto;display:flex;align-items:center;gap:10px;padding:8px 10px calc(8px + env(safe-area-inset-bottom)) 10px;background:var(--hd);color:var(--ink);box-shadow:0 -6px 22px rgba(40,50,60,.14);border-radius:18px 18px 0 0}
+#yt.a div{height:auto;padding:0}
+#yt.a .th{flex:none;width:80px;height:45px;border-radius:9px;overflow:hidden;background:#000}
+#yt.a .th iframe{display:block;width:100%;height:100%;border:0}
+#yt.a .ac{flex:1;min-width:0;display:flex;flex-direction:column;align-items:stretch;gap:5px}
+#yt.a .ac b{flex:none;font-size:15px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#yt.a .ac small{font-size:13px;color:var(--sub);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#yt.a .bar{display:block;height:4px;border-radius:4px;background:rgba(60,70,80,.14);overflow:hidden}#yt.a .bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .4s linear}
+#yt.a button{flex:none;height:46px;min-width:46px;padding:0;color:var(--ink);font-weight:700}
+#yt.a .pp{border-radius:50%;background:#fff;font-size:17px;box-shadow:0 2px 8px rgba(40,50,60,.15)}#yt.a .x{min-width:36px;font-size:17px;color:var(--sub)}
+body.dk #book{bottom:calc(61px + env(safe-area-inset-bottom))}
 /* 노을 버전의 통독, 큐티, 강의: 빛 드는 방. 위는 그림, 아래는 종이 */
 body[data-s=read]{--a:#8a5243;--k:#f0cfc1;--s:#f3e3da;--p:#faf5ef;--w:#c9b2ac}body[data-s=qt]{--a:#43617f;--k:#c5d7e6;--s:#e0e8ef;--p:#f5f7f8;--w:#a3adc0}body[data-s=lec]{--a:#77602f;--k:#ecdcb6;--s:#f0e8d6;--p:#f9f6ee;--w:#a99b95}
 body:is([data-s=read],[data-s=qt],[data-s=lec]){background:var(--p)}
@@ -840,8 +852,8 @@ function acts(v,a){return[SH.v&&a,SH.s&&nb(v,'s'),SH.o&&nb(v,'o'),SH.f&&nb(v,'f'
 const SLD='M4 7h9M17 7h3M4 17h3M11 17h9M15 4.5v5M9 14.5v5';
 function openSet(){const l=mk('div','set');for(const k of SHK){const r=mk('label'),t=mk('span'),c=mk('input');t.append(mk('b','',SHN[k]),mk('small','',SHD[k]));c.type='checkbox';c.setAttribute('role','switch');c.checked=!!SH[k];c.onchange=()=>{if(!c.checked&&SHK.filter(x=>SH[x]).length<2){c.checked=true;toast('하나는 켜 두어야 합니다');return}SH[k]=c.checked?1:0;try{localStorage.setItem('life21-show',JSON.stringify(SH))}catch{}if(V)draw()};r.append(t,c);l.append(r)}sheet('보기 설정',mk('h2','','강의에 보일 항목'),l,mk('p','nt','켜 둔 항목만 강의 목록과 걷기 화면에 보입니다. 여러 개를 함께 켤 수 있습니다.'));$('sheet').scrollTop=0}
 /* 듣기: 강의 녹음(저자 목소리)을 아래에 작게 틀고 원고를 함께 보여 준다. 영상이 없는 강의는 휴대폰 목소리로 원고를 읽는다 */
-function listen(v){const id=nid(v),k=MS?'t':'s';inside=true;if(AU.has(id)&&MS){auto=true;recOpen(id)}else if(SITE&&v.id){auto=false;playYt(v.id,v.t,true)}else{auto=true;prime(id)}location.hash=`note-${id}-${k}`}
-function hearLec(){const id=nid(bv);if(reader.state!=='idle')return toggleReading();if($('yt')){shutYt();return}if(bk==='t'&&AU.has(id))return void startRec(id);if(SITE&&bv.id)return playYt(bv.id,bv.t,true);startReading()}
+function listen(v){const id=nid(v),k=MS?'t':'s';inside=true;if(AU.has(id)&&MS){auto=true;recOpen(id)}else if(SITE&&v.id){auto=false;playAu(v.id,v.t)}else{auto=true;prime(id)}location.hash=`note-${id}-${k}`}
+function hearLec(){const id=nid(bv);if(reader.state!=='idle')return toggleReading();if($('yt')){shutYt();return}if(bk==='t'&&AU.has(id))return void startRec(id);if(SITE&&bv.id)return playAu(bv.id,bv.t);startReading()}
 /* 원고: ms/<강의>.json */
 const MF={};let auto=false;
 /* 가정예배: fw/<강의>.json. 지식·기도·동행에만 있다 */
@@ -954,7 +966,19 @@ function toggleReading(){
 function ab(v){if(!SITE)return'';const a=vid(v,'au');a.setAttribute('aria-label',v.t+' 강의 오디오로 듣기');a.append('오디오');return a}
 /* 내 홈페이지 주소에서는 유튜브로 나가지 않고 앱 안에서 바로 재생한다. 클로드 안에서는 다른 사이트의 재생 창이 막혀 있어 링크로 연다 */
 const SITE=self===top&&/^https?:$/.test(location.protocol)&&!/claude|anthropic/.test(location.hostname);
-function shutYt(){const e=$('yt');if(!e)return;e.remove();if(document.body.classList.contains('dk')){document.body.classList.remove('dk');relay()}updateReadButton()}
+
+/* 듣기: 강의 영상의 소리만 아래 막대에서 듣는다(영상은 작은 그림으로만 보인다). 아이폰은 처음 한 번 그 작은 그림을 눌러야 소리가 난다 */
+let AUD=null;
+function playAu(q,t){stopReading();shutYt();const e=mk('section','a'),f=mk('iframe'),th=mk('div','th'),c=mk('div','ac'),tm=mk('small'),bar=mk('i','bar'),fill=mk('i'),pb=mk('button','pp'),x=mk('button','x','✕');
+ e.id='yt';e.dataset.q=q;e.setAttribute('aria-label',t+' 듣기');
+ f.src=`https://www.youtube.com/embed/${q}?autoplay=1&playsinline=1&rel=0&controls=0&modestbranding=1&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`;f.title=t+' 소리';f.allow='autoplay; encrypted-media';f.referrerPolicy='strict-origin-when-cross-origin';
+ f.onload=()=>f.contentWindow.postMessage('{"event":"listening","id":2,"channel":"widget"}','https://www.youtube.com');
+ const cmd=(fn,a=[])=>f.contentWindow?.postMessage(JSON.stringify({event:'command',func:fn,args:a}),'https://www.youtube.com');
+ AUD={f,cmd,st:-1,t:0,d:0,pb,tm,fill};pb.onclick=()=>AUD&&(AUD.st===1||AUD.st===3?cmd('pauseVideo'):cmd('playVideo'));x.onclick=shutYt;x.setAttribute('aria-label','듣기 닫기');
+ th.append(f);bar.append(fill);c.append(mk('b','',t),bar,tm);e.append(th,c,pb,x);document.body.append(e);document.body.classList.add('dk');relay();updateReadButton();auUi()}
+function auUi(){const a=AUD;if(!a)return;const on=a.st===1||a.st===3;a.pb.textContent=on?'❚❚':'▶';a.pb.setAttribute('aria-label',on?'잠시 멈추기':'재생');a.tm.textContent=on||a.t>0?`${a.st===3?'불러오는 중 · ':a.st===2?'멈춤 · ':''}${mmss(a.t)}${a.d?' / '+mmss(a.d):''}`:'▶를 누르거나 왼쪽 그림을 눌러 재생';a.fill.style.width=(a.d?Math.min(100,a.t/a.d*100):0)+'%'}
+addEventListener('message',e=>{const a=AUD;if(!a||e.origin!=='https://www.youtube.com'||e.source!==a.f.contentWindow)return;let i;try{i=JSON.parse(e.data).info}catch{return}if(!i)return;if(typeof i.playerState==='number')a.st=i.playerState;if(i.currentTime>=0)a.t=i.currentTime;if(i.duration>0)a.d=i.duration;auUi()});
+function shutYt(){AUD=null;const e=$('yt');if(!e)return;e.remove();if(document.body.classList.contains('dk')){document.body.classList.remove('dk');relay()}updateReadButton()}
 const relay=()=>{if(!$('book').hidden){const n=pgs();lay(n>1?pgi()/(n-1):0)}};
 function playYt(q,t,small){stopReading();shutYt();const e=mk('section',small?'':'v'),h=mk('div'),f=mk('iframe'),x=mk('button','','닫기');e.id='yt';e.setAttribute('aria-label',t);f.src=`https://www.youtube.com/embed/${q}${q.includes('?')?'&':'?'}autoplay=1&playsinline=1&rel=0`+(NK.includes(q)?`&enablejsapi=1&origin=${encodeURIComponent(location.origin)}&start=${Math.floor(nkAt()[q]||0)}`:'');f.dataset.q=q;f.onload=()=>NK.includes(q)&&f.contentWindow.postMessage('{"event":"listening","id":1,"channel":"widget"}','https://www.youtube.com');f.title=t;f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.allowFullscreen=true;f.referrerPolicy='strict-origin-when-cross-origin';x.onclick=shutYt;h.append(mk('b','',t));const ni=NK.indexOf(q),nn=ni<0?-1:NK.findIndex((z,i)=>i>ni&&z);if(nn>0){const n=mk('button','nx','다음 '+BN[nn][0]);n.onclick=()=>playYt(NK[nn],'새번역 '+BN[nn][0]);h.append(n)}h.append(x);e.append(h,f);document.body.append(e);if(small){document.body.classList.add('dk');relay()}else x.focus();updateReadButton()}
 if(SITE){for(const u of['https://www.youtube.com','https://i.ytimg.com']){const l=mk('link');l.rel='preconnect';l.href=u;document.head.append(l)}

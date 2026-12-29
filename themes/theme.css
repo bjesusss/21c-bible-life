@@ -68,3 +68,15 @@ main,.tb,#sheet{color:var(--ink)}#map{background:local var(--night)}
 #list .rb.n5{gap:6px}#list .rb.n5>*{font-size:14.5px;letter-spacing:-.05em}#list .rb.n5 .i{display:none}
 #sheet .cb.n5{gap:6px}#sheet .cb.n5>*{font-size:14.5px;letter-spacing:-.05em}#sheet .cb.n5 .i{display:none}
 #book .bh .sg button{font-size:15px;letter-spacing:-.03em}
+/* 듣기 막대: 소리만 듣는 작은 재생기 */
+#yt.a{top:auto;display:flex;align-items:center;gap:10px;padding:8px 10px calc(8px + env(safe-area-inset-bottom)) 10px;background:var(--hd);color:var(--ink);box-shadow:0 -6px 22px rgba(40,50,60,.14);border-radius:18px 18px 0 0}
+#yt.a div{height:auto;padding:0}
+#yt.a .th{flex:none;width:80px;height:45px;border-radius:9px;overflow:hidden;background:#000}
+#yt.a .th iframe{display:block;width:100%;height:100%;border:0}
+#yt.a .ac{flex:1;min-width:0;display:flex;flex-direction:column;align-items:stretch;gap:5px}
+#yt.a .ac b{flex:none;font-size:15px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#yt.a .ac small{font-size:13px;color:var(--sub);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#yt.a .bar{display:block;height:4px;border-radius:4px;background:rgba(60,70,80,.14);overflow:hidden}#yt.a .bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .4s linear}
+#yt.a button{flex:none;height:46px;min-width:46px;padding:0;color:var(--ink);font-weight:700}
+#yt.a .pp{border-radius:50%;background:#fff;font-size:17px;box-shadow:0 2px 8px rgba(40,50,60,.15)}#yt.a .x{min-width:36px;font-size:17px;color:var(--sub)}
+body.dk #book{bottom:calc(61px + env(safe-area-inset-bottom))}
