@@ -309,7 +309,7 @@ html[data-theme=dark] #list .rb>*:not(a){background:var(--card)}
 /* 보기 설정 단추: 걷기·통독·큐티에도 */
 #way>.gox .gs{display:none!important}
 #read>.rh .sg{margin-left:auto}
-#qt>.qh .qr{display:flex;align-items:center;gap:8px}
+#read header .qr,#qt header .qr{display:flex;align-items:center;gap:8px;flex:none}
 @media(max-height:779px){#way>.gox{grid-template-columns:1fr 1fr 48px}#way>.gox .gs{display:grid!important;width:48px!important;height:48px;border-radius:14px}}
 .gox>.gear::before{display:none}
 #lec .ln a.osapp{color:var(--acc);font-weight:700}
@@ -826,7 +826,7 @@ function pickGrid(k=SK,lec=false,cur=0){const its=D[k].items,L=its.length,r=rec(
   box.replaceChildren(top,g);fit=()=>{const A=av(g);let c=4,h=0;for(const q of[2,3,4]){const hh=Math.floor(A/Math.ceil(m/q))-8;if(hh>=80||q===4){c=q;h=hh;break}}h=Math.max(54,Math.min(98,h));g.style.gridTemplateColumns=`repeat(${c},1fr)`;g.classList.toggle('one',h<74);for(const b of g.children)b.style.height=h+'px'};requestAnimationFrame(fit)};
  steps();sheet(`${D[k].name} · 지도 따라 걷기`,box);S().classList.add('dpick');S().scrollTop=0;requestAnimationFrame(()=>fit());onresize=()=>{if(!S().hidden&&S().classList.contains('dpick'))fit()}}
 /* 새 판이 올라오면 저절로 바꾼다: 글을 쓰거나 듣는 중에는 기다린다 */
-const BUILD='2cd26a4c7592';let vchk=0;
+const BUILD='d172e9aa9acc';let vchk=0;
 function newer(){if(location.protocol!=='https:'||BUILD.startsWith('__')||Date.now()-vchk<60000)return;vchk=Date.now();fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(!/^[0-9a-f]{12}$/.test(v)||v===BUILD)return;const busy=document.activeElement?.matches?.('textarea,input')||reader.state!=='idle'||!RA.paused||(window.FA&&!FA.paused)||speechSynthesis.speaking;if(busy)return vchk=0;location.replace(location.pathname+'?v='+v+location.hash)}).catch(()=>{})}
 addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')newer()});setTimeout(newer,4000);setInterval(newer,600000);
 /* 강의 하나가 몇째 걸음인지: 서론·특별 강의는 걸음이 없다 */
@@ -1248,8 +1248,7 @@ draw=function(){if(!V)return;const R0=$('rows'),K=V.kind,walk=K==='stage'||K==='
 /* 보기 설정(밤·낮, 듣기 속도)을 네 화면 모두 오른쪽 위 같은 자리에 둔다 */
 setTimeout(()=>{const gb=()=>{const b=mk('button','gear');b.append(svg(SLD,2.2));b.setAttribute('aria-label','보기 설정');b.onclick=()=>openSet();return b};
  document.querySelector('#way>.wh')?.append(gb());const gx=document.querySelector('#way>.gox');if(gx){const b=gb();b.classList.add('gs');gx.append(b)}
- document.querySelector('#read>.rh')?.append(gb());
- const qa=document.querySelector('#qt>.qh>a');if(qa){const w=mk('div','qr');qa.replaceWith(w);w.append(qa,gb())}},0);
+ for(const id of['read','qt']){const h=$(id).querySelector('header');if(!h||h.querySelector('.gear'))continue;const w=mk('div','qr'),rest=[...h.children].slice(1);w.append(...rest,gb());h.append(w)}},0);
 setTimeout(()=>{for(const k of['read','qt','lec'])new Image().src=`art/room-${k}.webp`},300);
 /* 복사와 코드 */
 const enc=o=>btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o)))),dec=s=>JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s),c=>c.charCodeAt(0))));

@@ -219,7 +219,7 @@ html[data-theme=dark] #list .rb>*:not(a){background:var(--card)}
 /* 보기 설정 단추: 걷기·통독·큐티에도 */
 #way>.gox .gs{display:none!important}
 #read>.rh .sg{margin-left:auto}
-#qt>.qh .qr{display:flex;align-items:center;gap:8px}
+#read header .qr,#qt header .qr{display:flex;align-items:center;gap:8px;flex:none}
 @media(max-height:779px){#way>.gox{grid-template-columns:1fr 1fr 48px}#way>.gox .gs{display:grid!important;width:48px!important;height:48px;border-radius:14px}}
 .gox>.gear::before{display:none}
 #lec .ln a.osapp{color:var(--acc);font-weight:700}

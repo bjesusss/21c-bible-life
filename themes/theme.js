@@ -64,5 +64,4 @@ draw=function(){if(!V)return;const R0=$('rows'),K=V.kind,walk=K==='stage'||K==='
 /* 보기 설정(밤·낮, 듣기 속도)을 네 화면 모두 오른쪽 위 같은 자리에 둔다 */
 setTimeout(()=>{const gb=()=>{const b=mk('button','gear');b.append(svg(SLD,2.2));b.setAttribute('aria-label','보기 설정');b.onclick=()=>openSet();return b};
  document.querySelector('#way>.wh')?.append(gb());const gx=document.querySelector('#way>.gox');if(gx){const b=gb();b.classList.add('gs');gx.append(b)}
- document.querySelector('#read>.rh')?.append(gb());
- const qa=document.querySelector('#qt>.qh>a');if(qa){const w=mk('div','qr');qa.replaceWith(w);w.append(qa,gb())}},0);
+ for(const id of['read','qt']){const h=$(id).querySelector('header');if(!h||h.querySelector('.gear'))continue;const w=mk('div','qr'),rest=[...h.children].slice(1);w.append(...rest,gb());h.append(w)}},0);
