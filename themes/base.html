@@ -825,7 +825,7 @@ const SITE=self===top&&/^https?:$/.test(location.protocol)&&!/claude|anthropic/.
 
 /* 듣기: 강의 영상의 소리만 아래 막대에서 듣는다(영상은 작은 그림으로만 보인다). 아이폰은 처음 한 번 그 작은 그림을 눌러야 소리가 난다 */
 let AUD=null;
-function playAu(q,t){stopReading();shutYt();const e=mk('section','a'),f=mk('iframe'),th=mk('div','th'),c=mk('div','ac'),tm=mk('small'),bar=mk('i','bar'),fill=mk('i'),pb=mk('button','pp'),x=mk('button','x','✕');
+function playAu(q,t){stopReading();shutYt();const e=mk('section','a'),f=mk('iframe'),th=mk('div','th'),c=mk('div','ac'),tm=mk('small'),bar=mk('i','bar'),fill=mk('i'),pb=mk('button','ap'),x=mk('button','x','✕');
  e.id='yt';e.dataset.q=q;e.setAttribute('aria-label',t+' 듣기');
  f.src=`https://www.youtube.com/embed/${q}?autoplay=1&playsinline=1&rel=0&controls=0&modestbranding=1&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`;f.title=t+' 소리';f.allow='autoplay; encrypted-media';f.referrerPolicy='strict-origin-when-cross-origin';
  f.onload=()=>f.contentWindow.postMessage('{"event":"listening","id":2,"channel":"widget"}','https://www.youtube.com');

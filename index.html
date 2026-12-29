@@ -168,7 +168,7 @@ main,.tb,#sheet{color:var(--ink)}#map{background:local var(--night)}
 #yt.a .ac small{font-size:13px;color:var(--sub);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #yt.a .bar{display:block;height:4px;border-radius:4px;background:rgba(60,70,80,.14);overflow:hidden}#yt.a .bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .4s linear}
 #yt.a button{flex:none;height:46px;min-width:46px;padding:0;color:var(--ink);font-weight:700}
-#yt.a .pp{border-radius:50%;background:#fff;font-size:17px;box-shadow:0 2px 8px rgba(40,50,60,.15)}#yt.a .x{min-width:36px;font-size:17px;color:var(--sub)}
+#yt.a .ap{border-radius:50%;background:#fff;font-size:17px;box-shadow:0 2px 8px rgba(40,50,60,.15)}#yt.a .x{min-width:36px;font-size:17px;color:var(--sub)}
 body.dk #book{bottom:calc(61px + env(safe-area-inset-bottom))}
 /* 노을 버전의 통독, 큐티, 강의: 빛 드는 방. 위는 그림, 아래는 종이 */
 body[data-s=read]{--a:#8a5243;--k:#f0cfc1;--s:#f3e3da;--p:#faf5ef;--w:#c9b2ac}body[data-s=qt]{--a:#43617f;--k:#c5d7e6;--s:#e0e8ef;--p:#f5f7f8;--w:#a3adc0}body[data-s=lec]{--a:#77602f;--k:#ecdcb6;--s:#f0e8d6;--p:#f9f6ee;--w:#a99b95}
@@ -969,7 +969,7 @@ const SITE=self===top&&/^https?:$/.test(location.protocol)&&!/claude|anthropic/.
 
 /* 듣기: 강의 영상의 소리만 아래 막대에서 듣는다(영상은 작은 그림으로만 보인다). 아이폰은 처음 한 번 그 작은 그림을 눌러야 소리가 난다 */
 let AUD=null;
-function playAu(q,t){stopReading();shutYt();const e=mk('section','a'),f=mk('iframe'),th=mk('div','th'),c=mk('div','ac'),tm=mk('small'),bar=mk('i','bar'),fill=mk('i'),pb=mk('button','pp'),x=mk('button','x','✕');
+function playAu(q,t){stopReading();shutYt();const e=mk('section','a'),f=mk('iframe'),th=mk('div','th'),c=mk('div','ac'),tm=mk('small'),bar=mk('i','bar'),fill=mk('i'),pb=mk('button','ap'),x=mk('button','x','✕');
  e.id='yt';e.dataset.q=q;e.setAttribute('aria-label',t+' 듣기');
  f.src=`https://www.youtube.com/embed/${q}?autoplay=1&playsinline=1&rel=0&controls=0&modestbranding=1&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`;f.title=t+' 소리';f.allow='autoplay; encrypted-media';f.referrerPolicy='strict-origin-when-cross-origin';
  f.onload=()=>f.contentWindow.postMessage('{"event":"listening","id":2,"channel":"widget"}','https://www.youtube.com');

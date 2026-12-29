@@ -78,5 +78,5 @@ main,.tb,#sheet{color:var(--ink)}#map{background:local var(--night)}
 #yt.a .ac small{font-size:13px;color:var(--sub);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #yt.a .bar{display:block;height:4px;border-radius:4px;background:rgba(60,70,80,.14);overflow:hidden}#yt.a .bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .4s linear}
 #yt.a button{flex:none;height:46px;min-width:46px;padding:0;color:var(--ink);font-weight:700}
-#yt.a .pp{border-radius:50%;background:#fff;font-size:17px;box-shadow:0 2px 8px rgba(40,50,60,.15)}#yt.a .x{min-width:36px;font-size:17px;color:var(--sub)}
+#yt.a .ap{border-radius:50%;background:#fff;font-size:17px;box-shadow:0 2px 8px rgba(40,50,60,.15)}#yt.a .x{min-width:36px;font-size:17px;color:var(--sub)}
 body.dk #book{bottom:calc(61px + env(safe-area-inset-bottom))}
