@@ -167,7 +167,7 @@ html[data-theme=dark] #list .rb>*:not(a){background:var(--card)}
 #sheet.dpick{background:var(--night);gap:14px}
 #sheet.dpick header small{color:var(--ink);font-weight:700;font-size:16px}
 #sheet .dsec{display:flex;flex-wrap:wrap;gap:7px}
-#sheet .dsec button{display:flex;align-items:baseline;gap:6px;height:38px;padding:0 13px;border-radius:19px;background:var(--glass);color:var(--ink);font-size:15px;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+#sheet .dsec button{display:flex;align-items:center;gap:6px;height:38px;padding:0 13px;border-radius:19px;background:var(--glass);color:var(--ink);font-size:15px;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 #sheet .dsec button small{font-size:12.5px;color:var(--sub)}
 #sheet .dsec button.on{background:var(--card);box-shadow:0 2px 10px rgba(60,50,80,.2)}
 #sheet .dsec button.on b{color:var(--acc)}
