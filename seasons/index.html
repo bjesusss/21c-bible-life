@@ -312,6 +312,7 @@ html[data-theme=dark] #list .rb>*:not(a){background:var(--card)}
 #qt>.qh .qr{display:flex;align-items:center;gap:8px}
 @media(max-height:779px){#way>.gox{grid-template-columns:1fr 1fr 48px}#way>.gox .gs{display:grid!important;width:48px!important;height:48px;border-radius:14px}}
 .gox>.gear::before{display:none}
+#lec .ln a.osapp{color:var(--acc);font-weight:700}
 /* 계절 버전의 통독, 큐티, 강의: 밝은 종이에 수채화 */
 body[data-s=read]{--a:#51693f;--k:#cbdabb;--p:#faf7ee;--i:url(../art/bloom-read.webp)}body[data-s=qt]{--a:#925064;--k:#f1ced6;--p:#f8f8f8;--i:url(../art/bloom-qt.webp)}body[data-s=lec]{--a:#675583;--k:#dacfe8;--p:#f9f6f3;--i:url(../art/bloom-lec.webp)}
 body:is([data-s=read],[data-s=qt],[data-s=lec]){background:var(--p)}
@@ -819,14 +820,14 @@ function pickGrid(k=SK,lec=false,cur=0){const its=D[k].items,L=its.length,r=rec(
  // 구간 고르기: 지도의 구간을 큰 칸으로
  const home=()=>{const g=mk('div','dzs'),cols=zs.length>4?3:2,rows=Math.ceil(zs.length/cols);g.style.gridTemplateColumns=`repeat(${cols},1fr)`;
   g.replaceChildren(...zs.map((q,i)=>{const m=q[1]-q[0]+1,d=done(q),b=mk('button',(d===m?'ok':'')+(nn>=q[0]&&nn<=q[1]?' nx':''));if(P?.ic?.[i]!=null)b.insertAdjacentHTML('beforeend',`<svg class="mi" viewBox="0 0 30 30" aria-hidden="true">${medal(P.ic[i],15,15,1)}</svg>`);b.append(mk('b','',q[2]),mk('small','',`${d} / ${m}걸음`));const bar=mk('i');bar.style.setProperty('--p',d/m*100+'%');b.append(bar);b.setAttribute('aria-label',`${q[2]}, ${m}걸음 가운데 ${d}걸음 마침`);b.onclick=()=>{si=i;steps()};return b}));
-  box.replaceChildren(g);fit=()=>{const h=Math.max(92,Math.min(150,Math.floor(av(g)/rows)-10));for(const b of g.children)b.style.height=h+'px'};requestAnimationFrame(fit)};
+  box.replaceChildren(g);fit=()=>{const h=Math.max(92,Math.min(P?.ic?150:118,Math.floor(av(g)/rows)-10));for(const b of g.children)b.style.height=h+'px'};requestAnimationFrame(fit)};
  // 그 구간의 걸음: 번호와 제목을 크게
  const steps=()=>{const z=zs[si],a=z[0],e=z[1],m=e-a+1,top=mk('div','dtop'),bk=mk('button','dbk','구간 고르기'),t=mk('b','',z[2]),g=mk('div','dg');bk.onclick=home;top.append(bk,t,mk('small','',`${done(z)} / ${m}`));
   g.replaceChildren(...its.slice(a-1,e).map(x=>{const n=x.i,b=mk('button',(r.log[n]?'ok':'')+(n===nn?' nx':'')+(n===cur?' on':''));b.append(mk('b','',r.log[n]?'✓ '+n:String(n)),mk('span','',x.t));b.setAttribute('aria-label',`${n}걸음 ${x.t}${r.log[n]?', 마침':''}`);b.onclick=()=>step(n,k,lec);return b}));
   box.replaceChildren(top,g);fit=()=>{const A=av(g);let c=4,h=0;for(const q of[2,3,4]){const hh=Math.floor(A/Math.ceil(m/q))-8;if(hh>=80||q===4){c=q;h=hh;break}}h=Math.max(54,Math.min(98,h));g.style.gridTemplateColumns=`repeat(${c},1fr)`;g.classList.toggle('one',h<74);for(const b of g.children)b.style.height=h+'px'};requestAnimationFrame(fit)};
  steps();sheet(`${D[k].name} · 지도 따라 걷기`,box);S().classList.add('dpick');S().scrollTop=0;requestAnimationFrame(()=>fit());onresize=()=>{if(!S().hidden&&S().classList.contains('dpick'))fit()}}
 /* 새 판이 올라오면 저절로 바꾼다: 글을 쓰거나 듣는 중에는 기다린다 */
-const BUILD='31159c5e0007';let vchk=0;
+const BUILD='9a920e9fa2dd';let vchk=0;
 function newer(){if(location.protocol!=='https:'||BUILD.startsWith('__')||Date.now()-vchk<60000)return;vchk=Date.now();fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(!/^[0-9a-f]{12}$/.test(v)||v===BUILD)return;const busy=document.activeElement?.matches?.('textarea,input')||reader.state!=='idle'||!RA.paused||(window.FA&&!FA.paused)||speechSynthesis.speaking;if(busy)return vchk=0;location.replace(location.pathname+'?v='+v+location.hash)}).catch(()=>{})}
 addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')newer()});setTimeout(newer,4000);setInterval(newer,600000);
 /* 강의 하나가 몇째 걸음인지: 서론·특별 강의는 걸음이 없다 */
@@ -1271,7 +1272,9 @@ drawQt=function(){drawQt0();const h=$('qhe'),A=[...h.querySelectorAll('a')],q=QP
  $('qt').querySelector('small').textContent=`매일성경 · ${qk===iso(td0())?'오늘 ':''}${mdw(n)}`;h.replaceChildren(mk('h2','',t))};
 /* 강의: 칠판 */
 const drawLec=()=>{const v=OS[(nextN()||1)-1],go=$('lgo');go.replaceChildren(next1('다음 강의 보기',`${D[SK].name} ${lab(v)} · ${v.t}`));go.onclick=()=>location.hash=`note-${nid(v)}-s`};
-{const L=$('lec'),h=mk('header','wh'),d=mk('div'),b=mk('div','g6'),n=mk('nav','ln'),g=mk('button','go1'),old=$('g');g.id='lgo';n.setAttribute('aria-label','바로가기');n.append(...[...L.querySelectorAll('.ln a')].filter(a=>!a.getAttribute('href').startsWith('#')));d.append(mk('small','',`네 시리즈 · ${ALL.length}강`),mk('h1','','강의'));const sb=mk('button','gear');sb.append(svg(SLD,2.2));sb.setAttribute('aria-label','보기 설정');sb.onclick=openSet;h.append(d,sb);
+/* 원스토리 앱(하영이의 한 이야기) 주소: 바뀌면 여기 한 곳만 고친다 */
+const OS_APP='https://bjesusss.github.io/jesus/story.html';
+{const L=$('lec'),h=mk('header','wh'),d=mk('div'),b=mk('div','g6'),n=mk('nav','ln'),g=mk('button','go1'),old=$('g');g.id='lgo';n.setAttribute('aria-label','바로가기');{const o=mk('a','osapp','원스토리 앱');o.href=OS_APP;o.setAttribute('aria-label','원스토리 앱 열기: 하영이의 한 이야기 소책자와 오디오');n.append(o)}n.append(...[...L.querySelectorAll('.ln a')].filter(a=>!a.getAttribute('href').startsWith('#')));d.append(mk('small','',`네 시리즈 · ${ALL.length}강`),mk('h1','','강의'));const sb=mk('button','gear');sb.append(svg(SLD,2.2));sb.setAttribute('aria-label','보기 설정');sb.onclick=openSet;h.append(d,sb);
  for(const[t,s,k]of[...SRS.map(([k])=>[D[k].name,D[k].all.length+'강','lec-'+k]),['원스토리 실황',HN.length+'강','hana'],['말씀 시리즈',SR.length+'묶음','series']]){const a=mk('a');a.href='#'+k;a.append(mk('b','',t),mk('span','',s));b.append(a)}
  old.hidden=true;L.replaceChildren(h,g,b,n,old)}
 const screen0=screen1;screen1=function(h){screen0(h);const m=['read','qt','lec'].find(k=>!$(k).hidden);document.body.dataset.s=V?{lec:'lec',ser:'lec',qt:'qt'}[V.kind]||'':m||'';if(m==='lec')drawLec()};

@@ -222,3 +222,4 @@ html[data-theme=dark] #list .rb>*:not(a){background:var(--card)}
 #qt>.qh .qr{display:flex;align-items:center;gap:8px}
 @media(max-height:779px){#way>.gox{grid-template-columns:1fr 1fr 48px}#way>.gox .gs{display:grid!important;width:48px!important;height:48px;border-radius:14px}}
 .gox>.gear::before{display:none}
+#lec .ln a.osapp{color:var(--acc);font-weight:700}
