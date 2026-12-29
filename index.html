@@ -277,6 +277,8 @@ html[data-theme=dark] #list .rb>*:not(a){background:var(--card)}
 #way>.gox>*{height:54px;font-size:16.5px}
 #way>.gox #pk{background:var(--acc);color:var(--on)}
 #way>.gox #pk::before{background:var(--on)}
+#list .rb.n5{grid-template-columns:repeat(5,minmax(0,1fr))}
+@media(max-width:400px){#list .rb.n5>*{font-size:12.5px;letter-spacing:-.08em}}
 /* 노을 버전의 통독, 큐티, 강의: 그림 없이 차분한 종이 바탕. 색은 화면마다 강조색만 다르다 */
 body[data-s=read]{--a:#8a5243;--k:#f0dcd2;--s:#f5ebe5}body[data-s=qt]{--a:#43617f;--k:#d6e2ec;--s:#e8eef3}body[data-s=lec]{--a:#77602f;--k:#efe4c8;--s:#f3ede0}
 body:is([data-s=read],[data-s=qt],[data-s=lec]){--p:#f6f5f2;background:var(--p)}

@@ -277,6 +277,8 @@ html[data-theme=dark] #list .rb>*:not(a){background:var(--card)}
 #way>.gox>*{height:54px;font-size:16.5px}
 #way>.gox #pk{background:var(--acc);color:var(--on)}
 #way>.gox #pk::before{background:var(--on)}
+#list .rb.n5{grid-template-columns:repeat(5,minmax(0,1fr))}
+@media(max-width:400px){#list .rb.n5>*{font-size:12.5px;letter-spacing:-.08em}}
 /* 계절 버전의 통독, 큐티, 강의: 밝은 종이에 수채화 */
 body[data-s=read]{--a:#51693f;--k:#cbdabb;--p:#faf7ee;--i:url(../art/bloom-read.webp)}body[data-s=qt]{--a:#925064;--k:#f1ced6;--p:#f8f8f8;--i:url(../art/bloom-qt.webp)}body[data-s=lec]{--a:#675583;--k:#dacfe8;--p:#f9f6f3;--i:url(../art/bloom-lec.webp)}
 body:is([data-s=read],[data-s=qt],[data-s=lec]){background:var(--p)}
