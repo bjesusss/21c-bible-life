@@ -2,7 +2,7 @@
 let tn=0;
 /* m: 그릴 곳. rows: {t 이름, s 아래 글, n 번호, ok 걸은 곳, on 고른 곳, go 누르면 할 일}. o: L 시리즈의 배경, at 사람 위치 */
 function trail(m,rows,o={}){const w=m.clientWidth,vh=m.clientHeight,M=rows.length;m.replaceChildren();if(!w||!M)return;const L=o.L;paint(m,L);m.classList.toggle('sc',!!L);
- const u='t'+tn++,top=12,min=40,foot0=22,N=Math.max(M,o.per||M),h=Math.max(vh,top+foot0+M*min),rh=Math.min((h-top-foot0)/N,78);
+ const u='t'+tn++,top=12,min=40,foot0=22,h=Math.max(vh,top+foot0+M*min),rh=Math.min((h-top-foot0)/M,o.per?92:78);
  const X=t=>64+30*Math.sin(t*Math.PI*.72),Y=t=>top+rh*(t+.5),E=M-1,fr=Math.max(.72,Math.min(1,rh/46)),end=E+.9,ex=X(end),ey=Math.min(Y(end),h-14);
  const road=(a,b)=>{let d='';const k0=Math.max(8,Math.ceil((b-a)*9));for(let k=0;k<=k0;k++){const t=a+(b-a)*k/k0;d+=(k?'L':'M')+X(t).toFixed(1)+' '+Math.min(Y(t),h+20).toFixed(1)}return d};
  let s=`<svg class="m" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true"><defs>${glow(u+'g','#fffdf0')}</defs>${L?'':Array.from({length:26},(_,i)=>`<circle cx="${(i*137.5)%w}" cy="${(i*53)%(vh*.45)}" r="${i%3?1:1.7}" fill="#fff" opacity=".7"/>`).join('')+`<circle cx="${ex}" cy="${ey}" r="${Math.min(h,vh)*.23}" fill="url(#${u}g)"/><path d="M0 ${h}v-20q${w*.3}-26 ${w*.6}-10t${w*.4}-6v40z" fill="#d3aca3" opacity=".55"/>`}`;
@@ -10,7 +10,7 @@ function trail(m,rows,o={}){const w=m.clientWidth,vh=m.clientHeight,M=rows.lengt
  rows.forEach((r,i)=>{const x=X(i),y=Y(i);s+=`<circle cx="${x}" cy="${y}" r="${17*fr}" fill="${r.ok?'#f7dfa3':r.on?'#fff':'#8c9ab8'}" stroke="${r.ok?'#f7dfa3':'#fff'}" stroke-width="${r.ok?4:2}"/>`+`<text x="${x}" y="${y+5.5*fr}" text-anchor="middle" font-size="${16*fr}" font-weight="700" fill="${r.ok?'#333c48':r.on?'#333c48':'#fff'}">${r.n}</text>`});
  if(o.at>=0)s+=`<g transform="translate(${X(o.at)} ${Y(o.at)}) scale(${fr})"><circle class="pu" r="21" fill="#f7dfa3"/><circle r="19" fill="#fff" stroke="#eccb7c" stroke-width="3"/>${P(-1,14,.62,'#5d8a77')}</g>`;
  m.innerHTML=s+'</svg>';
- const nr=w<335,rhh=o.per?Math.max(52,Math.min(rh-8,62)):Math.min(rh-5,66),room=w-(nr?104+8+18:122+12+28),wd=r=>[...r.t].reduce((a,c)=>a+(/[ -~–]/.test(c)?.56:.95),0)+(o.two?0:[...(r.s||'')].reduce((a,c)=>a+(/[ -~–]/.test(c)?.56:.95),0)*.8+.9);
+ const nr=w<335,rhh=o.per?60:Math.min(rh-5,66),room=w-(nr?104+8+18:122+12+28),wd=r=>[...r.t].reduce((a,c)=>a+(/[ -~–]/.test(c)?.56:.95),0)+(o.two?0:[...(r.s||'')].reduce((a,c)=>a+(/[ -~–]/.test(c)?.56:.95),0)*.8+.9);
  // 모든 줄이 같은 글자 크기: 가장 긴 줄에 맞추되 15px보다 작아지지 않는다(넘치면 … 으로 줄인다)
  const fs=o.per?17:Math.max(15,Math.min(o.two?17:18,rh*(o.two?.3:.4),...(o.two?[]:rows.map(r=>room/wd(r))))).toFixed(1);
  rows.forEach((r,i)=>{const b=mk(r.href?'a':'button','ro'+(r.on?' now':'')+(r.late?' late':'')+(o.two?' two2':''));b.append(mk('b','',r.t),mk('span','',r.s||''));if(r.href){b.href=r.href;if(!r.href.startsWith('#')){b.target='_blank';b.rel='noopener'}if(r.vt)b.dataset.t=r.vt}else b.onclick=r.go;if(r.lb)b.setAttribute('aria-label',r.lb);if(r.on)b.setAttribute('aria-current','true');
