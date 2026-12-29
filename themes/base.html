@@ -579,7 +579,7 @@ function stepNav(n,k,lec){const its=D[k].items,L=its.length,nav=mk('div','snav')
 /* 걸음 고르기: 번호를 한 화면에 모두 보여 주고 한 번 눌러 고른다(단어장의 Day 고르기처럼) */
 function pickGrid(k=SK,lec=false,cur=0){const its=D[k].items,L=its.length,r=rec(k),nn=(()=>{for(let i=(r.last||0)+1;i<=L;i++)if(!r.log[i])return i;for(let i=1;i<=L;i++)if(!r.log[i])return i;return 0})(),cols=L>48?7:L>20?6:5,rows=Math.ceil(L/cols),hh=Math.max(34,Math.min(56,Math.floor((innerHeight-170)/rows)-6)),g=mk('div','dg'),cap=mk('p','dgc'),zs=STS[k]||[];g.style.gridTemplateColumns=`repeat(${cols},1fr)`;
  its.forEach((x,i)=>{const n=i+1,b=mk('button',(r.log[n]?'ok':'')+(n===nn?' nx':'')+(n===cur?' on':''),String(n)),z=zs.findIndex(q=>n<=q[1]);b.style.height=hh+'px';if(z%2)b.classList.add('alt');b.setAttribute('aria-label',`${n}걸음 ${x.t}${r.log[n]?', 마침':''}`);b.onpointerenter=()=>cap.textContent=`${n}걸음 · ${x.t}`;b.onclick=()=>step(n,k,lec);g.append(b)});
- cap.textContent=cur?`${cur}걸음 · ${its[cur-1].t}`:nn?`다음 걸음 · ${nn}. ${its[nn-1].t}`:'모든 걸음을 마쳤습니다';const lg=mk('div','dgl');lg.append(mk('span','k1','마친 걸음'),mk('span','k2','다음 걸음'));sheet(`${D[k].name} · 걸음 고르기`,lg,g,cap);$('sheet').scrollTop=0}
+ cap.textContent=cur?`${cur}걸음 · ${its[cur-1].t}`:nn?`다음 걸음 · ${nn}. ${its[nn-1].t}`:'모든 걸음을 마쳤습니다';const lg=mk('div','dgl');lg.append(mk('span','k1','마친 걸음'),mk('span','k2','다음 걸음'));if(cur)lg.append(mk('span','k3','지금 걸음'));sheet(`${D[k].name} · 걸음 고르기`,lg,g,cap);$('sheet').scrollTop=0}
 /* 강의 하나가 몇째 걸음인지: 서론·특별 강의는 걸음이 없다 */
 const stepOf=v=>{const n=D[v.k]?.items.indexOf(v)+1;return n>0&&QS[v.k]?.[n-1]?n:0};
 /* 끝까지 들은 강의는 그 걸음을 지도에 표시한다(한 줄은 나중에 써도 된다) */
