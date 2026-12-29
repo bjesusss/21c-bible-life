@@ -183,3 +183,7 @@ html[data-theme=dark] #list .rb>*:not(a){background:var(--card)}
 .bk{touch-action:pan-x}
 #sheet .dg.one button span{-webkit-line-clamp:1}
 #sheet .dg button{flex:none;min-height:0}
+#go[hidden]{display:none!important}
+#way>.gox>*{height:54px;font-size:16.5px}
+#way>.gox #pk{background:var(--acc);color:var(--on)}
+#way>.gox #pk::before{background:var(--on)}
