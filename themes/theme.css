@@ -147,3 +147,5 @@ html[data-theme=dark] img{filter:brightness(.92)}
 
 #list .rb{grid-auto-columns:minmax(0,1fr)!important}
 html[data-theme=dark] #list .rb>*:not(a){background:var(--card)}
+
+.hb2{display:flex;gap:6px;flex:none}.hb2 a{height:40px!important;padding:0 11px!important;font-size:14.5px!important}
