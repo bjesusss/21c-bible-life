@@ -55,7 +55,12 @@ def build(folder, look, more=''):
     swap('/* 복사와 코드 */', read('theme.js') + PRELOAD % (art, look[:-4]) + '/* 복사와 코드 */')
     out = here.parent / folder
     out.mkdir(exist_ok=True)
+    # 새 판 알림: 화면 내용의 지문을 넣고 version.txt에도 같은 값을 쓴다
+    import hashlib
+    ver = hashlib.sha1(page.encode('utf-8')).hexdigest()[:12]
+    page = page.replace("const BUILD='__BUILD__'", f"const BUILD='{ver}'")
     (out / 'index.html').write_text(page, encoding='utf-8')
+    (out / 'version.txt').write_text(ver + '\n', encoding='utf-8')
 
 
 build('', 'room.css')
