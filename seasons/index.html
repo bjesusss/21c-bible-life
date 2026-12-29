@@ -264,7 +264,7 @@ html[data-theme=dark] #list .rb>*:not(a){background:var(--card)}
 #sheet .dg{display:grid;gap:8px}
 #sheet .dg button{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;padding:6px 11px;border-radius:16px;background:var(--glass);color:var(--ink);text-align:left;overflow:hidden;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 #sheet .dg button b{font-size:19px;line-height:1.1;color:var(--acc)}
-#sheet .dg button span{font-size:13px;line-height:1.3;color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all}
+#sheet .dg button span{font-size:13px;line-height:1.45;padding-bottom:1px;color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all}
 #sheet .dg button.ok{background:var(--acc)}#sheet .dg button.ok b,#sheet .dg button.ok span{color:var(--on)}
 #sheet .dg button.nx{background:var(--card);box-shadow:inset 0 0 0 3px var(--acc)}
 #sheet .dg button.on{box-shadow:inset 0 0 0 3px #d99a2b}
@@ -777,7 +777,7 @@ function stepNav(n,k,lec){const its=D[k].items,L=its.length,nav=mk('div','snav')
 /* 걸음 고르기: 번호를 한 화면에 모두 보여 주고 한 번 눌러 고른다(단어장의 Day 고르기처럼) */
 function pickGrid(k=SK,lec=false,cur=0){const its=D[k].items,L=its.length,r=rec(k),zs=STS[k]||[[1,L,0,'걸음']],nn=(()=>{for(let i=(r.last||0)+1;i<=L;i++)if(!r.log[i])return i;for(let i=1;i<=L;i++)if(!r.log[i])return i;return 0})();let si=Math.max(0,zs.findIndex(z=>(cur||nn||1)<=z[1]));
  const sec=mk('div','dsec'),g=mk('div','dg'),cap=mk('p','dgc');sec.setAttribute('role','group');sec.setAttribute('aria-label','구간');
- let rows=1;const fit=()=>{const S=$('sheet');if(S.hidden||!g.isConnected)return;const av=S.clientHeight-g.offsetTop-cap.offsetHeight-30,h=Math.max(46,Math.min(84,Math.floor(av/rows)-8));g.classList.toggle('one',h<72);for(const b of g.children)b.style.height=h+'px'};
+ let rows=1;const fit=()=>{const S=$('sheet');if(S.hidden||!g.isConnected)return;const av=S.clientHeight-g.offsetTop-cap.offsetHeight-30,h=Math.max(56,Math.min(86,Math.floor(av/rows)-8));g.classList.toggle('one',h<78);for(const b of g.children)b.style.height=h+'px'};
  const draw=()=>{const z=zs[si],a=z[0],e=z[1],m=e-a+1,cols=m>16?4:m>6?3:2;rows=Math.ceil(m/cols);const hh=72;
   sec.replaceChildren(...zs.map((q,i)=>{const d=its.slice(q[0]-1,q[1]).filter(x=>r.log[x.i]).length,b=mk('button',i===si?'on':'');b.append(mk('b','',q[2]),mk('small','',`${d}/${q[1]-q[0]+1}`));b.setAttribute('aria-pressed',i===si);b.onclick=()=>{si=i;draw()};return b}));
   g.style.gridTemplateColumns=`repeat(${cols},1fr)`;g.replaceChildren(...its.slice(a-1,e).map(x=>{const n=x.i,b=mk('button',(r.log[n]?'ok':'')+(n===nn?' nx':'')+(n===cur?' on':''));b.style.height=hh+'px';b.append(mk('b','',r.log[n]?'✓ '+n:String(n)),mk('span','',x.t));b.setAttribute('aria-label',`${n}걸음 ${x.t}${r.log[n]?', 마침':''}`);b.onclick=()=>step(n,k,lec);return b}));

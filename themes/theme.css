@@ -174,7 +174,7 @@ html[data-theme=dark] #list .rb>*:not(a){background:var(--card)}
 #sheet .dg{display:grid;gap:8px}
 #sheet .dg button{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;padding:6px 11px;border-radius:16px;background:var(--glass);color:var(--ink);text-align:left;overflow:hidden;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 #sheet .dg button b{font-size:19px;line-height:1.1;color:var(--acc)}
-#sheet .dg button span{font-size:13px;line-height:1.3;color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all}
+#sheet .dg button span{font-size:13px;line-height:1.45;padding-bottom:1px;color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all}
 #sheet .dg button.ok{background:var(--acc)}#sheet .dg button.ok b,#sheet .dg button.ok span{color:var(--on)}
 #sheet .dg button.nx{background:var(--card);box-shadow:inset 0 0 0 3px var(--acc)}
 #sheet .dg button.on{box-shadow:inset 0 0 0 3px #d99a2b}
