@@ -128,8 +128,8 @@ body:has(#yt.a) .bf .hr{display:none}
 .rl .wl{position:absolute;right:0;top:50%;transform:translateY(-50%);height:36px;padding:0 13px;border-radius:18px;background:var(--soft);color:var(--acc);font-size:15px;font-weight:700;white-space:nowrap}
 .rl small.my{color:var(--acc);font-weight:600;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
 #sheet .yc{align-self:center;height:44px;padding:0 14px;color:var(--acc);font-size:16px;font-weight:600}
-.fl .le{break-inside:avoid;display:flex;flex-direction:column;gap:10px;margin:28px 0 8px;padding:18px;border-radius:18px;background:var(--soft)}
-.fl .le b{font-size:1.05em;line-height:1.45}.fl .le span{color:var(--sub)}.fl .le .big{height:52px;border-radius:14px;background:var(--acc);color:var(--on);font-weight:700}
+.fl .le{display:block;margin:2em 0 0;padding:18px 16px;border-radius:18px;background:var(--soft);text-align:left;color:var(--ink)}
+.fl .le b{display:block;font-size:1.05em;line-height:1.45}.fl .le span{display:block;margin-top:8px;color:var(--sub)}.fl .le .big{display:block;width:100%;margin:14px 0 0;height:52px;border-radius:14px;background:var(--acc);color:var(--on);font-weight:700}
 /* 듣기 속도 */
 .spd{flex:none;min-width:52px;height:36px;padding:0 10px;border-radius:18px;background:var(--fill);color:var(--ink);font-size:15px;font-weight:700}
 /* 설정의 작은 고르기 칸 */
@@ -144,3 +144,6 @@ html[data-theme=dark] .sg{background:rgba(40,40,42,.72)}
 html[data-theme=dark] #toast{background:#3a3a3c}
 html[data-theme=dark] .tm .ro.late span{color:#e0b35a}
 html[data-theme=dark] img{filter:brightness(.92)}
+
+#list .rb{grid-auto-columns:minmax(0,1fr)!important}
+html[data-theme=dark] #list .rb>*:not(a){background:var(--card)}
