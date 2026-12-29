@@ -802,7 +802,7 @@ const paint=(e,L,dim='')=>{e.style.background=L?`${dim}${pic(L)} center bottom/c
 /* 여정 지도 */
 let raf;function pickS(k){setS(k);W.sr=k;save();drawMap()}
 function drawPick(){$('sp').replaceChildren(...SRS.map(([k,t])=>{const b=mk('button',k===SK?'on':'',t);b.setAttribute('aria-label',D[k].name);b.setAttribute('aria-pressed',k===SK);b.onclick=()=>pickS(k);return b}))}
-function drawMap(from){drawPick();const m=$('map'),w=m.clientWidth,vh=m.clientHeight,h=Math.max(vh,146+ST.length*50);if(!w)return;cancelAnimationFrame(raf);
+function drawMap(from){drawPick();const m=$('map'),w=m.clientWidth,vh=m.clientHeight,h=Math.max(vh,130+ST.length*44);if(!w)return;cancelAnimationFrame(raf);
  // 위에서 아래로: 줄 하나가 한 구간, 맨 아래가 본향
  const W=R(),M=ST.length,E=M+.1; const top=92,foot=Math.min(74,h*.17),rh=(h-top-foot)/M,X=t=>64+30*Math.sin(t*Math.PI*.72),Y=t=>top+rh*(t+.5),pt=t=>[X(t),Y(t)];
  const pos=n=>{if(n>N)return E;const i=stage(n),z=ST[i];return i+(n-z[0])/(z[1]-z[0]+1)},nn=nextN(),me=nn||N+1,cur=nn?stage(nn):-1;

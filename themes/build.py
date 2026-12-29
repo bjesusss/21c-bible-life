@@ -38,7 +38,7 @@ def build(folder, look, more=''):
         swap("FWI='fw/img/'", "FWI='../fw/img/'")
         swap("const AD='audio/'", "const AD='../audio/'")
     # 시리즈 고르기를 지도 안으로 옮긴 만큼 길을 아래에서 시작한다
-    swap('112+ST.length*52', '146+ST.length*50')
+    swap('112+ST.length*52', '130+ST.length*44')
     swap("V.kind==='lec'?104:68", "V.kind==='lec'?114:68")
     swap('const top=38,', 'const top=92,')
     swap("g0.style.top='7px'", "g0.style.top='62px'")
