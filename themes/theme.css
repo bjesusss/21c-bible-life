@@ -216,3 +216,8 @@ html[data-theme=dark] #list .rb>*:not(a){background:var(--card)}
 #sheet .dg button b{font-size:22px}
 #sheet .dg button span{font-size:14.5px}
 #sheet .dg.one button{padding:5px 11px}
+/* 보기 설정 단추: 걷기·통독·큐티에도 */
+#way>.gox .gs{display:none!important}
+#read>.rh .sg{margin-left:auto}
+#qt>.qh .qr{display:flex;align-items:center;gap:8px}
+@media(max-height:779px){#way>.gox{grid-template-columns:1fr 1fr 48px}#way>.gox .gs{display:grid!important;width:48px!important;height:48px;border-radius:14px}}
