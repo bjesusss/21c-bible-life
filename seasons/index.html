@@ -239,6 +239,12 @@ html[data-theme=dark] img{filter:brightness(.92)}
 html[data-theme=dark] #list .rb>*:not(a){background:var(--card)}
 
 .hb2{display:flex;gap:6px;flex:none}.hb2 a{height:40px!important;padding:0 11px!important;font-size:14.5px!important}
+
+/* 걸음 화면 위 고르기 */
+#sheet .snav{display:flex;align-items:center;gap:4px;flex:1;min-width:0;margin-right:6px}
+#sheet .snav .sv{flex:none;width:40px;height:40px;border-radius:20px;background:var(--fill);color:var(--ink);font-size:22px;line-height:1}
+#sheet .snav .sv:disabled{opacity:.3}
+#sheet .snav select{flex:1;min-width:0;height:40px;padding:0 28px 0 12px;border:0;border-radius:12px;background:var(--fill) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23888' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 11px center;-webkit-appearance:none;appearance:none;color:var(--ink);font-size:16px;font-weight:600;text-overflow:ellipsis}
 /* 계절 버전의 통독, 큐티, 강의: 밝은 종이에 수채화 */
 body[data-s=read]{--a:#51693f;--k:#cbdabb;--p:#faf7ee;--i:url(../art/bloom-read.webp)}body[data-s=qt]{--a:#925064;--k:#f1ced6;--p:#f8f8f8;--i:url(../art/bloom-qt.webp)}body[data-s=lec]{--a:#675583;--k:#dacfe8;--p:#f9f6f3;--i:url(../art/bloom-lec.webp)}
 body:is([data-s=read],[data-s=qt],[data-s=lec]){background:var(--p)}
@@ -736,7 +742,9 @@ function step(n,k=SK,lec){const W=rec(k),v=D[k].items[n-1],old=W.log[n],ta=mk('t
  const b=mk('button','big done',old?'고쳐 두기':lec?'한 줄 남기기':'이 걸음 마치기');
  b.onclick=()=>{W.log[n]={a:ta.value.trim(),d:old?.d||today()};delete W.draft[n];if(lec){save();closeS();if(V)draw();return toast(old?'고쳐 두었습니다':'남겼습니다. 지도 따라 걷기에 모입니다')}if(!old){W.last=n}save();closeS();if(old){route();return toast('고쳐 두었습니다')}
   location.hash='way';setTimeout(()=>{drawMap(n);toast(cnt()===N?`${D[SK].name}, 본향에 이르렀습니다`:`${cnt()}걸음째입니다`)},60)};
- const cd=mk('section','card plain'),p=vid(v,'play'),cb=mk('div','cb');p.append(svg('M8 5.5v13l10.5-6.5z',2.2),'영상');cb.append(...acts(v,p));cb.classList.toggle('n5',cb.children.length>4);cd.append(mk('h3','',v.t),mk('p','',(v.s?v.s+' · ':'')+v.d),cb);const yc=mk('button','yc','유튜브 댓글로도 남기기');yc.onclick=()=>ytLine(v,ta.value.trim());sheet(lec?`${D[k].name} ${lab(v)} · 한 줄`:`${n}걸음 · ${ST[stage(n)][2]}`,cd,mk('h2','',QS[k][n-1]),ta,b,...(v.id?[yc]:[]));$('sheet').scrollTop=0}
+ const cd=mk('section','card plain'),p=vid(v,'play'),cb=mk('div','cb');p.append(svg('M8 5.5v13l10.5-6.5z',2.2),'영상');cb.append(...acts(v,p));cb.classList.toggle('n5',cb.children.length>4);cd.append(mk('h3','',v.t),mk('p','',(v.s?v.s+' · ':'')+v.d),cb);const yc=mk('button','yc','유튜브 댓글로도 남기기');yc.onclick=()=>ytLine(v,ta.value.trim());sheet(lec?`${D[k].name} ${lab(v)} · 한 줄`:`${n}걸음 · ${ST[stage(n)][2]}`,cd,mk('h2','',QS[k][n-1]),ta,b,...(v.id?[yc]:[]));$('sheet').scrollTop=0;stepNav(n,k,lec)}
+/* 걸음 화면 위에서 바로 다른 걸음 고르기: 쓰던 글은 걸음마다 그대로 남는다 */
+function stepNav(n,k,lec){const its=D[k].items,L=its.length,r=rec(k),nav=mk('div','snav'),pv=mk('button','sv','‹'),nx=mk('button','sv','›'),sl=mk('select');pv.setAttribute('aria-label','앞 걸음');nx.setAttribute('aria-label','다음 걸음');pv.disabled=n<2;nx.disabled=n>=L;pv.onclick=()=>step(n-1,k,lec);nx.onclick=()=>step(n+1,k,lec);sl.setAttribute('aria-label','걸음 고르기');its.forEach((x,i)=>{const o=mk('option','',`${i+1}걸음 · ${x.t}${r.log[i+1]?'  ✓':''}`);o.value=i+1;sl.append(o)});sl.value=n;sl.onchange=()=>step(+sl.value,k,lec);nav.append(pv,sl,nx);$('sheet').querySelector('header small')?.replaceWith(nav)}
 /* 강의 하나가 몇째 걸음인지: 서론·특별 강의는 걸음이 없다 */
 const stepOf=v=>{const n=D[v.k]?.items.indexOf(v)+1;return n>0&&QS[v.k]?.[n-1]?n:0};
 /* 끝까지 들은 강의는 그 걸음을 지도에 표시한다(한 줄은 나중에 써도 된다) */
