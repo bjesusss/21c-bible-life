@@ -6,3 +6,5 @@ body:is([data-s=read],[data-s=qt],[data-s=lec]) .tb{background:var(--p)}
 #read .pass{flex:none;margin-top:6px;gap:2px;padding:6px 4px 4px}#read .pass h2{font-size:clamp(28px,9.2vw,38px)}#read .bar{margin-top:8px}
 #qt .pass{flex:none;justify-content:flex-start;padding:6px 4px 2px}#qt .pass h2{font-size:clamp(26px,8vw,34px)}
 :is(#read,#qt,#lec)>.wh small{color:var(--sub)}:is(#read,#qt,#lec)>.wh :is(a,button){background:var(--card);color:var(--ink)}
+html[data-theme=dark] body[data-s=read]{--a:#e3a593;--k:#3b2a24;--s:#2c221e}html[data-theme=dark] body[data-s=qt]{--a:#9dbbd8;--k:#243241;--s:#1d2731}html[data-theme=dark] body[data-s=lec]{--a:#dcc08a;--k:#3a3222;--s:#2b261b}
+html[data-theme=dark] body:is([data-s=read],[data-s=qt],[data-s=lec]){--p:#121212}

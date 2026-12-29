@@ -122,3 +122,25 @@ body:has(#yt.a) .bf .hr{display:none}
 #yt.a .th img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #yt.a .bar{height:6px;cursor:pointer;background-clip:content-box;padding:6px 0;margin:-6px 0;box-sizing:content-box}
 #yt.a .bar i{border-radius:4px}
+
+/* 강의에서 쓰는 한 줄 */
+.rl .t{position:relative;padding-right:76px}
+.rl .wl{position:absolute;right:0;top:50%;transform:translateY(-50%);height:36px;padding:0 13px;border-radius:18px;background:var(--soft);color:var(--acc);font-size:15px;font-weight:700;white-space:nowrap}
+.rl small.my{color:var(--acc);font-weight:600;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+#sheet .yc{align-self:center;height:44px;padding:0 14px;color:var(--acc);font-size:16px;font-weight:600}
+.fl .le{break-inside:avoid;display:flex;flex-direction:column;gap:10px;margin:28px 0 8px;padding:18px;border-radius:18px;background:var(--soft)}
+.fl .le b{font-size:1.05em;line-height:1.45}.fl .le span{color:var(--sub)}.fl .le .big{height:52px;border-radius:14px;background:var(--acc);color:var(--on);font-weight:700}
+/* 듣기 속도 */
+.spd{flex:none;min-width:52px;height:36px;padding:0 10px;border-radius:18px;background:var(--fill);color:var(--ink);font-size:15px;font-weight:700}
+/* 설정의 작은 고르기 칸 */
+#sheet .sg.sgs{position:static;flex:none;background:var(--fill);-webkit-backdrop-filter:none;backdrop-filter:none;border-radius:13px}
+#sheet .sgs button{flex:1;height:40px;font-size:16px}
+#sheet h2{margin:6px 0 0}
+
+/* 밤 화면 */
+html[data-theme=dark]:root{color-scheme:dark;--night:linear-gradient(180deg,#1b1f33 0%,#252a45 30%,#3a2f4a 60%,#4a3340 85%,#55393a 100%);--glass:rgba(30,30,32,.72);--hi:#8a7330;--ink:#ecebe8;--sub:#a5a8ae;--bg:#121212;--card:#1f2022;--line:rgba(255,255,255,.13);--fill:rgba(255,255,255,.1);--acc:#8fc6aa;--soft:#22322a;--btn:#2a3b33;--hd:#232a27;--on:#0c1a13;--seg:#3a3a3c}
+html[data-theme=dark] :is(.box>.sg button.on,#sp.sg button.on,#map button.now,.tm .ro.now,#book .bh .sg .on,#yt.a .ap,.pb>button:first-child){background:#3a3a3c;color:var(--ink)}
+html[data-theme=dark] .sg{background:rgba(40,40,42,.72)}
+html[data-theme=dark] #toast{background:#3a3a3c}
+html[data-theme=dark] .tm .ro.late span{color:#e0b35a}
+html[data-theme=dark] img{filter:brightness(.92)}
