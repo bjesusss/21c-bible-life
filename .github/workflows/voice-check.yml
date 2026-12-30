@@ -1,0 +1,48 @@
+name: 녹음 전수조사
+on:
+  push:
+    branches: [claude/project-thread-o0lgp4]
+    paths: ['tts/check.txt']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix: {n: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19]}
+    env: {GH_TOKEN: '${{ github.token }}'}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - name: 준비
+        run: |
+          mkdir -p /tmp/k/job /tmp/k/got /tmp/k/models /tmp/res /tmp/lock /tmp/pub
+          cp tts/{audit,judge,score,second}.py /tmp/k/; cp tts/voice.py /tmp/k/job/
+          pip install -q torch --index-url https://download.pytorch.org/whl/cpu; pip install -q sherpa-onnx==2.0.4 onnxruntime librosa soundfile scipy soxr
+          cd /tmp/k/models; G=https://github.com/k2-fsa/sherpa-onnx/releases/download
+          for x in sherpa-onnx-whisper-turbo sherpa-onnx-zipformer-korean-2024-06-24; do curl -fsSL --retry 5 $G/asr-models/$x.tar.bz2 | tar xj; done
+          curl -fsSL --retry 5 -o spk.onnx $G/speaker-recongition-models/3dspeaker_speech_eres2net_base_200k_sv_zh-cn_16k-common.onnx
+          openssl genrsa -out /tmp/lock/p.pem 3072 2>/dev/null; openssl rsa -in /tmp/lock/p.pem -pubout -out /tmp/pub/${{ matrix.n }}.pem 2>/dev/null
+      - uses: actions/upload-artifact@v4
+        with: {name: 'pub-${{ github.run_id }}-${{ matrix.n }}', path: /tmp/pub, retention-days: 1}
+      - name: 잠긴 열쇠 기다리기
+        run: |
+          for i in $(seq 170); do
+            git fetch -q --depth 1 origin ${{ github.ref_name }} && git show "FETCH_HEAD:tts/keys/${{ github.run_id }}-${{ matrix.n }}" > /tmp/lock/k.b64 2>/dev/null && break
+            sleep 15
+          done
+          base64 -d /tmp/lock/k.b64 | openssl pkeyutl -decrypt -inkey /tmp/lock/p.pem -pkeyopt rsa_padding_mode:oaep -pkeyopt rsa_oaep_md:sha256 -out /tmp/lock/key; test -s /tmp/lock/key
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 300000 -pass file:/tmp/lock/key -in tts/chk.enc -out /tmp/chk.json
+      - name: 조사
+        run: python tts/ghcheck.py ${{ matrix.n }} 20 2>/tmp/err || { grep -oE '^[A-Za-z.]+(Error|Exception)|line [0-9]+' /tmp/err | tail -4; exit 1; }
+      - name: 잠가서 보관
+        if: always()
+        run: tar cf - -C /tmp/res . | openssl enc -aes-256-cbc -pbkdf2 -iter 300000 -pass file:/tmp/lock/key -out /tmp/res.enc
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: 'chk-${{ github.run_id }}-${{ matrix.n }}', path: /tmp/res.enc, retention-days: 14, compression-level: 0}
