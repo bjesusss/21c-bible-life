@@ -8,7 +8,7 @@ permissions:
   actions: read
 jobs:
   voice:
-    runs-on: ubuntu-latest
+    runs-on: ${{ contains(fromJSON('[0,1,2,3,4,5]'), matrix.n) && 'ubuntu-24.04-arm' || 'ubuntu-latest' }}
     timeout-minutes: 355
     strategy:
       fail-fast: false
@@ -56,13 +56,94 @@ jobs:
           python tts/chain.py claim 2>/tmp/in/err || { tail -1 /tmp/in/err | cut -c1-120; exit 1; }
           [ -f /tmp/in/who ] || exit 0
           echo "who=$(cat /tmp/in/who)" >> "$GITHUB_ENV"
-          export LIMIT=$((19800-$(date +%s)+T0))
-          python tts/voice.py /tmp/in/d.json /tmp/in/v.pt /tmp/out 2>/tmp/in/err || { grep -oE '^[A-Za-z.]+(Error|Exception)|line [0-9]+' /tmp/in/err | tail -4; exit 1; }
-      - name: 잠가서 보관
+          touch /tmp/done; echo ok > /tmp/ready
+      - name: 녹음 1
+        id: r1
+        if: "!cancelled() && env.who != ''"
+        run: |
+          python tts/chain.py serve 2>/dev/null &
+          export LIMIT=$((19800-$(date +%s)+T0)) SOFT=$((4200-$(date +%s)+T0)) MALLOC_ARENA_MAX=2
+          nice -n 5 python tts/voice.py /tmp/in/d.json /tmp/in/v.pt /tmp/out 2>/tmp/in/err || { grep -oE '^[A-Za-z.]+(Error|Exception)|line [0-9]+' /tmp/in/err | tail -4; }
+      - name: 잠가서 보관 1
+        id: p1
         if: always() && env.who != ''
         run: |
-          ls -A /tmp/out | grep -q .
-          tar cf - -C /tmp/out . | openssl enc -aes-256-cbc -pbkdf2 -iter 300000 -pass file:/tmp/lock/key -out /tmp/out.enc
+          cd /tmp/out; rm -f /tmp/out.enc; for f in *.json; do [ -f "$f" ] && ! grep -qx "$f" /tmp/done && echo "$f"; done > /tmp/new || true
+          [ -s /tmp/new ] || exit 0
+          sed 's/json$/flac/' /tmp/new | cat - /tmp/new | tar cf - -T - | openssl enc -aes-256-cbc -pbkdf2 -iter 300000 -pass file:/tmp/lock/key -out /tmp/out.enc
+          cat /tmp/new >> /tmp/done; echo "go=1" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4
+        if: always() && steps.p1.outputs.go == '1'
+        with: {name: 'v-${{ github.run_id }}-${{ env.who }}-1', path: /tmp/out.enc, retention-days: 90, compression-level: 0}
+      - name: 녹음 2
+        id: r2
+        if: "!cancelled() && env.who != ''"
+        run: |
+          python tts/chain.py serve 2>/dev/null &
+          export LIMIT=$((19800-$(date +%s)+T0)) SOFT=$((8400-$(date +%s)+T0)) MALLOC_ARENA_MAX=2
+          nice -n 5 python tts/voice.py /tmp/in/d.json /tmp/in/v.pt /tmp/out 2>/tmp/in/err || { grep -oE '^[A-Za-z.]+(Error|Exception)|line [0-9]+' /tmp/in/err | tail -4; }
+      - name: 잠가서 보관 2
+        id: p2
         if: always() && env.who != ''
-        with: {name: 'v-${{ github.run_id }}-${{ env.who }}', path: /tmp/out.enc, retention-days: 90, compression-level: 0, if-no-files-found: ignore}
+        run: |
+          cd /tmp/out; rm -f /tmp/out.enc; for f in *.json; do [ -f "$f" ] && ! grep -qx "$f" /tmp/done && echo "$f"; done > /tmp/new || true
+          [ -s /tmp/new ] || exit 0
+          sed 's/json$/flac/' /tmp/new | cat - /tmp/new | tar cf - -T - | openssl enc -aes-256-cbc -pbkdf2 -iter 300000 -pass file:/tmp/lock/key -out /tmp/out.enc
+          cat /tmp/new >> /tmp/done; echo "go=1" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.p2.outputs.go == '1'
+        with: {name: 'v-${{ github.run_id }}-${{ env.who }}-2', path: /tmp/out.enc, retention-days: 90, compression-level: 0}
+      - name: 녹음 3
+        id: r3
+        if: "!cancelled() && env.who != ''"
+        run: |
+          python tts/chain.py serve 2>/dev/null &
+          export LIMIT=$((19800-$(date +%s)+T0)) SOFT=$((12600-$(date +%s)+T0)) MALLOC_ARENA_MAX=2
+          nice -n 5 python tts/voice.py /tmp/in/d.json /tmp/in/v.pt /tmp/out 2>/tmp/in/err || { grep -oE '^[A-Za-z.]+(Error|Exception)|line [0-9]+' /tmp/in/err | tail -4; }
+      - name: 잠가서 보관 3
+        id: p3
+        if: always() && env.who != ''
+        run: |
+          cd /tmp/out; rm -f /tmp/out.enc; for f in *.json; do [ -f "$f" ] && ! grep -qx "$f" /tmp/done && echo "$f"; done > /tmp/new || true
+          [ -s /tmp/new ] || exit 0
+          sed 's/json$/flac/' /tmp/new | cat - /tmp/new | tar cf - -T - | openssl enc -aes-256-cbc -pbkdf2 -iter 300000 -pass file:/tmp/lock/key -out /tmp/out.enc
+          cat /tmp/new >> /tmp/done; echo "go=1" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.p3.outputs.go == '1'
+        with: {name: 'v-${{ github.run_id }}-${{ env.who }}-3', path: /tmp/out.enc, retention-days: 90, compression-level: 0}
+      - name: 녹음 4
+        id: r4
+        if: "!cancelled() && env.who != ''"
+        run: |
+          python tts/chain.py serve 2>/dev/null &
+          export LIMIT=$((19800-$(date +%s)+T0)) SOFT=$((16800-$(date +%s)+T0)) MALLOC_ARENA_MAX=2
+          nice -n 5 python tts/voice.py /tmp/in/d.json /tmp/in/v.pt /tmp/out 2>/tmp/in/err || { grep -oE '^[A-Za-z.]+(Error|Exception)|line [0-9]+' /tmp/in/err | tail -4; }
+      - name: 잠가서 보관 4
+        id: p4
+        if: always() && env.who != ''
+        run: |
+          cd /tmp/out; rm -f /tmp/out.enc; for f in *.json; do [ -f "$f" ] && ! grep -qx "$f" /tmp/done && echo "$f"; done > /tmp/new || true
+          [ -s /tmp/new ] || exit 0
+          sed 's/json$/flac/' /tmp/new | cat - /tmp/new | tar cf - -T - | openssl enc -aes-256-cbc -pbkdf2 -iter 300000 -pass file:/tmp/lock/key -out /tmp/out.enc
+          cat /tmp/new >> /tmp/done; echo "go=1" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.p4.outputs.go == '1'
+        with: {name: 'v-${{ github.run_id }}-${{ env.who }}-4', path: /tmp/out.enc, retention-days: 90, compression-level: 0}
+      - name: 녹음 5
+        id: r5
+        if: "!cancelled() && env.who != ''"
+        run: |
+          python tts/chain.py serve 2>/dev/null &
+          export LIMIT=$((19800-$(date +%s)+T0)) SOFT=$((99999-$(date +%s)+T0)) MALLOC_ARENA_MAX=2
+          nice -n 5 python tts/voice.py /tmp/in/d.json /tmp/in/v.pt /tmp/out 2>/tmp/in/err || { grep -oE '^[A-Za-z.]+(Error|Exception)|line [0-9]+' /tmp/in/err | tail -4; }
+      - name: 잠가서 보관 5
+        id: p5
+        if: always() && env.who != ''
+        run: |
+          cd /tmp/out; rm -f /tmp/out.enc; for f in *.json; do [ -f "$f" ] && ! grep -qx "$f" /tmp/done && echo "$f"; done > /tmp/new || true
+          [ -s /tmp/new ] || exit 0
+          sed 's/json$/flac/' /tmp/new | cat - /tmp/new | tar cf - -T - | openssl enc -aes-256-cbc -pbkdf2 -iter 300000 -pass file:/tmp/lock/key -out /tmp/out.enc
+          cat /tmp/new >> /tmp/done; echo "go=1" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.p5.outputs.go == '1'
+        with: {name: 'v-${{ github.run_id }}-${{ env.who }}-5', path: /tmp/out.enc, retention-days: 90, compression-level: 0}

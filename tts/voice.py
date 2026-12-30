@@ -125,7 +125,7 @@ def split(y,g):
     out.append((g[s][0],y[a:]));return out
 def cpu():
     f=open('/proc/cpuinfo').read()
-    return ('bf',10) if 'amx_bf16' in f or 'avx512_bf16' in f else ('bf',8) if 'avx512f' in f else ('fp',5)
+    return ('bf',10) if 'amx_bf16' in f or 'avx512_bf16' in f or ' bf16 ' in f.replace('\n',' ') else ('bf',8) if 'avx512f' in f else ('fp',5)
 def main():
     docs=json.load(open(sys.argv[1]));out=sys.argv[3];os.makedirs(out,exist_ok=True)
     from qwen_tts import Qwen3TTSModel
@@ -137,9 +137,10 @@ def main():
     def one(xs):
         r=[dec([x]) for x in xs];return [a[0][0] for a in r],r[0][1]
     tk.decode=one   # 한 번에 하나씩 풀어 메모리를 아낀다
-    print('방식',kind,BATCH,flush=True);end=time.time()+float(os.environ.get('LIMIT','1e9'))
+    print('방식',kind,BATCH,flush=True);end=time.time()+float(os.environ.get('LIMIT','1e9'));soft=time.time()+float(os.environ.get('SOFT','1e9'))
     for name in docs:
         if os.path.exists(f'{out}/{name}.json'):continue
+        if time.time()>soft:break
         if time.time()+sum(map(len,docs[name]))*float(os.environ.get('PACE','.8'))>end:continue
         T0=time.time();G=pieces(docs[name]);X=[' '.join(t for _,t in g) for g in G];done={};heard={};tries=0;todo=list(range(len(G)));seed=5;RAW=os.environ.get('RAW')
         if RAW:
