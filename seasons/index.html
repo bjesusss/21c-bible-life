@@ -803,7 +803,16 @@ const $=i=>document.getElementById(i),mk=(t,c,x)=>{const e=document.createElemen
 const play=()=>{const t=mk('template');t.innerHTML='<svg class="i" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.200v13.600c0 .8.9 1.300 1.600.8l10-6.800c.6-.4.6-1.200 0-1.600l-10-6.800c-.7-.5-1.600 0-1.600.8z"/></svg>';return t.content};
 for(const k in D)D[k].items=D[k].v.split('\n').map(l=>{const[n,t,s,d,id]=l.split('|');return{k,n,t,s,d,id}}).map((v,i)=>({...v,i:i+1})),D[k].all=k==='onestory'?[...PRE.slice(0,5),...D[k].items,PRE[5]]:D[k].items;
 let SK='onestory',OS=D[SK].items,N=OS.length,ST=STS[SK];const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
-const KEY='life21-walk';let W={log:{},last:0,draft:{},td:{plan:90,done:{},start:{}},qt:{}};
+const KEY='life21-walk';
+/* 주소 옮기기: MOVE에 새 주소를 넣으면 예전 주소(github.io)로 들어온 사람을 새 주소로 보낸다. 휴대폰에 저장된 기록(life21-*)은 주소 뒤 #mv= 에 담아 넘기고(서버로는 가지 않는다), 새 주소는 아직 기록이 없을 때만 받아 넣는다 */
+const MOVE='';
+try{const m=location.hash.match(/^#mv=([\w-]+)(?:&(.*))?$/);
+ if(m){try{if(!localStorage.getItem(KEY)){const o=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(m[1].replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))));for(const k in o)if(k.startsWith('life21-')&&typeof o[k]==='string')localStorage.setItem(k,o[k])}}finally{history.replaceState(null,'',location.pathname+location.search+(m[2]?'#'+m[2]:''))}}
+ else if(MOVE&&/\.github\.io$/.test(location.hostname)){const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('life21-'))o[k]=localStorage.getItem(k)}
+  let b='';for(const c of new TextEncoder().encode(JSON.stringify(o)))b+=String.fromCharCode(c);
+  location.replace(MOVE+location.pathname.replace(/^\/21c-bible-life\//,'')+'#mv='+btoa(b).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')+(location.hash.length>1?'&'+location.hash.slice(1):''))}
+}catch{}
+let W={log:{},last:0,draft:{},td:{plan:90,done:{},start:{}},qt:{}};
 // One Story 기록은 예전 자리(log·last·draft)에 그대로 두고, 나머지 시리즈는 sv 아래에 둔다
 const cleanLog=(o,w,N)=>{for(const k in o.log||{}){const n=+k,v=o.log[k];if(n>=1&&n<=N&&v)w.log[n]={a:String(v.a||'').slice(0,300),d:String(v.d||'')}}w.last=w.log[o.last]?+o.last:0;for(const k in o.draft||{})w.draft[k]=String(o.draft[k]);return w};
 const clean=o=>{const w=cleanLog(o,{log:{},last:0,draft:{},td:{plan:90,done:{},start:{}},qt:{},sv:{},sr:D[o.sr]?o.sr:'onestory'},D.onestory.items.length);for(const[k]of SRS)if(k!=='onestory')w.sv[k]=cleanLog(o.sv?.[k]||{},{log:{},last:0,draft:{}},D[k].items.length);for(const k in o.qt||{}){const v=o.qt[k];if(/^\d{4}-\d\d-\d\d$/.test(k)&&v)w.qt[k]={a:String(v.a||'').slice(0,1000),l:String(v.l||'').slice(0,1000),d:String(v.d||'').slice(0,1000),p:String(v.p||'').slice(0,1000),ok:v.ok?1:0}}const t=o.td||{};if([30,60,90].includes(+t.plan))w.td.plan=+t.plan;for(const p of[30,60,90]){w.td.done[p]={};for(const d in t.done?.[p]||{})if(+d>=1&&+d<=p)w.td.done[p][+d]=/^\d{4}-\d\d?-\d\d?$/.test(t.done[p][d])?t.done[p][d]:1;const z=t.start?.[p];if(/^\d{4}-\d\d-\d\d$/.test(z)&&!isNaN(Date.parse(z)))w.td.start[p]=z}return w};
@@ -846,7 +855,7 @@ function pickGrid(k=SK,lec=false,cur=0){const its=D[k].items,L=its.length,r=rec(
   box.replaceChildren(top,g);fit=()=>{const A=av(g);let c=4,h=0;for(const q of[2,3,4]){const hh=Math.floor(A/Math.ceil(m/q))-8;if(hh>=80||q===4){c=q;h=hh;break}}h=Math.max(54,Math.min(98,h));g.style.gridTemplateColumns=`repeat(${c},1fr)`;g.classList.toggle('one',h<64);g.classList.toggle('tight',h>=64&&h<80);for(const b of g.children)b.style.height=h+'px'};requestAnimationFrame(fit)};
  steps();sheet(`${D[k].name} · 지도 따라 걷기`,box);S().classList.add('dpick');S().scrollTop=0;requestAnimationFrame(()=>fit());onresize=()=>{if(!S().hidden&&S().classList.contains('dpick'))fit()}}
 /* 새 판이 올라오면 저절로 바꾼다: 글을 쓰거나 듣는 중에는 기다린다 */
-const BUILD='b1d3ca53a573';let vchk=0;
+const BUILD='6fea959d0246';let vchk=0;
 function newer(){if(location.protocol!=='https:'||BUILD.startsWith('__')||Date.now()-vchk<60000)return;vchk=Date.now();fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(!/^[0-9a-f]{12}$/.test(v)||v===BUILD)return;const busy=document.activeElement?.matches?.('textarea,input')||reader.state!=='idle'||!RA.paused||(window.FA&&!FA.paused)||speechSynthesis.speaking;if(busy)return vchk=0;location.replace(location.pathname+'?v='+v+location.hash)}).catch(()=>{})}
 addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')newer()});setTimeout(newer,4000);setInterval(newer,600000);
 /* 강의 하나가 몇째 걸음인지: 서론·특별 강의는 걸음이 없다 */
@@ -1168,14 +1177,21 @@ const spT=()=>(SPD===1?'1':String(SPD))+'×';
 function setSpd(x){SPD=x;try{localStorage.setItem('life21-speed',x)}catch{}RA.playbackRate=x;if(AUD?.file)AUD.file.playbackRate=x;for(const b of document.querySelectorAll('.spd'))b.textContent=spT()}
 function spBtn(){const b=mk('button','spd',spT());b.setAttribute('aria-label','듣기 속도 바꾸기');b.onclick=()=>{setSpd(SPS[(SPS.indexOf(SPD)+1)%SPS.length]);toast('듣기 속도 '+spT())};return b}
 const AD='../audio/',AU=new Set(['in001']),RA=new Audio(),RJ={},mmss=t=>`${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`;RA.preload='none';
+/* 클라우드플레어는 파일의 중간부터 보내 주지 않아(아이폰은 그러면 소리를 못 튼다) 배포할 때 deploy/build.py가 HL을 1로 바꾸고 x.m4a를 짧은 조각 x/i.m3u8로 나눈다. 아이폰은 이것을 바로 틀고, 다른 브라우저는 audio/hls.js가 이어 붙인다. a.rd: 틀 준비가 되면 끝나는 약속 */
+const HL=0;let HJ=null;
+function setSrc(a,u){if(a.su===u)return;a.su=u;a.hl?.destroy();a.hl=null;a.rd=null;
+ if(!HL||!u.startsWith(location.origin+'/')){a.src=u;return}
+ const l=u.replace(/\.m4a$/,'/i.m3u8');if(/Apple/.test(navigator.vendor)||!window.MediaSource){a.src=l;return}
+ a.removeAttribute('src');HJ??=new Promise((ok,no)=>{const e=mk('script');e.src=AD+'hls.js';e.onload=ok;e.onerror=()=>{HJ=null;no(Error('hls'))};document.head.append(e)});
+ a.rd=HJ.then(()=>new Promise((ok,no)=>{if(a.su!==u)return ok();const h=a.hl=new Hls({maxBufferLength:90});let bad=0;h.on(Hls.Events.MANIFEST_PARSED,()=>ok());h.on(Hls.Events.ERROR,(_,d)=>{if(d.fatal||d.details==='bufferAppendingError'&&++bad>3);else return;h.destroy();if(a.hl===h){a.hl=null;a.su=''}no(Error('hls'));a.dispatchEvent(new Event('error'))});h.loadSource(l);h.attachMedia(a)}));a.rd.catch(()=>{if(a.su===u)a.su=''})}
 const recInfo=id=>RJ[id]??=fetch(`${AD}${id}.json`).then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).catch(e=>{delete RJ[id];throw e});
 // 아이폰은 손으로 누른 순간에 재생을 한 번 불러야 나중에도 소리를 낸다
-function recOpen(id){const u=new URL(`${AD}${id}.m4a`,location.href).href;if(RA.src!==u)RA.src=u;RA.defaultPlaybackRate=RA.playbackRate=SPD;RA.play().catch(()=>{});RA.pause()}
+function recOpen(id){const u=new URL(`${AD}${id}.m4a`,location.href).href;setSrc(RA,u);RA.defaultPlaybackRate=RA.playbackRate=SPD;RA.play().catch(()=>{});RA.pause()}
 async function startRec(id){
  recOpen(id);shutYt();const token=reader.token+1,e=$('bk').querySelector('.fl'),els=[e.querySelector('h2'),...[...e.children].slice([...e.children].findIndex(x=>x.classList.contains('m'))+1).filter(x=>x.matches('h4,p'))];
  reader={state:'speaking',chunks:els.map(e=>({e})),index:-1,token,rec:{s:[],d:1}};showReadControls();
  const fail=()=>{if(reader.token!==token)return;stopReading();toast('녹음을 불러오지 못해 휴대폰 목소리로 읽습니다');startReading(true)};
- try{const j=await recInfo(id);if(reader.token!==token)return;if(j.s.length!==els.length)return fail();reader.rec=j;
+ try{const j=await recInfo(id);if(reader.token!==token)return;if(j.s.length!==els.length)return fail();await RA.rd;if(reader.token!==token)return;reader.rec=j;
   const now=pgi(),k=now?Math.max(0,els.findIndex(x=>pageOf(x)>=now)):0;
   const go=()=>{if(reader.token===token)RA.currentTime=j.s[k]};RA.readyState?go():RA.addEventListener('loadedmetadata',go,{once:true});
   RA.onerror=fail;if(reader.state==='speaking')await RA.play();updateReadControls();

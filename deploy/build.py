@@ -1,0 +1,69 @@
+"""클라우드플레어에 올릴 폴더를 만든다: python3 deploy/build.py <결과 폴더> [녹음 폴더]
+앱에 필요한 파일만 담고(tts, tools, themes 같은 제작용 폴더는 뺀다), 녹음 폴더의 m4a는 voice/에 넣는다.
+manifest.json(주소→지문)과 files.json(지문→파일)을 결과 폴더 옆에 쓴다."""
+import concurrent.futures, hashlib, json, os, pathlib, re, shutil, subprocess, sys
+
+root = pathlib.Path(__file__).resolve().parent.parent
+out = pathlib.Path(sys.argv[1])
+voice = pathlib.Path(sys.argv[2]) if len(sys.argv) > 2 else None
+DIRS = ['art', 'audio', 'fw', 'ms', 'notes', 'seasons']
+FILES = ['index.html', 'version.txt', 'nk.json']
+LIMIT, MAXN = 25 * 1024 * 1024, 20000
+TYPES = {'html': 'text/html; charset=utf-8', 'txt': 'text/plain; charset=utf-8', 'json': 'application/json', 'webp': 'image/webp',
+         'png': 'image/png', 'jpg': 'image/jpeg', 'svg': 'image/svg+xml', 'm4a': 'audio/mp4', 'js': 'text/javascript; charset=utf-8',
+         'css': 'text/css; charset=utf-8', 'm3u8': 'application/vnd.apple.mpegurl', 'm4s': 'audio/mp4', 'mp4': 'audio/mp4'}
+if out.exists():
+    shutil.rmtree(out)
+out.mkdir(parents=True)
+for f in FILES:
+    shutil.copy(root / f, out / f)
+for d in DIRS:
+    shutil.copytree(root / d, out / d)
+shutil.copy(root / 'deploy/hls.js', out / 'audio/hls.js')
+for f in ['index.html', 'seasons/index.html']:
+    s = (out / f).read_text(encoding='utf-8')
+    if s.count('const HL=0;') != 1:
+        raise SystemExit(f'{f}에 const HL=0; 이 한 곳 있어야 합니다')
+    (out / f).write_text(s.replace('const HL=0;', 'const HL=1;'), encoding='utf-8')
+
+
+def split(job):
+    """m4a를 다시 압축하지 않고(음질 그대로) 40초 조각으로 나눈다. 조각 이름에 지문을 넣어 오래 저장해 두어도 옛 녹음과 섞이지 않게 한다"""
+    src, to = job
+    v = hashlib.sha256(src.read_bytes()).hexdigest()[:8]
+    to.mkdir(parents=True)
+    subprocess.run(['ffmpeg', '-loglevel', 'error', '-threads', '1', '-i', src, '-map', '0:a', '-c', 'copy', '-f', 'hls', '-hls_time', '40',
+                    '-hls_playlist_type', 'vod', '-hls_segment_type', 'fmp4', '-hls_fmp4_init_filename', f'{v}-i.mp4',
+                    '-hls_segment_filename', to / f'{v}-%d.m4s', to / 'i.m3u8'], check=True)
+
+    def length(p):
+        return float(subprocess.check_output(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', p]))
+    whole, parts = length(src), sum(map(float, re.findall(r'#EXTINF:([\d.]+)', (to / 'i.m3u8').read_text())))
+    if abs(whole - parts) > .3:
+        raise SystemExit(f'나눈 길이가 다름: {src} {whole} {parts}')
+
+
+jobs = [(f, out / 'audio' / f.stem) for f in sorted((root / 'audio').glob('*.m4a'))]
+if voice:
+    jobs += [(f, out / 'voice' / f.stem) for f in sorted(voice.glob('*.m4a'))]
+with concurrent.futures.ThreadPoolExecutor(os.cpu_count()) as ex:
+    list(ex.map(split, jobs))
+for f in (out / 'audio').glob('*.m4a'):
+    f.unlink()
+man, files = {}, {}
+for p in sorted(out.rglob('*')):
+    if not p.is_file():
+        continue
+    b, ext = p.read_bytes(), p.suffix[1:]
+    if len(b) > LIMIT:
+        raise SystemExit(f'25MiB를 넘는 파일: {p}')
+    if ext not in TYPES:
+        raise SystemExit(f'모르는 형식: {p}')
+    h = hashlib.sha256(b + ext.encode()).hexdigest()[:32]
+    man['/' + p.relative_to(out).as_posix()] = h
+    files[h] = [str(p), TYPES[ext], len(b)]
+if len(man) > MAXN:
+    raise SystemExit(f'파일이 {len(man)}개로 무료 한도 {MAXN}개를 넘음')
+(out.parent / 'manifest.json').write_text(json.dumps(man))
+(out.parent / 'files.json').write_text(json.dumps(files))
+print(len(man), '개', round(sum(v[2] for v in files.values()) / 1e6, 1), 'MB')
