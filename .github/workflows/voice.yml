@@ -21,7 +21,7 @@ jobs:
       fail-fast: false
       max-parallel: 20
       matrix: {n: '${{ fromJSON(needs.plan.outputs.list) }}'}
-    env: {MODELS: /tmp/models, KIND: fp, BATCH: '8', LIMIT: '19500', HF_HUB_DISABLE_TELEMETRY: '1'}
+    env: {MODELS: /tmp/models, LIMIT: '19500', HF_HUB_DISABLE_TELEMETRY: '1'}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -33,8 +33,10 @@ jobs:
           pip install -q qwen-tts==0.1.1 sherpa-onnx==2.0.4 onnxruntime librosa soundfile scipy
           mkdir -p $MODELS && cd $MODELS
           curl -fsSL --retry 5 https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-whisper-turbo.tar.bz2 | tar xj
+          curl -fsSL --retry 5 -o spk.onnx https://github.com/k2-fsa/sherpa-onnx/releases/download/speaker-recongition-models/3dspeaker_speech_eres2net_base_200k_sv_zh-cn_16k-common.onnx
           curl -fsSL --retry 5 -o flashsr.onnx https://huggingface.co/YatharthS/FlashSR/resolve/main/onnx/model.onnx
           python -c "from huggingface_hub import snapshot_download as d;d('Qwen/Qwen3-TTS-12Hz-1.7B-Base',local_dir='/tmp/models/qwen')" > /dev/null 2>&1
+          sudo fallocate -l 10G /mnt/sw 2>/dev/null || sudo fallocate -l 10G /sw; for f in /mnt/sw /sw; do [ -f $f ] && sudo chmod 600 $f && sudo mkswap -q $f && sudo swapon $f || true; done; free -g
           ls $MODELS
       - name: 자물쇠 만들기
         run: |
