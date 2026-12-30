@@ -95,7 +95,12 @@ def check(name):
         except Exception:
             return False
     with cf.ThreadPoolExecutor(6) as ex:
-        bad = [p for p, ok in zip(lists, ex.map(one, lists)) if not ok]
+        bad = lists
+        for i in range(6):  # 새로 올린 직후에는 잠시 안 열리는 것이 있어 다시 본다
+            bad = [p for p, ok in zip(bad, ex.map(one, bad)) if not ok]
+            if not bad:
+                break
+            time.sleep(10)
     if bad:
         raise SystemExit(f'열리지 않는 녹음 {len(bad)}: {bad[:5]}')
     (W / 'deployed').write_text(name)
