@@ -108,7 +108,8 @@ def main():
     from qwen_tts import Qwen3TTSModel
     from qwen_tts.inference.qwen3_tts_model import VoiceClonePromptItem
     os.makedirs(OUT,exist_ok=True);os.makedirs(RAW,exist_ok=True);b=json.load(open(B_PATH));S=[list(s)[::-1] for s in b['shards']];D={k:v for s in b['shards'] for k,v in s.items()}
-    order=[s[i] for i in range(max(map(len,S))) for s in S if i<len(s)][int(PART[0])::int(PART[1])]
+    order=[s[i] for i in range(max(map(len,S))) for s in S if i<len(s)]
+    r=int(len(order)*float(os.environ.get('ROT','0')));order=(order[r:]+order[:r])[int(PART[0])::int(PART[1])]   # 여러 곳에서 돌릴 때 겹치지 않게 시작 자리를 옮긴다
     path=f'{WORK}/docs.json';json.dump({k:D[k] for k in order},open(path,'w'))
     x=mp.get_context('spawn');jq,rq,fq=x.Queue(3),x.Queue(),x.Queue()
     J=x.Process(target=guard,args=('검사',judge,(jq,rq)));F=x.Process(target=guard,args=('마무리',finish,(fq,path)));J.start();F.start()
