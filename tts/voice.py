@@ -89,19 +89,21 @@ def main():
     end=time.time()+float(os.environ.get('LIMIT','1e9'));names=list(docs)
     for name in names:
         if os.path.exists(f'{out}/{name}.json'):continue
-        if time.time()>end:print('시간이 다 되어 멈춤');break
-        T0=time.time();J=[(i,c) for i,t in enumerate(docs[name]) for c in chunks(clean(t))];done={};todo=list(range(len(J)));seed=5
-        for go in range(4):
+        if time.time()+sum(map(len,docs[name]))*float(os.environ.get('PACE','.65'))>end:continue
+        T0=time.time();J=[(i,c) for i,t in enumerate(docs[name]) for c in chunks(clean(t))];done={};heard={};tries=0;todo=list(range(len(J)));seed=5
+        for go in range(3):
             todo.sort(key=lambda j:len(J[j][1]));bad=[]
             for a in range(0,len(todo),BATCH):
                 q=todo[a:a+BATCH];torch.manual_seed(seed+a);n=len(q);tp=(.7,.6,.5,.8)[go]
                 with torch.inference_mode():
                     w,_=m.generate_voice_clone(text=[J[j][1] for j in q],language=['Korean']*n,voice_clone_prompt=[P]*n,max_new_tokens=int(max(len(J[j][1]) for j in q)*3.2+30),temperature=tp,subtalker_temperature=tp)
                 for j,y in zip(q,w):
-                    y=np.asarray(y,dtype='float32');t=J[j][1];sec=len(y)/SR;s=like(t,ear(y)) if sec>.4 else 0
+                    y=np.asarray(y,dtype='float32');t=J[j][1];sec=len(y)/SR;h=ear(y) if sec>.4 else '';s=like(t,h);tries+=1
                     if not len(t)*.075<sec+.6<len(t)*.26+2.2:s*=.8
                     if j not in done or s>done[j][0]:done[j]=(s,y)
-                    if done[j][0]<(.93 if len(t)>25 else .8):bad.append(j)
+                    # 두 번 똑같이 들리면 받아쓰기 쪽 차이로 보고 더 만들지 않는다
+                    same=j in heard and like(heard[j],h)>.97 and s>.8;heard[j]=h
+                    if done[j][0]<(.92 if len(t)>25 else .75) and not same:bad.append(j)
             seed+=1000;todo=bad
             if not todo:break
         parts=[];pos=0;start=[];last=-1;pitch=[]
@@ -115,8 +117,8 @@ def main():
             y,p=tidy(done[j][1]);pitch.append(p);parts.append(y.astype('f'));pos+=len(y)
         while len(start)<len(docs[name]):start.append(round(pos/SR,2))
         y=bright(np.concatenate(parts));wav=f'/tmp/{name}.wav';sf.write(wav,y,48000)
-        subprocess.run(['ffmpeg','-y','-loglevel','error','-i',wav,'-af','highpass=f=65,equalizer=f=280:t=q:w=1:g=-1.5,equalizer=f=4000:t=q:w=1:g=1.5,loudnorm=I=-17:TP=-1.5,aresample=48000','-c:a','libopus','-b:a','96k',f'{out}/{name}.opus'],check=True);os.remove(wav)
-        weak=[[J[j][0],round(done[j][0],2)] for j in range(len(J)) if done[j][0]<.93]
+        subprocess.run(['ffmpeg','-y','-loglevel','error','-i',wav,'-af','highpass=f=65,equalizer=f=280:t=q:w=1:g=-1.5,equalizer=f=4000:t=q:w=1:g=1.5,loudnorm=I=-17:TP=-1.5,aresample=48000','-sample_fmt','s16','-c:a','flac','-compression_level','8',f'{out}/{name}.flac'],check=True);os.remove(wav)
+        weak=[[J[j][0],round(done[j][0],2),J[j][1],heard[j]] for j in range(len(J)) if done[j][0]<.92]
         json.dump({'s':start,'d':round(pos/SR,2),'weak':weak,'chunks':len(J)},open(f'{out}/{name}.json','w'))
-        print(f'{name[:2]}* 소리 {pos/SR:.0f}초, 작업 {time.time()-T0:.0f}초, 확인할 곳 {len(weak)}/{len(J)}',flush=True)
+        print(f'{name[:2]}* 소리 {pos/SR:.0f}초, 작업 {time.time()-T0:.0f}초, 확인할 곳 {len(weak)}/{len(J)}, 만든 횟수 {tries}',flush=True)
 if __name__=='__main__':main()
