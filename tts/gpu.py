@@ -28,7 +28,13 @@ def voice_class():
         def __init__(s,ref):s.r=np.asarray(ref);s.e=ort_session('/spk.onnx',1.5)
         def v(s,x):
             f=fbank(torch.as_tensor(np.asarray(x,'f'))[None],num_mel_bins=80,sample_frequency=16000,dither=0,snip_edges=False,high_freq=-400,window_type='povey');f=f-f.mean(0)
-            z=s.e.run(None,{'x':f[None].numpy()})[0][0];return z/np.linalg.norm(z)
+            f=f[None].numpy()
+            try:z=s.e.run(None,{'x':f})[0][0]
+            except Exception:   # GPU 메모리가 모자라면 그 토막만 CPU로 재고, GPU 쪽은 비워 새로 연다
+                import onnxruntime as ort,gc
+                s.c=getattr(s,'c',None) or ort.InferenceSession(os.environ['MODELS']+'/spk.onnx',providers=['CPUExecutionProvider']);z=s.c.run(None,{'x':f})[0][0]
+                s.k=getattr(s,'k',0)+1;s.e=None;gc.collect();s.e=ort_session('/spk.onnx',1.5) if s.k<40 else s.c
+            return z/np.linalg.norm(z)
     return Voice
 def guard(name,f,q):
     try:f(*q)
