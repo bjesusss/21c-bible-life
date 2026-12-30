@@ -49,12 +49,12 @@ def claim():
     shards=json.load(open('/tmp/in/b.json'))['shards'];end=time.time()+3000
     while time.time()<end:
         time.sleep(random.uniform(0,15));C=names(f'tts/claims/{RUN}');live={}
-        for r in(PREV[-1],RUN):live[r]={j['name'] for j in pages(f'/actions/runs/{r}/jobs','jobs') if j['status']!='completed'}
+        for r in PREV[-1:]+[RUN]:live[r]={j['name'] for j in pages(f'/actions/runs/{r}/jobs','jobs') if j['status']!='completed'}
         free=[];wait=0
         for n in range(len(shards)):
             mine=sorted((c.split('_') for c in C if c.split('_')[0]==str(n)),key=lambda c:int(c[1]))   # 몫_차례_컴퓨터 또는 몫_끝
             if any(c[2]=='end' for c in mine):continue
-            busy=f'voice ({mine[-1][2]})' in live[RUN] if mine else f'voice ({n})' in live[PREV[-1]]
+            busy=f'voice ({mine[-1][2]})' in live[RUN] if mine else bool(PREV) and f'voice ({n})' in live[PREV[-1]]
             if busy:wait+=1
             else:free.append((len(mine)+1,n))
         for r,n in sorted(free):

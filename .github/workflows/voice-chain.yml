@@ -14,8 +14,9 @@ jobs:
       fail-fast: false
       max-parallel: 20
       matrix: {n: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74]}
-    env: {MODELS: /tmp/models, LIMIT: '18600', K: '${{ matrix.n }}', GH_TOKEN: '${{ github.token }}', HF_HUB_DISABLE_TELEMETRY: '1'}
+    env: {MODELS: /tmp/models, K: '${{ matrix.n }}', GH_TOKEN: '${{ github.token }}', HF_HUB_DISABLE_TELEMETRY: '1'}
     steps:
+      - run: echo "T0=$(date +%s)" >> "$GITHUB_ENV"
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: '3.12'}
@@ -54,6 +55,7 @@ jobs:
           python tts/chain.py claim 2>/tmp/in/err || { tail -1 /tmp/in/err | cut -c1-120; exit 1; }
           [ -f /tmp/in/who ] || exit 0
           echo "who=$(cat /tmp/in/who)" >> "$GITHUB_ENV"
+          export LIMIT=$((19800-$(date +%s)+T0))
           python tts/voice.py /tmp/in/d.json /tmp/in/v.pt /tmp/out 2>/tmp/in/err || { grep -oE '^[A-Za-z.]+(Error|Exception)|line [0-9]+' /tmp/in/err | tail -4; exit 1; }
       - name: 잠가서 보관
         if: always() && env.who != ''
