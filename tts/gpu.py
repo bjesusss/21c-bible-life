@@ -41,12 +41,24 @@ def guard(name,f,q):
     except BaseException as e:
         import traceback
         log('오류',name,type(e).__name__,str(e)[:200],'|',' < '.join(f'{os.path.basename(x.filename)}:{x.lineno}' for x in traceback.extract_tb(e.__traceback__)[-4:][::-1]));os._exit(3)
+def in_parts(f,S,n=8,wait=5):
+    """메모리가 모자라면 더 적게 묶어 이어 간다. 하나씩도 안 되면 잠시 기다렸다 다시 한다"""
+    import torch,gc
+    r=[];miss=0
+    while len(r)<len(S):
+        try:r+=f([dict(x) for x in S[len(r):len(r)+n]],n);miss=0;continue
+        except torch.cuda.OutOfMemoryError:miss+=1
+        if miss>12:raise RuntimeError('검사할 메모리가 계속 모자람')
+        gc.collect();torch.cuda.empty_cache() if GPU else None
+        if n>1:n=max(1,n//2);log('검사 묶음을 줄임',n)
+        else:time.sleep(wait)
+    return r
 def judge(inq,outq):
     """만든 소리를 받아 적고 목소리와 높이를 재서 통과한 것만 둔다"""
     import torch,numpy as np,librosa,voice as V
     torch.set_num_threads(2);check=voice_class()(torch.load(V_PATH,weights_only=True)['check'])
     if GPU:
-        torch.cuda.set_per_process_memory_fraction(.2)
+        torch.cuda.set_per_process_memory_fraction(.24)
         from transformers import pipeline
         p=pipeline('automatic-speech-recognition',model='openai/whisper-large-v3-turbo',torch_dtype=torch.float16,device=0)
         def hear(ys):
@@ -55,7 +67,7 @@ def judge(inq,outq):
                 y=librosa.resample(y,orig_sr=V.SR,target_sr=16000).astype('f')
                 for a in range(0,len(y),28*16000):
                     if len(y[a:a+28*16000])>=3200:S.append({'raw':y[a:a+28*16000],'sampling_rate':16000});w.append(i)
-            r=p(S,batch_size=8,generate_kwargs={'language':'korean','task':'transcribe'}) if S else [];o=['']*len(ys)
+            r=in_parts(lambda x,n:p(x,batch_size=n,generate_kwargs={'language':'korean','task':'transcribe'}),S);o=['']*len(ys)
             for i,x in zip(w,r):o[i]=(o[i]+' '+x['text']).strip()
             return o
     else:
@@ -122,7 +134,7 @@ def main():
     J=x.Process(target=guard,args=('검사',judge,(jq,rq)));F=x.Process(target=guard,args=('마무리',finish,(fq,path)));J.start();F.start()
     dt=torch.float16 if GPU else torch.bfloat16
     v=torch.load(V_PATH,weights_only=True);v.pop('check');v['ref_spk_embedding']=v['ref_spk_embedding'].to(dt);P=VoiceClonePromptItem(**v)
-    if GPU:torch.cuda.set_per_process_memory_fraction(float(os.environ.get('FRAC','.56')))   # 검사와 마무리가 쓸 자리를 남긴다
+    if GPU:torch.cuda.set_per_process_memory_fraction(float(os.environ.get('FRAC','.54')))   # 검사와 마무리가 쓸 자리를 남긴다
     m=Qwen3TTSModel.from_pretrained(os.environ['MODELS']+'/qwen',device_map=os.environ['DEV'],dtype=dt);tk=m.model.speech_tokenizer;dec=tk.decode
     def one(xs):
         r=[dec([x]) for x in xs];return [a[0][0] for a in r],r[0][1]
