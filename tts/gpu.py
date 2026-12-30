@@ -79,7 +79,7 @@ def finish(inq,path):
     """토막이 다 모인 글을 이어 붙이고 다듬어 저장한다"""
     import torch,voice as V,qwen_tts
     os.environ['RAW']=RAW;torch.set_num_threads(2);V.Voice=voice_class();V.Ear=lambda:None;V.cpu=lambda:('fp',1)
-    up=ort_session('/flashsr.onnx',2.5);cpu=[None]
+    up=ort_session('/flashsr.onnx',1.6);cpu=[None]
     def sharp(z):
         try:
             if cpu[0] is None:return up.run(None,{'audio_values':z})[0]
@@ -125,7 +125,7 @@ def main():
     def one(xs):
         r=[dec([x]) for x in xs];return [a[0][0] for a in r],r[0][1]
     tk.decode=one
-    t0=time.time();soft=t0+float(os.environ.get('SOFT','1e9'));budget=float(os.environ.get('BUDGET','4000'));top=int(os.environ.get('TOP','40'));KEEP=int(os.environ.get('KEEP','160'))
+    t0=time.time();soft=t0+float(os.environ.get('SOFT','1e9'));budget=float(os.environ.get('BUDGET','4000'));full=budget;good=0;top=int(os.environ.get('TOP','40'));KEEP=int(os.environ.get('KEEP','160'))
     todo=[k for k in order if not os.path.exists(f'{OUT}/{k}.json')];wait={};need={};pool=[];asked=0;skip=set();c=0;made=0.;fly=0;log('시작',len(todo),'글')
     def settle(t):
         for k in wait.pop(t,()):
@@ -167,11 +167,13 @@ def main():
         try:
             with torch.inference_mode():w,_=m.generate_voice_clone(text=u,language=['Korean']*len(u),voice_clone_prompt=[P]*len(u),max_new_tokens=int(max(map(len,u))*3+40),temperature=tp,subtalker_temperature=tp)
         except torch.cuda.OutOfMemoryError:
-            budget*=.75;log('메모리가 모자라 묶음을 줄임',round(budget));w=None
+            budget*=.8;good=0;log('메모리가 모자라 묶음을 줄임',round(budget));w=None
         if w is None:
             torch.cuda.empty_cache()
             if budget<300:raise SystemExit('메모리가 모자람')
             continue
+        good+=1
+        if good>=8 and budget<full:budget=min(full,budget*1.12);good=0   # 잠깐 모자랐던 것이면 묶음을 다시 키운다
         del pool[lo:hi+1];w=[(np.clip(np.asarray(y,'float32'),-1,1)*32767).astype('int16') for y in w];s=sum(map(len,w))/V.SR;made+=s;fly+=len(u)
         while True:
             try:jq.put((u,w),timeout=20);break
