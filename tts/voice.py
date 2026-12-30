@@ -1,6 +1,6 @@
 """글 묶음을 정해진 목소리로 읽어 소리 파일과 문단 시작 시각을 만든다.
 사용: voice.py 묶음.json 목소리.pt 결과폴더 [몇번째 전체]   (글: {id:[문단,...]})"""
-import json,os,re,sys,time,subprocess,difflib,tempfile
+import hashlib,json,os,re,sys,time,subprocess,difflib,tempfile
 import numpy as np,torch,soundfile as sf,librosa,onnxruntime as ort
 from scipy.signal import butter,sosfiltfilt
 HERE=os.path.dirname(os.path.abspath(__file__));M=os.environ.get('MODELS','/tmp/models')
@@ -66,11 +66,13 @@ def rb(y,**k):
     with tempfile.TemporaryDirectory() as d:
         sf.write(d+'/a.wav',y,SR);subprocess.run(['ffmpeg','-y','-loglevel','error','-i',d+'/a.wav','-af','rubberband='+':'.join(f'{a}={b}' for a,b in k.items())+':formant=preserved:pitchq=quality',d+'/b.wav'],check=True)
         return sf.read(d+'/b.wav',dtype='float32')[0]
+def tone(y):
+    f0,v,_=librosa.pyin(librosa.resample(y,orig_sr=SR,target_sr=16000),fmin=60,fmax=350,sr=16000,frame_length=1024);f=f0[v]
+    return float(np.median(f)) if len(f)>10 else 0.
 def tidy(y):
-    y,_=librosa.effects.trim(y,top_db=42);f0,v,_=librosa.pyin(librosa.resample(y,orig_sr=SR,target_sr=8000),fmin=60,fmax=350,sr=8000,frame_length=1024)
-    m=np.nanmedian(f0[v]) if v.any() else LOW;r=float(np.clip(np.clip(m,LOW,HIGH)/m,2**(-3/12),2**(3/12)))
-    y=rb(y,pitch=round(r,4)) if abs(r-1)>.004 else y;e=np.sqrt((y[abs(y)>.01]**2).mean()) if (abs(y)>.01).any() else .1
-    y=y*min(.11/e,4);n=int(.012*SR);y[:n]*=np.linspace(0,1,n);y[-n:]*=np.linspace(1,0,n);return y,m
+    """앞뒤 침묵과 소리 크기만 고른다. 음높이는 손대지 않는다(바꾸면 다른 사람 목소리가 된다)"""
+    y,_=librosa.effects.trim(y,top_db=42);e=np.sqrt((y[abs(y)>.01]**2).mean()) if (abs(y)>.01).any() else .1
+    y=y*min(.11/e,4);n=int(.012*SR);y[:n]*=np.linspace(0,1,n);y[-n:]*=np.linspace(1,0,n);return y
 _up=None
 def bright(y):
     global _up;S=48000
@@ -137,7 +139,12 @@ def main():
     for name in docs:
         if os.path.exists(f'{out}/{name}.json'):continue
         if time.time()+sum(map(len,docs[name]))*float(os.environ.get('PACE','.8'))>end:continue
-        T0=time.time();G=pieces(docs[name]);X=[' '.join(t for _,t in g) for g in G];done={};heard={};tries=0;todo=list(range(len(G)));seed=5
+        T0=time.time();G=pieces(docs[name]);X=[' '.join(t for _,t in g) for g in G];done={};heard={};tries=0;todo=list(range(len(G)));seed=5;RAW=os.environ.get('RAW')
+        if RAW:
+            os.makedirs(RAW,exist_ok=True);rf=lambda j:f'{RAW}/{hashlib.md5(X[j].encode()).hexdigest()}.pt'
+            for j in todo:
+                if os.path.exists(rf(j)):done[j]=torch.load(rf(j),weights_only=False)
+            todo=[j for j in todo if j not in done]
         for go in range(5):
             todo.sort(key=lambda j:len(X[j]));bad=[]
             for a in range(0,len(todo),BATCH):
@@ -148,10 +155,11 @@ def main():
                     y=np.asarray(y,dtype='float32');t=X[j];sec=len(y)/SR;tries+=1;h=ear(y) if sec>.4 else '';s=like(t,h)
                     if not len(t)*.075<sec+.6<len(t)*.26+2.2:s*=.8
                     same=j in heard and like(heard[j],h)>.97 and s>.8;heard[j]=h   # 두 번 똑같이 들리면 받아쓰기 쪽 차이로 본다
-                    f,l=check(y);okv=f>=.72 and l>=.5;okt=s>=.92 or same
-                    sc=(okv and okt,min(f/.72,1)+min(l/.5,1)+2*min(s/.92,1))
+                    f,l=check(y);p=tone(y);okv=f>=.8 and l>=.6 and 108<=p<=155;okt=s>=.92 or same
+                    sc=(okv and okt,min(f/.8,1)+min(l/.6,1)-abs(np.log2(max(p,60)/130))+2*min(s/.92,1))
                     if j not in done or sc>done[j][0]:done[j]=(sc,y,round(s,2),round(f,2),round(l,2),h)
                     if not done[j][0][0]:bad.append(j)
+                    elif RAW:torch.save(done[j],rf(j))
             seed+=1000;todo=bad
             if not todo:break
         parts=[];pos=0;start=[];last=-1
@@ -159,7 +167,7 @@ def main():
             nonlocal pos
             parts.append(np.asarray(z,'f'));pos+=len(z)
         for j,g in enumerate(G):
-            for i,z in split(tidy(done[j][1])[0],g):
+            for i,z in split(tidy(done[j][1]),g):
                 if i!=last:
                     if last>=0:add(np.zeros(int(.85*SR)))
                     while len(start)<=i:start.append(round(pos/SR,2))
@@ -170,7 +178,8 @@ def main():
         while len(start)<len(docs[name]):start.append(round(pos/SR,2))
         y=bright(np.concatenate(parts));wav=f'/tmp/{name}.wav';sf.write(wav,y,48000)
         subprocess.run(['ffmpeg','-y','-loglevel','error','-i',wav,'-af','highpass=f=65,equalizer=f=280:t=q:w=1:g=-1.5,equalizer=f=4000:t=q:w=1:g=1.5,loudnorm=I=-17:TP=-1.5,aresample=48000','-sample_fmt','s16','-c:a','flac','-compression_level','8',f'{out}/{name}.flac'],check=True);os.remove(wav)
+        fin,_=librosa.load(f'{out}/{name}.flac',sr=SR);B=start+[pos/SR];late=[[i,round(B[i],1),*[round(q,2) for q in check(fin[int(B[i]*SR):int(B[i+1]*SR)])]] for i in range(len(start)) if B[i+1]-B[i]>4.5];late=[x for x in late if x[2]<.75 or x[3]<.5]
         weak=[[G[j][0][0],*done[j][2:5],X[j],done[j][5]] for j in range(len(G)) if not done[j][0][0]]
-        json.dump({'s':start,'d':round(pos/SR,2),'weak':weak,'chunks':len(G),'voice':[done[j][3] for j in range(len(G))]},open(f'{out}/{name}.json','w'),ensure_ascii=False)
-        print(f'{name[:2]}* 소리 {pos/SR:.0f}초, 작업 {time.time()-T0:.0f}초, 확인할 곳 {len(weak)}/{len(G)}, 만든 횟수 {tries}',flush=True)
+        json.dump({'s':start,'d':round(pos/SR,2),'weak':weak,'late':late,'chunks':len(G),'voice':[done[j][3] for j in range(len(G))]},open(f'{out}/{name}.json','w'),ensure_ascii=False)
+        print(f'{name[:2]}* 소리 {pos/SR:.0f}초, 작업 {time.time()-T0:.0f}초, 확인할 곳 {len(weak)}/{len(G)}, 완성본에서 다른 목소리 {len(late)}, 만든 횟수 {tries}',flush=True)
 if __name__=='__main__':main()
