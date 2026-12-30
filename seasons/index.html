@@ -315,7 +315,7 @@ html[data-theme=dark] #list .rb>*:not(a){background:var(--card)}
 #lec .ln a.osapp{color:var(--acc);font-weight:700}
 #sheet .dzs em{position:absolute;left:12px;top:10px;font-style:normal;font-size:22px;font-weight:800;color:var(--acc);letter-spacing:-.02em}
 #sheet .dzs em.r{left:auto;right:12px;font-size:14px;font-weight:700;top:12px}
-#sheet .dg button span{word-break:normal;overflow-wrap:anywhere}
+#sheet .dg.tight button span{word-break:normal}
 #sheet .dg.tight button{padding:4px 9px;gap:1px}
 #sheet .dg.tight button b{font-size:19px}
 #sheet .dg.tight button span{font-size:13.5px;line-height:1.4;-webkit-line-clamp:2}
@@ -833,7 +833,7 @@ function pickGrid(k=SK,lec=false,cur=0){const its=D[k].items,L=its.length,r=rec(
   box.replaceChildren(top,g);fit=()=>{const A=av(g);let c=4,h=0;for(const q of[2,3,4]){const hh=Math.floor(A/Math.ceil(m/q))-8;if(hh>=80||q===4){c=q;h=hh;break}}h=Math.max(54,Math.min(98,h));g.style.gridTemplateColumns=`repeat(${c},1fr)`;g.classList.toggle('one',h<64);g.classList.toggle('tight',h>=64&&h<80);for(const b of g.children)b.style.height=h+'px'};requestAnimationFrame(fit)};
  steps();sheet(`${D[k].name} · 지도 따라 걷기`,box);S().classList.add('dpick');S().scrollTop=0;requestAnimationFrame(()=>fit());onresize=()=>{if(!S().hidden&&S().classList.contains('dpick'))fit()}}
 /* 새 판이 올라오면 저절로 바꾼다: 글을 쓰거나 듣는 중에는 기다린다 */
-const BUILD='4321894813b4';let vchk=0;
+const BUILD='0bb45b7d4867';let vchk=0;
 function newer(){if(location.protocol!=='https:'||BUILD.startsWith('__')||Date.now()-vchk<60000)return;vchk=Date.now();fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(!/^[0-9a-f]{12}$/.test(v)||v===BUILD)return;const busy=document.activeElement?.matches?.('textarea,input')||reader.state!=='idle'||!RA.paused||(window.FA&&!FA.paused)||speechSynthesis.speaking;if(busy)return vchk=0;location.replace(location.pathname+'?v='+v+location.hash)}).catch(()=>{})}
 addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')newer()});setTimeout(newer,4000);setInterval(newer,600000);
 /* 강의 하나가 몇째 걸음인지: 서론·특별 강의는 걸음이 없다 */
