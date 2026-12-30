@@ -130,7 +130,7 @@ def main():
     docs=json.load(open(sys.argv[1]));out=sys.argv[3];os.makedirs(out,exist_ok=True)
     from qwen_tts import Qwen3TTSModel
     from qwen_tts.inference.qwen3_tts_model import VoiceClonePromptItem
-    kind,BATCH=cpu();torch.set_num_threads(os.cpu_count() or 4);DEV=os.environ.get('DEV','cpu');kt={'bf':torch.bfloat16,'f16':torch.float16}.get(kind,torch.float32)
+    kind,BATCH=cpu();torch.set_num_threads(int(os.environ.get('THREADS',0)) or os.cpu_count() or 4);DEV=os.environ.get('DEV','cpu');kt={'bf':torch.bfloat16,'f16':torch.float16}.get(kind,torch.float32)
     v=torch.load(sys.argv[2],weights_only=True);check=Voice(v.pop('check'));v['ref_spk_embedding']=v['ref_spk_embedding'].to(kt);P=VoiceClonePromptItem(**v)
     m=Qwen3TTSModel.from_pretrained(M+'/qwen',device_map=DEV,dtype=kt);ear=Ear()
     tk=m.model.speech_tokenizer;dec=tk.decode
@@ -141,6 +141,9 @@ def main():
     for name in docs:
         if os.path.exists(f'{out}/{name}.json'):continue
         if time.time()>soft:break
+        if os.environ.get('CLAIM'):   # 한 컴퓨터에서 여럿이 돌 때 같은 글을 맡지 않게 한다
+            try:os.close(os.open(os.environ['CLAIM']+'/'+name,os.O_CREAT|os.O_EXCL))
+            except FileExistsError:continue
         if time.time()+sum(map(len,docs[name]))*float(os.environ.get('PACE','.8'))>end:continue
         T0=time.time();G=pieces(docs[name]);X=[' '.join(t for _,t in g) for g in G];done={};heard={};tries=0;todo=list(range(len(G)));seed=5;RAW=os.environ.get('RAW')
         if RAW:
