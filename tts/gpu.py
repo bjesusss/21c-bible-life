@@ -29,6 +29,8 @@ def voice_class():
         def v(s,x):
             f=fbank(torch.as_tensor(np.asarray(x,'f'))[None],num_mel_bins=80,sample_frequency=16000,dither=0,snip_edges=False,high_freq=-400,window_type='povey');f=f-f.mean(0)
             f=f[None].numpy()
+            s.k=getattr(s,'k',0)+1
+            if GPU and s.k>=150 and 'CUDAExecutionProvider' not in s.e.get_providers():s.k=0;s.e=ort_session('/spk.onnx',1.)   # 잠깐 CPU로 밀렸으면 다시 GPU로
             try:z=s.e.run(None,{'x':f})[0][0]
             except Exception:   # GPU 메모리가 모자라면 그 토막만 CPU로 재고, GPU 쪽은 비워 새로 연다
                 import onnxruntime as ort,gc
