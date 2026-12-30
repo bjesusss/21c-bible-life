@@ -3,6 +3,12 @@ second/<글>.json : [[구절번호, 시작, 끝, 원고, 첫 받아쓰기, 둘�
 import os,sys,json,time,unicodedata,difflib;sys.path.insert(0,'/tmp/k')
 import numpy as np,librosa,score as S,judge as Jd,voice as V
 A=os.environ.get('DST','/tmp/k/audit');D=os.environ.get('SRC','/tmp/k/got');O=A+'2';os.makedirs(O,exist_ok=True);ear=None
+class Fast:
+    def __init__(s):
+        from faster_whisper import WhisperModel
+        s.m=WhisperModel('large-v3-turbo',device='cuda',compute_type='float16')
+    def __call__(s,y):
+        x=librosa.resample(np.asarray(y,'f'),orig_sr=24000,target_sr=16000);g,_=s.m.transcribe(x,language='ko',beam_size=2,condition_on_previous_text=False,temperature=0.,without_timestamps=False);return ' '.join(z.text.strip() for z in g)
 def worst(t,h):
     """원고 조각과 들은 말에서 가장 길게 빠진 낱자, 더 들어간 낱자(양 끝은 여유)"""
     a,b=Jd.J(t),Jd.J(h);o=difflib.SequenceMatcher(None,a,b,autojunk=False).get_opcodes();de=ins=0
@@ -18,7 +24,7 @@ def one(k):
     for i in B:
         if G and i-G[-1][1]<=2 and R[i]['b']-R[max(0,G[-1][0]-1)]['a']<22:G[-1][1]=i
         else:G.append([i,i])
-    y=librosa.load(f'{D}/{k}.flac',sr=24000)[0] if G else None;ear=ear or V.Ear();a_=json.load(open(f'{A}/{k}.json'));full=' '.join(V.clean(x) for x in S.docs[k])
+    y=librosa.load(f'{D}/{k}.flac',sr=24000)[0] if G else None;ear=ear or (Fast() if os.environ.get('EARGPU') else V.Ear());a_=json.load(open(f'{A}/{k}.json'));full=' '.join(V.clean(x) for x in S.docs[k])
     for a,b in G:
         lo=max(0,a-1);hi=min(len(R)-1,b+1);h=ear(np.pad(y[int(max(0,R[lo]['a']-.15)*24000):int((R[hi]['b']+.15)*24000)],4800)).strip()
         # 원고에서 이 자리: 앞 구절의 첫 글자부터 뒤 구절의 끝 글자까지

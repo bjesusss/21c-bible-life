@@ -4,7 +4,8 @@ import os,sys,json,re,time,difflib,unicodedata;os.environ['MODELS']='/tmp/k/mode
 import numpy as np,librosa,torch,sherpa_onnx as so,voice as V
 D=os.environ.get('SRC','/tmp/k/got');O=os.environ.get('DST','/tmp/k/audit');os.makedirs(O,exist_ok=True);docs=json.load(open('/tmp/k/docs2.json'));T=int(os.environ.get('THR','2'))
 Z='/tmp/k/models/sherpa-onnx-zipformer-korean-2024-06-24/';r=so.OfflineRecognizer.from_transducer(encoder=Z+'encoder-epoch-99-avg-1.int8.onnx',decoder=Z+'decoder-epoch-99-avg-1.onnx',joiner=Z+'joiner-epoch-99-avg-1.int8.onnx',tokens=Z+'tokens.txt',num_threads=T)
-C=V.Voice(torch.load('/tmp/k/prompt.pt',weights_only=True)['check'])
+TEXT=os.environ.get('TEXT')
+C=None if TEXT else V.Voice(torch.load('/tmp/k/prompt.pt',weights_only=True)['check'])
 def cut(y,sr):
     """0.18초 넘는 쉼에서 나눈 구절(1.2초보다 짧으면 이웃과, 12초까지)"""
     P=[]
@@ -36,6 +37,7 @@ def run(k):
             st=r.create_stream();st.accept_waveform(16000,np.pad(y[max(0,a-1600):b+1600],3200));q.append(st)
         r.decode_streams(q);S+=q
     for (a,b),st in zip(P,S):
+        if TEXT:Q.append([round(a/16000,2),round(b/16000,2),st.result.text.strip(),0,0,0,0,0,0,0,0,0,0,0,0]);continue
         x=y[a:b];n=x[abs(x)>.003];m=f0(x);v=x if len(x)>=16000 else np.pad(x,8000);w=y48[a*3:b*3];U=[v[max(0,len(v)-48000)//2:][:48000]] if len(v)<96000 else [v[4000:52000],v[-52000:-4000]];d=np.abs(np.diff(w,2)) if len(w)>9 else np.zeros(3)
         Q.append([round(a/16000,2),round(b/16000,2),st.result.text.strip(),round(min(float(C.r@C.v(u.astype('f'))) for u in U),3),*[round(z,1) for z in m],round(float(20*np.log10(np.sqrt((n**2).mean())+1e-9)),1) if len(n) else -99,round(float(20*np.log10(abs(x).max()+1e-9)),1),round(float(d.max()/(np.sqrt((d**2).mean())+1e-9)),1),*fine(x,w,st)])
     g=[(P[i][1],P[i+1][0]) for i in range(len(P)-1)];gap=[[round(a/16000,2),round((b-a)/16000,2),round(float(20*np.log10(np.sqrt((y[a+800:b-800]**2).mean())+1e-9)),1) if b-a>2400 else None,round(float(20*np.log10(abs(y[a+800:b-800]).max()+1e-9)),1) if b-a>2400 else None] for a,b in g]
