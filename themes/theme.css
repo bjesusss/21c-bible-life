@@ -239,3 +239,6 @@ html[data-theme=dark] #list .rb>*:not(a){background:var(--card)}
 /* 제작 기준(산만한 효과 없이): 지도의 지금 걸음 반짝임은 세 번만 */
 #map .pu{animation-iteration-count:3!important}
 @media(prefers-reduced-motion:reduce){#map .pu,.su.hit::before,#sheet{animation:none!important}}
+
+/* 듣기 중인 인용 문단도 알아보게: 인용 바탕 위에 조금 더 진한 바탕 */
+.fl .sc.rd{background:color-mix(in srgb,var(--acc) 18%,var(--soft));box-shadow:none}
