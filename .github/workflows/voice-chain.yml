@@ -8,7 +8,7 @@ permissions:
   actions: read
 jobs:
   voice:
-    runs-on: ${{ contains(fromJSON('[0,1,2,3,4,5]'), matrix.n) && 'ubuntu-24.04-arm' || 'ubuntu-latest' }}
+    runs-on: ubuntu-latest
     timeout-minutes: 355
     strategy:
       fail-fast: false
