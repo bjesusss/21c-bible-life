@@ -49,6 +49,7 @@ jobs:
       - name: 녹음
         run: |
           mkdir -p /tmp/in /tmp/out
+          git fetch -q --depth 1 origin ${{ github.ref_name }} && git checkout -q FETCH_HEAD -- tts
           openssl enc -d -aes-256-cbc -pbkdf2 -iter 300000 -pass file:/tmp/lock/key -in tts/work.enc -out /tmp/in/b.json
           python -c "import json,base64;b=json.load(open('/tmp/in/b.json'));open('/tmp/in/v.pt','wb').write(base64.b64decode(b['voice']))"
           python tts/chain.py serve 2>/dev/null &

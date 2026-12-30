@@ -67,6 +67,7 @@ def rb(y,**k):
         sf.write(d+'/a.wav',y,SR);subprocess.run(['ffmpeg','-y','-loglevel','error','-i',d+'/a.wav','-af','rubberband='+':'.join(f'{a}={b}' for a,b in k.items())+':formant=preserved:pitchq=quality',d+'/b.wav'],check=True)
         return sf.read(d+'/b.wav',dtype='float32')[0]
 def tone(y):
+    y=y[:int(float(os.environ.get('TONE','1e6'))*SR)]
     f0,v,_=librosa.pyin(librosa.resample(y,orig_sr=SR,target_sr=16000),fmin=60,fmax=350,sr=16000,frame_length=1024);f=f0[v]
     return float(np.median(f)) if len(f)>10 else 0.
 def tidy(y):
@@ -76,7 +77,7 @@ def tidy(y):
 _up=None
 def bright(y):
     global _up;S=48000
-    _up=_up or ort.InferenceSession(M+'/flashsr.onnx',providers=['CPUExecutionProvider'])
+    _up=_up or ort.InferenceSession(M+'/flashsr.onnx',providers=[x for x in ('CUDAExecutionProvider','CPUExecutionProvider') if x in ort.get_available_providers()])
     a=librosa.resample(y,orig_sr=SR,target_sr=S);x=librosa.resample(y,orig_sr=SR,target_sr=16000).astype('f');h=[]
     for i in range(0,len(x),16000*20):h.append(np.squeeze(_up.run(None,{'audio_values':x[None,i:i+16000*20]})[0])[:3*len(x[i:i+16000*20])])
     h=np.concatenate(h);n=min(len(a),len(h));f=lambda t:butter(6,10500,t,fs=S,output='sos')
@@ -128,9 +129,9 @@ def main():
     docs=json.load(open(sys.argv[1]));out=sys.argv[3];os.makedirs(out,exist_ok=True)
     from qwen_tts import Qwen3TTSModel
     from qwen_tts.inference.qwen3_tts_model import VoiceClonePromptItem
-    kind,BATCH=cpu();torch.set_num_threads(4);kt=torch.bfloat16 if kind=='bf' else torch.float32
+    kind,BATCH=cpu();torch.set_num_threads(os.cpu_count() or 4);DEV=os.environ.get('DEV','cpu');kt={'bf':torch.bfloat16,'f16':torch.float16}.get(kind,torch.float32)
     v=torch.load(sys.argv[2],weights_only=True);check=Voice(v.pop('check'));v['ref_spk_embedding']=v['ref_spk_embedding'].to(kt);P=VoiceClonePromptItem(**v)
-    m=Qwen3TTSModel.from_pretrained(M+'/qwen',device_map='cpu',dtype=kt);ear=Ear()
+    m=Qwen3TTSModel.from_pretrained(M+'/qwen',device_map=DEV,dtype=kt);ear=Ear()
     tk=m.model.speech_tokenizer;dec=tk.decode
     def one(xs):
         r=[dec([x]) for x in xs];return [a[0][0] for a in r],r[0][1]

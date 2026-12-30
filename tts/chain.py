@@ -68,7 +68,7 @@ def claim():
         time.sleep(60)
     print('맡을 몫이 없음')
 def have(n):
-    done=set();z='/tmp/in/prev.zip'
+    done=set(open('tts/skip.txt').read().split()) if os.path.exists('tts/skip.txt') else set()   # 다른 곳(Colab)에서 끝난 글;z='/tmp/in/prev.zip'
     for r in PREV+[RUN]:
         for a in pages(f'/actions/runs/{r}/artifacts','artifacts'):
             m=a['name']
