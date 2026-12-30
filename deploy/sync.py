@@ -25,7 +25,7 @@ def prepare():
     rec = W / 'rec'
     (rec / 'audio').mkdir(parents=True, exist_ok=True)
     list((SRC / 'audio').iterdir())
-    src = sorted(SRC.glob('*.m4a'))
+    src = sorted(f for f in SRC.glob('*.m4a') if f.name[0] != '.')  # 점으로 시작하면 쓰는 중
     size = {f.name: f.stat().st_size for f in src}
     time.sleep(12)  # 쓰는 중인 파일은 크기가 바뀐다
     names, late = set(), []
