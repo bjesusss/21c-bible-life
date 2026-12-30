@@ -2,7 +2,7 @@
 import sys,os,json,time,shutil
 os.environ['DEV']='cuda:0';os.environ.setdefault('TONE','8')
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
-LOG=os.path.join(sys.argv[3],'진행상황.txt');os.makedirs(sys.argv[3],exist_ok=True)
+PART=os.environ.get('PART','0/1').split('/');LOG=os.path.join(sys.argv[3],'진행상황.txt' if PART[1]=='1' else f'progress{PART[0]}.txt');os.makedirs(sys.argv[3],exist_ok=True)
 def log(*a):
     try:open(LOG,'a').write(time.strftime('%m-%d %H:%M:%S ',time.gmtime(time.time()+32400))+' '.join(map(str,a))+'\n')
     except OSError:pass
@@ -43,15 +43,16 @@ V.UP=Up();V._up=True
 b_path=sys.argv[1];b=json.load(open(b_path));out=sys.argv[3];os.makedirs(out,exist_ok=True)
 S=[list(s)[::-1] for s in b['shards']];D={k:v for s in b['shards'] for k,v in s.items()}
 order=[s[i] for i in range(max(map(len,S))) for s in S if i<len(s)]
+order=order[int(PART[0])::int(PART[1])]
 kind,batch=sys.argv[4],int(sys.argv[5]);V.cpu=lambda:(kind,batch)
 first=min(order[:40],key=lambda k:sum(map(len,D[k])));order.remove(first);order.insert(0,first)   # 짧은 글로 먼저 시험
 if shutil.disk_usage(out).free<3e9:sys.exit('드라이브 빈 공간이 3GB보다 적습니다')
-json.dump({k:D[k] for k in order},open('/tmp/order.json','w'));sys.argv[1]='/tmp/order.json';sys.argv=sys.argv[:4]
+json.dump({k:D[k] for k in order},open(f'/tmp/order{PART[0]}.json','w'));sys.argv[1]=f'/tmp/order{PART[0]}.json';sys.argv=sys.argv[:4]
 log('GPU',torch.cuda.get_device_name(0),'글',len(order))
 import builtins;say=builtins.print
 def tell(*a,**k):log(*a);say(*a,**k)
 V.print=tell
-RAW=os.environ['RAW']='/content/raw' if os.path.isdir('/content') else '/tmp/rawc';os.makedirs(RAW,exist_ok=True)
+WORK=os.environ.get('WORK') or ('/content' if os.path.isdir('/content') else '');RAW=os.environ['RAW']=WORK+'/raw' if WORK else '/tmp/rawc';os.makedirs(RAW,exist_ok=True)
 from qwen_tts import Qwen3TTSModel as Q
 gen=[0];old=Q.generate_voice_clone
 def timed(m,**k):
@@ -74,7 +75,7 @@ class Docs(dict):
     def __iter__(s):
         todo=[k for k in order if not done(k)];first_go=True
         while True:
-            skip=fresh() if os.path.isdir('/content') else set();todo=[k for k in todo if k not in skip and not done(k)]
+            skip=fresh() if WORK else set();todo=[k for k in todo if k not in skip and not done(k)]
             if not todo:return
             now=[];n=0
             while todo and n<(BIG if first_go else BIG*4):k=todo.pop(0);now.append(k);n+=len(V.pieces(D[k]))
