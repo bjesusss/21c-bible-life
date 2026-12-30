@@ -79,14 +79,14 @@ def finish(inq,path):
     """토막이 다 모인 글을 이어 붙이고 다듬어 저장한다"""
     import torch,voice as V,qwen_tts
     os.environ['RAW']=RAW;torch.set_num_threads(2);V.Voice=voice_class();V.Ear=lambda:None;V.cpu=lambda:('fp',1)
-    up=ort_session('/flashsr.onnx',1.6);cpu=[None]
+    G=[ort_session('/flashsr.onnx',1.6),None,0]   # GPU 쪽, CPU 쪽, 다시 열기까지 남은 횟수
     def sharp(z):
-        try:
-            if cpu[0] is None:return up.run(None,{'audio_values':z})[0]
-        except Exception as e:
-            import onnxruntime as ort
-            log('다듬기를 CPU로 바꿈',type(e).__name__);cpu[0]=ort.InferenceSession(os.environ['MODELS']+'/flashsr.onnx',providers=['CPUExecutionProvider'])
-        return cpu[0].run(None,{'audio_values':z})[0]
+        import onnxruntime as ort,gc
+        if G[0] is None and G[2]<=0:G[0]=ort_session('/flashsr.onnx',1.6)
+        if G[0] is not None:
+            try:return G[0].run(None,{'audio_values':z})[0]
+            except Exception as e:log('다듬기를 잠깐 CPU로',type(e).__name__);G[0]=None;G[2]=15;gc.collect()
+        G[2]-=1;G[1]=G[1] or ort.InferenceSession(os.environ['MODELS']+'/flashsr.onnx',providers=['CPUExecutionProvider']);return G[1].run(None,{'audio_values':z})[0]
     V.UP=sharp;V._up=True
     class T:
         class model:
@@ -121,11 +121,12 @@ def main():
     J=x.Process(target=guard,args=('검사',judge,(jq,rq)));F=x.Process(target=guard,args=('마무리',finish,(fq,path)));J.start();F.start()
     dt=torch.float16 if GPU else torch.bfloat16
     v=torch.load(V_PATH,weights_only=True);v.pop('check');v['ref_spk_embedding']=v['ref_spk_embedding'].to(dt);P=VoiceClonePromptItem(**v)
+    if GPU:torch.cuda.set_per_process_memory_fraction(float(os.environ.get('FRAC','.66')))   # 검사와 마무리가 쓸 자리를 남긴다
     m=Qwen3TTSModel.from_pretrained(os.environ['MODELS']+'/qwen',device_map=os.environ['DEV'],dtype=dt);tk=m.model.speech_tokenizer;dec=tk.decode
     def one(xs):
         r=[dec([x]) for x in xs];return [a[0][0] for a in r],r[0][1]
     tk.decode=one
-    t0=time.time();soft=t0+float(os.environ.get('SOFT','1e9'));budget=float(os.environ.get('BUDGET','4000'));full=budget;good=0;top=int(os.environ.get('TOP','40'));KEEP=int(os.environ.get('KEEP','160'))
+    t0=time.time();soft=t0+float(os.environ.get('SOFT','1e9'));budget=float(os.environ.get('BUDGET','3400'));full=budget;good=0;top=int(os.environ.get('TOP','40'));KEEP=int(os.environ.get('KEEP','160'))
     todo=[k for k in order if not os.path.exists(f'{OUT}/{k}.json')];wait={};need={};pool=[];asked=0;skip=set();c=0;made=0.;fly=0;log('시작',len(todo),'글')
     def settle(t):
         for k in wait.pop(t,()):
