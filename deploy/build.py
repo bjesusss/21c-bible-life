@@ -19,6 +19,9 @@ for f in FILES:
     shutil.copy(root / f, out / f)
 for d in DIRS:
     shutil.copytree(root / d, out / d)
+# 이 파일이 없으면 Pages가 없는 주소에도 첫 화면을 200으로 보내, 앱이 없는 녹음을 있는 것으로 여긴다
+(out / '404.html').write_text('<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>말씀의 삶</title><p>찾는 화면이 없습니다. <a href="/">말씀의 삶 열기</a>', encoding='utf-8')
+(out.parent / '_headers').write_text('/*\n  X-Robots-Tag: noindex\n/*.m4s\n  Cache-Control: public, max-age=31536000, immutable\n')  # 널리 알릴 때 noindex를 뺀다
 shutil.copy(root / 'deploy/hls.js', out / 'audio/hls.js')
 for f in ['index.html', 'seasons/index.html']:
     s = (out / f).read_text(encoding='utf-8')
