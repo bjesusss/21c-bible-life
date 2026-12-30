@@ -2,6 +2,13 @@
 import sys,os,json,time,shutil
 os.environ['DEV']='cuda:0';os.environ.setdefault('TONE','8')
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+LOG=os.path.join(sys.argv[3],'진행상황.txt');os.makedirs(sys.argv[3],exist_ok=True)
+def log(*a):
+    try:open(LOG,'a').write(time.strftime('%m-%d %H:%M:%S ',time.gmtime(time.time()+32400))+' '.join(map(str,a))+'\n')
+    except OSError:pass
+def boom(t,e,tb):
+    import traceback;log('오류',t.__name__,str(e)[:300],'|',' < '.join(f'{os.path.basename(f.filename)}:{f.lineno}' for f in traceback.extract_tb(tb)[-5:][::-1]));sys.__excepthook__(t,e,tb)
+sys.excepthook=boom;log('시작',*sys.argv[4:])
 import torch,numpy as np,librosa,voice as V
 from transformers import pipeline
 class Ear:
@@ -17,4 +24,16 @@ kind,batch=sys.argv[4],int(sys.argv[5]);V.cpu=lambda:(kind,batch)
 first=min(order[:40],key=lambda k:sum(map(len,D[k])));order.remove(first);order.insert(0,first)   # 짧은 글로 먼저 시험
 if shutil.disk_usage(out).free<3e9:sys.exit('드라이브 빈 공간이 3GB보다 적습니다')
 json.dump({k:D[k] for k in order},open('/tmp/order.json','w'));sys.argv[1]='/tmp/order.json';sys.argv=sys.argv[:4]
-V.main()
+log('GPU',torch.cuda.get_device_name(0),'글',len(order))
+import builtins;say=builtins.print
+def tell(*a,**k):log(*a);say(*a,**k)
+V.print=tell
+gen=[0,0.]   # 첫 묶음들의 속도를 적는다
+from qwen_tts import Qwen3TTSModel as Q
+old=Q.generate_voice_clone
+def timed(m,**k):
+    t=time.time();w,r=old(m,**k);gen[0]+=1
+    if gen[0]<=6 or gen[0]%50==0:log('묶음',len(k['text']),'소리',round(sum(map(len,w))/r),'초, 작업',round(time.time()-t),'초')
+    return w,r
+Q.generate_voice_clone=timed
+V.main();log('끝')
