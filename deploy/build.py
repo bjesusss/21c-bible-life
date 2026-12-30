@@ -1,5 +1,5 @@
 """클라우드플레어에 올릴 폴더를 만든다: python3 deploy/build.py <결과 폴더> [녹음 폴더]
-앱에 필요한 파일만 담고(tts, tools, themes 같은 제작용 폴더는 뺀다), 녹음 폴더의 m4a는 voice/에 넣는다.
+앱에 필요한 파일만 담고(tts, tools, themes 같은 제작용 폴더는 뺀다), 녹음 폴더(*.m4a, audio/voice.json, audio/*.json)는 voice/와 audio/에 넣는다.
 manifest.json(주소→지문)과 files.json(지문→파일)을 결과 폴더 옆에 쓴다."""
 import concurrent.futures, hashlib, json, os, pathlib, re, shutil, subprocess, sys
 
@@ -49,6 +49,15 @@ def split(job):
 jobs = [(f, out / 'audio' / f.stem) for f in sorted((root / 'audio').glob('*.m4a'))]
 if voice:
     jobs += [(f, out / 'voice' / f.stem) for f in sorted(voice.glob('*.m4a'))]
+    # 녹음 목록(voice.json)과 문단 시각은 소리와 늘 함께 올린다: 소리가 없는 글은 목록에서 뺀다
+    names = {f.stem for f in voice.glob('*.m4a')}
+    table = json.loads((voice / 'audio/voice.json').read_text())
+    if names - table.keys():
+        raise SystemExit(f'voice.json에 없는 소리: {sorted(names - table.keys())}')
+    print('소리가 없어 목록에서 뺀 글', len(table.keys() - names))
+    (out / 'audio/voice.json').write_text(json.dumps({k: v for k, v in table.items() if k in names}))
+    for n in names:
+        shutil.copy(voice / 'audio' / f'{n}.json', out / 'audio' / f'{n}.json')
 with concurrent.futures.ThreadPoolExecutor(os.cpu_count()) as ex:
     list(ex.map(split, jobs))
 for f in (out / 'audio').glob('*.m4a'):
