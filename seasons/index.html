@@ -855,7 +855,7 @@ function pickGrid(k=SK,lec=false,cur=0){const its=D[k].items,L=its.length,r=rec(
   box.replaceChildren(top,g);fit=()=>{const A=av(g);let c=4,h=0;for(const q of[2,3,4]){const hh=Math.floor(A/Math.ceil(m/q))-8;if(hh>=80||q===4){c=q;h=hh;break}}h=Math.max(54,Math.min(98,h));g.style.gridTemplateColumns=`repeat(${c},1fr)`;g.classList.toggle('one',h<64);g.classList.toggle('tight',h>=64&&h<80);for(const b of g.children)b.style.height=h+'px'};requestAnimationFrame(fit)};
  steps();sheet(`${D[k].name} · 지도 따라 걷기`,box);S().classList.add('dpick');S().scrollTop=0;requestAnimationFrame(()=>fit());onresize=()=>{if(!S().hidden&&S().classList.contains('dpick'))fit()}}
 /* 새 판이 올라오면 저절로 바꾼다: 글을 쓰거나 듣는 중에는 기다린다 */
-const BUILD='81131a2354b4';let vchk=0;
+const BUILD='6083ba5f1b85';let vchk=0;
 function newer(){if(location.protocol!=='https:'||BUILD.startsWith('__')||Date.now()-vchk<60000)return;vchk=Date.now();fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(!/^[0-9a-f]{12}$/.test(v)||v===BUILD)return;const busy=document.activeElement?.matches?.('textarea,input')||reader.state!=='idle'||!RA.paused||(window.FA&&!FA.paused)||speechSynthesis.speaking;if(busy)return vchk=0;location.replace(location.pathname+'?v='+v+location.hash)}).catch(()=>{})}
 addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')newer()});setTimeout(newer,4000);setInterval(newer,600000);
 /* 강의 하나가 몇째 걸음인지: 서론·특별 강의는 걸음이 없다 */
@@ -1155,7 +1155,7 @@ function updateReadControls(){
  const bar=$('pb');if(!bar)return;
  const toggle=bar.querySelector('button'),info=bar.querySelector('div'),progress=$('pp');
  if(toggle){toggle.textContent=reader.state==='speaking'?'Ⅱ':reader.state==='paused'?'▶':'듣기';toggle.setAttribute('aria-label',reader.state==='speaking'?'잠시 멈추기':'이어 듣기')}
- if(reader.rec){if(info?.firstChild)info.firstChild.textContent=`${reader.rec.ai?'저자 목소리(AI) ':''}${reader.state==='paused'?'일시정지':'낭독 중'} ${mmss(RA.currentTime)} / ${mmss(reader.rec.d)}`;if(progress)progress.value=Math.min(1,RA.currentTime/reader.rec.d);return updateReadButton()}
+ if(reader.rec){if(info?.firstChild)info.firstChild.textContent=`${reader.state==='paused'?'일시정지':reader.rec.ai?'저자 목소리(AI)':'낭독 중'} ${mmss(RA.currentTime)} / ${mmss(reader.rec.d)}`;if(progress)progress.value=Math.min(1,RA.currentTime/reader.rec.d);return updateReadButton()}
  if(info?.firstChild)info.firstChild.textContent=reader.state==='paused'?'낭독 일시정지':'낭독 중 '+Math.min(reader.index+1,reader.chunks.length)+' / '+reader.chunks.length;
  if(progress)progress.value=reader.chunks.length?reader.index/reader.chunks.length:0;
  updateReadButton();

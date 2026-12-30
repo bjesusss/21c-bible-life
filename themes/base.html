@@ -816,7 +816,7 @@ function updateReadControls(){
  const bar=$('pb');if(!bar)return;
  const toggle=bar.querySelector('button'),info=bar.querySelector('div'),progress=$('pp');
  if(toggle){toggle.textContent=reader.state==='speaking'?'Ⅱ':reader.state==='paused'?'▶':'듣기';toggle.setAttribute('aria-label',reader.state==='speaking'?'잠시 멈추기':'이어 듣기')}
- if(reader.rec){if(info?.firstChild)info.firstChild.textContent=`${reader.rec.ai?'저자 목소리(AI) ':''}${reader.state==='paused'?'일시정지':'낭독 중'} ${mmss(RA.currentTime)} / ${mmss(reader.rec.d)}`;if(progress)progress.value=Math.min(1,RA.currentTime/reader.rec.d);return updateReadButton()}
+ if(reader.rec){if(info?.firstChild)info.firstChild.textContent=`${reader.state==='paused'?'일시정지':reader.rec.ai?'저자 목소리(AI)':'낭독 중'} ${mmss(RA.currentTime)} / ${mmss(reader.rec.d)}`;if(progress)progress.value=Math.min(1,RA.currentTime/reader.rec.d);return updateReadButton()}
  if(info?.firstChild)info.firstChild.textContent=reader.state==='paused'?'낭독 일시정지':'낭독 중 '+Math.min(reader.index+1,reader.chunks.length)+' / '+reader.chunks.length;
  if(progress)progress.value=reader.chunks.length?reader.index/reader.chunks.length:0;
  updateReadButton();
