@@ -101,7 +101,7 @@ def pieces(elems,low=55,lim=170):
         for c in chunks(clean(t),lim):
             if out and (n(out[-1])<low or (len(c)<low and i==out[-1][-1][0])) and n(out[-1])+len(c)<lim+60:out[-1].append((i,c))
             else:out.append([(i,c)])
-    if len(out)>1 and n(out[-1])<low:out[-2]+=out.pop()
+    if len(out)>1 and n(out[-1])<low:x=out.pop();out[-1]+=x
     return out
 def split(y,g):
     """한 덩어리를 문단이 바뀌는 쉼에서 나눈다"""
@@ -186,6 +186,6 @@ def main():
         subprocess.run(['ffmpeg','-y','-loglevel','error','-i',wav,'-af','highpass=f=65,equalizer=f=280:t=q:w=1:g=-1.5,equalizer=f=4000:t=q:w=1:g=1.5,loudnorm=I=-17:TP=-1.5,aresample=48000','-sample_fmt','s16','-c:a','flac','-compression_level','8',f'{out}/{name}.flac'],check=True);os.remove(wav)
         fin,_=librosa.load(f'{out}/{name}.flac',sr=SR);B=start+[pos/SR];late=[[i,round(B[i],1),*[round(q,2) for q in check(fin[int(B[i]*SR):int(B[i+1]*SR)])]] for i in range(len(start)) if B[i+1]-B[i]>4.5];late=[x for x in late if x[2]<.75 or x[3]<.5]
         weak=[[G[j][0][0],*done[j][2:5],X[j],done[j][5]] for j in range(len(G)) if not done[j][0][0]]
-        json.dump({'s':start,'d':round(pos/SR,2),'weak':weak,'late':late,'chunks':len(G),'voice':[done[j][3] for j in range(len(G))]},open(f'{out}/{name}.json','w'),ensure_ascii=False)
+        json.dump({'fix':1,'s':start,'d':round(pos/SR,2),'weak':weak,'late':late,'chunks':len(G),'voice':[done[j][3] for j in range(len(G))]},open(f'{out}/{name}.json','w'),ensure_ascii=False)
         print(f'{name[:2]}* 소리 {pos/SR:.0f}초, 작업 {time.time()-T0:.0f}초, 확인할 곳 {len(weak)}/{len(G)}, 완성본에서 다른 목소리 {len(late)}, 만든 횟수 {tries}',flush=True)
 if __name__=='__main__':main()
