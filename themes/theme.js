@@ -49,7 +49,7 @@ drawQt=function(){drawQt0();const h=$('qhe'),A=[...h.querySelectorAll('a')],q=QP
 /* 강의: 칠판 */
 const drawLec=()=>{const v=OS[(nextN()||1)-1],go=$('lgo');go.replaceChildren(next1('다음 강의 보기',`${D[SK].name} ${lab(v)} · ${v.t}`));go.onclick=()=>location.hash=`note-${nid(v)}-s`};
 /* 원스토리 앱(하영이의 한 이야기) 주소: 바뀌면 여기 한 곳만 고친다 */
-const OS_APP='https://bjesusss.github.io/jesus/story.html';
+const OS_APP='https://bjesusss.github.io/jesus/onestory/';
 {const L=$('lec'),h=mk('header','wh'),d=mk('div'),b=mk('div','g6'),n=mk('nav','ln'),g=mk('button','go1'),old=$('g');g.id='lgo';n.setAttribute('aria-label','바로가기');{const o=mk('a','osapp','원스토리 앱');o.href=OS_APP;o.setAttribute('aria-label','원스토리 앱 열기: 하영이의 한 이야기 소책자와 오디오');n.append(o)}n.append(...[...L.querySelectorAll('.ln a')].filter(a=>!a.getAttribute('href').startsWith('#')));d.append(mk('small','',`네 시리즈 · ${ALL.length}강`),mk('h1','','강의'));const sb=mk('button','gear');sb.append(svg(SLD,2.2));sb.setAttribute('aria-label','보기 설정');sb.onclick=openSet;h.append(d,sb);
  for(const[t,s,k]of[...SRS.map(([k])=>[D[k].name,D[k].all.length+'강','lec-'+k]),['원스토리 실황',HN.length+'강','hana'],['말씀 시리즈',SR.length+'묶음','series']]){const a=mk('a');a.href='#'+k;a.append(mk('b','',t),mk('span','',s));b.append(a)}
  old.hidden=true;L.replaceChildren(h,g,b,n,old)}
