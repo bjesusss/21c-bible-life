@@ -3,7 +3,7 @@ python3 deploy/sync.py prepare : 녹음 폴더를 받아 배포 폴더를 만들
 python3 deploy/sync.py upload <열쇠 이름> <묶음 이름> : 파일을 올리고 전체 목록을 전달용 Worker에 맡긴다
 python3 deploy/sync.py check <묶음 이름> : 새 주소에 그대로 나왔는지 본다
 올린 녹음이 빠지는 배포는 만들지 않는다."""
-import hashlib, json, os, pathlib, shutil, subprocess, sys, time, urllib.error, urllib.request
+import concurrent.futures as cf, hashlib, json, os, pathlib, shutil, subprocess, sys, time, urllib.error, urllib.request
 
 HERE = pathlib.Path(__file__).resolve().parent
 W = pathlib.Path(os.environ.get('CF_WORK', '/tmp/cf'))
@@ -28,7 +28,7 @@ def prepare():
     src = sorted(f for f in SRC.glob('*.m4a') if f.name[0] != '.')  # 점으로 시작하면 쓰는 중
     size = {f.name: f.stat().st_size for f in src}
     time.sleep(12)  # 쓰는 중인 파일은 크기가 바뀐다
-    names, late = set(), []
+    names, late, jobs = set(), [], []
     for f in src:
         s = f.stat()
         t = SRC / 'audio' / (f.stem + '.json')
@@ -37,9 +37,11 @@ def prepare():
             continue
         d = rec / f.name
         if not d.exists() or d.stat().st_size != s.st_size or d.stat().st_mtime < s.st_mtime:
-            shutil.copy(f, d)
+            jobs.append((f, d))
         shutil.copy(t, rec / 'audio' / t.name)
         names.add(f.stem)
+    with cf.ThreadPoolExecutor(6) as ex:
+        list(ex.map(lambda j: shutil.copy(*j), jobs))
     table = json.loads((SRC / 'audio/voice.json').read_text())
     (rec / 'audio/voice.json').write_text(json.dumps(table))
     for f in rec.glob('*.m4a'):
@@ -86,7 +88,6 @@ def check(name):
         raise SystemExit('새 주소의 녹음 목록이 다릅니다')
     man, bad = json.loads((W / f'{name}.json').read_text())['manifest'], []
     lists = [p for p in man if p.endswith('.m3u8')]
-    import concurrent.futures as cf
 
     def one(p):
         try:
