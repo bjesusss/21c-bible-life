@@ -128,7 +128,7 @@ def main():
         r=[dec([x]) for x in xs];return [a[0][0] for a in r],r[0][1]
     tk.decode=one
     t0=time.time();soft=t0+float(os.environ.get('SOFT','1e9'));budget=float(os.environ.get('BUDGET','3000'));full=budget;good=0;top=int(os.environ.get('TOP','40'));KEEP=int(os.environ.get('KEEP','160'))
-    todo=[k for k in order if not os.path.exists(f'{OUT}/{k}.json')];wait={};need={};pool=[];asked=0;skip=set();c=0;made=0.;fly=0;log('시작',len(todo),'글')
+    todo=[k for k in order if not os.path.exists(f'{OUT}/{k}.json')];wait={};need={};age={};pool=[];asked=0;skip=set();c=0;made=0.;fly=0;log('시작',len(todo),'글')
     def settle(t):
         for k in wait.pop(t,()):
             need[k].discard(t)
@@ -148,13 +148,13 @@ def main():
             X={' '.join(t for _,t in g) for g in V.pieces(D[k])};X={t for t in X if not os.path.exists(rf(t))};need[k]=set(X)
             if not X:del need[k];fq.put(k);continue
             for t in X:
-                if t not in wait:pool.append(t)
+                if t not in wait:pool.append(t);age[t]=len(age)   # 먼저 시작한 글부터 끝낸다
                 wait.setdefault(t,[]).append(k)
         if not pool:
             if fly:time.sleep(.5);continue
             break
         if fly and len(pool)<8 and not (todo and time.time()<soft):time.sleep(.5)   # 끝에는 남은 것을 모아서 만든다
-        pool.sort(key=len);i=(c*7919)%len(pool);u=[pool[i]];lo=hi=i   # 길이가 비슷한 것끼리 묶는다
+        pool.sort(key=len);i=(c*7919)%len(pool) if c%4==3 else min(range(len(pool)),key=lambda j:age.get(pool[j],0));u=[pool[i]];lo=hi=i   # 길이가 비슷한 것끼리 묶는다
         while len(u)<top:
             a=len(pool[i])-len(pool[lo-1]) if lo>0 else 1e9;z=len(pool[hi+1])-len(pool[i]) if hi+1<len(pool) else 1e9
             if min(a,z)>=1e9:break
