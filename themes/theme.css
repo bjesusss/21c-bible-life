@@ -229,3 +229,13 @@ html[data-theme=dark] #list .rb>*:not(a){background:var(--card)}
 #sheet .dg.tight button{padding:4px 9px;gap:1px}
 #sheet .dg.tight button b{font-size:19px}
 #sheet .dg.tight button span{font-size:13.5px;line-height:1.4;-webkit-line-clamp:2}
+/* 제작 기준(휴대폰에서 쉽게 읽히는 큰 글씨): 작은 회색 글자를 14px 이상으로 */
+.wh small,.su span,.nk small,.nkg small,.st span,.lg,.cw,#yt.a .ac small,#sheet .dzs small{font-size:14px!important}
+.wk button{font-size:14px}
+.cg button,.cg i{font-size:13px}
+#sheet .dg button span,#sheet .dg.tight button span{font-size:14px}
+#list .rb.n5>*{font-size:15px!important;letter-spacing:-.04em!important}
+@media(max-width:400px){#list .rb.n5>*{font-size:14px!important;letter-spacing:-.06em!important}}
+/* 제작 기준(산만한 효과 없이): 지도의 지금 걸음 반짝임은 세 번만 */
+#map .pu{animation-iteration-count:3!important}
+@media(prefers-reduced-motion:reduce){#map .pu,.su.hit::before,#sheet{animation:none!important}}

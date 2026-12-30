@@ -319,6 +319,16 @@ html[data-theme=dark] #list .rb>*:not(a){background:var(--card)}
 #sheet .dg.tight button{padding:4px 9px;gap:1px}
 #sheet .dg.tight button b{font-size:19px}
 #sheet .dg.tight button span{font-size:13.5px;line-height:1.4;-webkit-line-clamp:2}
+/* 제작 기준(휴대폰에서 쉽게 읽히는 큰 글씨): 작은 회색 글자를 14px 이상으로 */
+.wh small,.su span,.nk small,.nkg small,.st span,.lg,.cw,#yt.a .ac small,#sheet .dzs small{font-size:14px!important}
+.wk button{font-size:14px}
+.cg button,.cg i{font-size:13px}
+#sheet .dg button span,#sheet .dg.tight button span{font-size:14px}
+#list .rb.n5>*{font-size:15px!important;letter-spacing:-.04em!important}
+@media(max-width:400px){#list .rb.n5>*{font-size:14px!important;letter-spacing:-.06em!important}}
+/* 제작 기준(산만한 효과 없이): 지도의 지금 걸음 반짝임은 세 번만 */
+#map .pu{animation-iteration-count:3!important}
+@media(prefers-reduced-motion:reduce){#map .pu,.su.hit::before,#sheet{animation:none!important}}
 /* 계절 버전의 통독, 큐티, 강의: 밝은 종이에 수채화 */
 body[data-s=read]{--a:#51693f;--k:#cbdabb;--p:#faf7ee;--i:url(../art/bloom-read.webp)}body[data-s=qt]{--a:#925064;--k:#f1ced6;--p:#f8f8f8;--i:url(../art/bloom-qt.webp)}body[data-s=lec]{--a:#675583;--k:#dacfe8;--p:#f9f6f3;--i:url(../art/bloom-lec.webp)}
 body:is([data-s=read],[data-s=qt],[data-s=lec]){background:var(--p)}
@@ -833,7 +843,7 @@ function pickGrid(k=SK,lec=false,cur=0){const its=D[k].items,L=its.length,r=rec(
   box.replaceChildren(top,g);fit=()=>{const A=av(g);let c=4,h=0;for(const q of[2,3,4]){const hh=Math.floor(A/Math.ceil(m/q))-8;if(hh>=80||q===4){c=q;h=hh;break}}h=Math.max(54,Math.min(98,h));g.style.gridTemplateColumns=`repeat(${c},1fr)`;g.classList.toggle('one',h<64);g.classList.toggle('tight',h>=64&&h<80);for(const b of g.children)b.style.height=h+'px'};requestAnimationFrame(fit)};
  steps();sheet(`${D[k].name} · 지도 따라 걷기`,box);S().classList.add('dpick');S().scrollTop=0;requestAnimationFrame(()=>fit());onresize=()=>{if(!S().hidden&&S().classList.contains('dpick'))fit()}}
 /* 새 판이 올라오면 저절로 바꾼다: 글을 쓰거나 듣는 중에는 기다린다 */
-const BUILD='b6b2b1312456';let vchk=0;
+const BUILD='00d6429a128a';let vchk=0;
 function newer(){if(location.protocol!=='https:'||BUILD.startsWith('__')||Date.now()-vchk<60000)return;vchk=Date.now();fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(!/^[0-9a-f]{12}$/.test(v)||v===BUILD)return;const busy=document.activeElement?.matches?.('textarea,input')||reader.state!=='idle'||!RA.paused||(window.FA&&!FA.paused)||speechSynthesis.speaking;if(busy)return vchk=0;location.replace(location.pathname+'?v='+v+location.hash)}).catch(()=>{})}
 addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')newer()});setTimeout(newer,4000);setInterval(newer,600000);
 /* 강의 하나가 몇째 걸음인지: 서론·특별 강의는 걸음이 없다 */
@@ -1073,8 +1083,11 @@ const FW=new Set(["kn001", "kn002", "kn003", "kn004", "kn005", "kn006", "kn007",
 const tfile=id=>MF[id]??=fetch(`../ms/${id}.json`).then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).catch(e=>{delete MF[id];throw e});
 // 아이폰은 손으로 누른 순간에 소리를 한 번 열어 두어야 글을 불러온 뒤에도 바로 읽을 수 있다
 function prime(id){auto=true;if(AU.has(id))return recOpen(id);try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;SS?.speak(u)}catch{}}
+// 원고에서 성경을 그대로 옮긴 문단(옛말 어미로 끝나고 장절 표시가 붙은 문단)은 따로 표시한다. 글은 바꾸지 않는다.
+const VREF=/\(\s*[가-힣]{1,3}\s?\d+\s?:\s?\d+[^()]*\)\s*\.?$/,VOLD=/(니라|리라|느니라|로다|하라|나이다|시니|도다|리니|이라|하시니|하노라|지어다|오리라|니이다|소서|이로다|하리로다|라 하시)\s*\(/,VNOW=/(니다|세요|이죠|에요|습니다)[.!?]?(\s|\()/;
+const isVerse=x=>VREF.test(x)&&VOLD.test(x)&&!VNOW.test(x);
 const rich=(e,t)=>{t.split('**').forEach((x,i)=>{if(x)e.append(i%2?mk('b','',x):x)});return e};
-function flow(v,k,B){const f=mk('div','fl');f.append(mk('p','k',`${D[v.k].name} ${lab(v)} · ${KN2[k]}`),mk('h2','',v.t),mk('p','m',(v.s?v.s+' · ':'')+v.d));B.forEach(([t,x],i)=>{if(k==='o'&&i===0)return;if(k==='o'&&i===1)return f.append(rich(mk('p','key'),x));if(t==='H')f.append(mk('h3','',x));else if(t==='h')f.append(mk('h4','',x));else if(t==='p')f.append(rich(mk('p',x.startsWith('말씀: ')?'vs':''),x));else if(t==='q')f.append(rich(mk('p','sc'),x));else if(t==='i'){const im=mk('img','fi');im.src=FWI+x;im.alt='';im.decoding='async';f.append(im)}else if(t==='u'||t==='o'){const l=mk(t+'l');x.forEach(y=>l.append(rich(mk('li'),y)));f.append(l)}else{const q=mk('table'),h=mk('thead'),b=mk('tbody');x.forEach((r,j)=>{const w=mk('tr');r.forEach(c=>w.append(rich(mk(j?'td':'th'),c)));(j?b:h).append(w)});q.append(h,b);f.append(q)}});return f}
+function flow(v,k,B){const f=mk('div','fl');f.append(mk('p','k',`${D[v.k].name} ${lab(v)} · ${KN2[k]}`),mk('h2','',v.t),mk('p','m',(v.s?v.s+' · ':'')+v.d));B.forEach(([t,x],i)=>{if(k==='o'&&i===0)return;if(k==='o'&&i===1)return f.append(rich(mk('p','key'),x));if(t==='H')f.append(mk('h3','',x));else if(t==='h')f.append(mk('h4','',x));else if(t==='p')f.append(rich(mk('p',x.startsWith('말씀: ')?'vs':k==='t'&&isVerse(x)?'sc':''),x));else if(t==='q')f.append(rich(mk('p','sc'),x));else if(t==='i'){const im=mk('img','fi');im.src=FWI+x;im.alt='';im.decoding='async';f.append(im)}else if(t==='u'||t==='o'){const l=mk(t+'l');x.forEach(y=>l.append(rich(mk('li'),y)));f.append(l)}else{const q=mk('table'),h=mk('thead'),b=mk('tbody');x.forEach((r,j)=>{const w=mk('tr');r.forEach(c=>w.append(rich(mk(j?'td':'th'),c)));(j?b:h).append(w)});q.append(h,b);f.append(q)}});return f}
 const pgs=()=>{const e=$('bk');return Math.max(1,+e.dataset.n||1)},pgi=()=>Math.round($('bk').scrollLeft/($('bk').clientWidth||1));
 const foot=()=>{const i=pgi(),n=pgs(),nx=ALL[ALL.indexOf(bv)+1],s=nx&&nx.k===bv.k;$('bn').textContent=`${Math.min(i+1,n)} / ${n}`;$('bp').disabled=i<1;$('bx').textContent=i>=n-1&&s?'다음 강의':'다음';$('bx').disabled=i>=n-1&&!s};addEventListener('pagehide',()=>stopReading());
 /* 위아래로 밀어도 쪽이 넘어간다. 옆으로 미는 것은 그대로 */

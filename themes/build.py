@@ -52,7 +52,9 @@ def build(folder, look, more=''):
     swap('/* 여정 지도 */', soften(read('places.js') + more) + '/* 여정 지도 */')
     # 원래 화면마다 붙은 <style>보다 뒤에 와야 이 버전의 모양이 이긴다
     swap('<nav class="tb"', '<style>\n' + read('theme.css') + read(look).replace('ART/', art + '/') + '</style>\n<nav class="tb"')
-    swap('/* 복사와 코드 */', read('theme.js') + PRELOAD % (art, look[:-4]) + '/* 복사와 코드 */')
+    # 그림 배경을 쓰는 버전만 미리 받는다(노을은 그림 배경을 쓰지 않는다)
+    pre = PRELOAD % (art, look[:-4]) if 'ART/' in read(look) else ''
+    swap('/* 복사와 코드 */', read('theme.js') + pre + '/* 복사와 코드 */')
     out = here.parent / folder
     out.mkdir(exist_ok=True)
     # 새 판 알림: 화면 내용의 지문을 넣고 version.txt에도 같은 값을 쓴다
