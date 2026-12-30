@@ -68,7 +68,8 @@ def claim():
         time.sleep(60)
     print('맡을 몫이 없음')
 def have(n):
-    done=set(open('tts/skip.txt').read().split()) if os.path.exists('tts/skip.txt') else set()   # 다른 곳(Colab)에서 끝난 글;z='/tmp/in/prev.zip'
+    z='/tmp/in/prev.zip'
+    done=set(open('tts/skip.txt').read().split()) if os.path.exists('tts/skip.txt') else set()   # 다른 곳(Colab)에서 끝난 글
     for r in PREV+[RUN]:
         for a in pages(f'/actions/runs/{r}/artifacts','artifacts'):
             m=a['name']
@@ -90,5 +91,5 @@ def serve():
                 e=subprocess.run(f'openssl pkeyutl -encrypt -pubin -inkey /tmp/lock/o.pem -pkeyopt rsa_padding_mode:oaep -pkeyopt rsa_oaep_md:sha256 -in {KEY}',shell=True,capture_output=True,check=True).stdout
                 put(f'tts/keys/{RUN}-{k}',base64.b64encode(e).decode(),'녹음 자물쇠');seen.add(k)
         except Exception as e:print('serve',type(e).__name__,file=sys.stderr)
-        time.sleep(random.uniform(150,300))
+        time.sleep(random.uniform(120,240))
 {'claim':claim,'serve':serve}[sys.argv[1]]()
