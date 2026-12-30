@@ -94,12 +94,18 @@ class Voice:
         x=librosa.resample(librosa.effects.trim(y,top_db=42)[0],orig_sr=SR,target_sr=16000).astype('f')
         if len(x)<8000:return 0.,0.
         return float(s.r@s.v(x)),min(float(s.r@s.v(x[a:a+64000])) for a in range(0,max(1,len(x)-40000),40000))
+def verses(t):
+    """성경 구절만 늘어놓은 문단은 한 번에 많이 읽히면 몇 구절을 건너뛰므로, 둘씩 끊어 짧은 덩어리로 만든다"""
+    n=[0]
+    def f(m):n[0]+=1;return '절. ' if n[0]%2==0 else m[0]
+    return (re.sub('절, ',f,t),75) if len(re.findall('절, ',t))>=3 and len(re.findall('절',t))*28>len(t) else (t,0)
 def pieces(elems,low=55,lim=170):
     """짧은 제목은 혼자 만들면 목소리가 일그러지므로 이웃 문장과 한 덩어리로 묶는다. 덩어리: [(문단 번호, 글),...]"""
     out=[];n=lambda g:sum(len(t)+1 for _,t in g)
     for i,t in enumerate(elems):
-        for c in chunks(clean(t),lim):
-            if out and (n(out[-1])<low or (len(c)<low and i==out[-1][-1][0])) and n(out[-1])+len(c)<lim+60:out[-1].append((i,c))
+        v,k=verses(clean(t));top=k+30 if k else lim+60
+        for c in chunks(v,k or lim):
+            if out and (n(out[-1])<low or (len(c)<low and i==out[-1][-1][0])) and n(out[-1])+len(c)<top:out[-1].append((i,c))
             else:out.append([(i,c)])
     if len(out)>1 and n(out[-1])<low:x=out.pop();out[-1]+=x
     return out
