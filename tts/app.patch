@@ -1,0 +1,54 @@
+diff --git a/themes/base.html b/themes/base.html
+index 2375ebb..087941f 100644
+--- a/themes/base.html
++++ b/themes/base.html
+@@ -728,7 +728,7 @@ const nfile=id=>{if(/^in|^ossp/.test(id))return NF.in1??=fetch('notes/in1.json')
+ let bv=null,bk='s',base='way',inside=false,bt=0;const ZS=[1,1.14,1.3];let zi=0;try{zi=+localStorage.getItem('life21-size')||0}catch{}if(!ZS[zi])zi=0;
+ function nb(v,k){if(!KN2[k]||k==='f'&&!FW.has(nid(v)))return'';const b=mk('button',k==='t'?'ms':'');if(k==='t'){b.append('원고');b.setAttribute('aria-label',`${v.t} 원고, 강의 소리로 듣기`);b.onclick=()=>listen(v);return b}b.append(KN2[k]);b.setAttribute('aria-label',`${v.t} ${KN2[k]} 듣기`);b.onclick=()=>{inside=true;prime(nid(v));location.hash=`note-${nid(v)}-${k}`};return b}
+ /* 보이는 항목: 설정에서 켜고 끈다(여러 개를 함께 켤 수 있다). 휴대폰에 저장한다 */
+-const SHK=['v','s','o','t','f'],SHN={v:'영상',s:'요약',o:'강의안',f:'가정예배',t:'원고'},SHD={v:'강의 영상을 봅니다',s:'짧게 정리한 글을 휴대폰 목소리로 읽어 줍니다',o:'강의 개요를 휴대폰 목소리로 읽어 줍니다',f:'가족이 함께 읽는 글을 휴대폰 목소리로 읽어 줍니다 (지식·기도·동행)',t:'강의 원고를 소리로 듣고 글을 함께 봅니다'};let SH={v:1,s:1,o:1,f:1,t:1};try{Object.assign(SH,JSON.parse(localStorage.getItem('life21-show')||'{}'))}catch{}
++const SHK=['v','s','o','t','f'],SHN={v:'영상',s:'요약',o:'강의안',f:'가정예배',t:'원고'},SHD={v:'강의 영상을 봅니다',s:'짧게 정리한 글을 저자 목소리(AI)로 읽어 줍니다',o:'강의 개요를 저자 목소리(AI)로 읽어 줍니다',f:'가족이 함께 읽는 글을 저자 목소리(AI)로 읽어 줍니다 (지식·기도·동행)',t:'강의 원고를 소리로 듣고 글을 함께 봅니다'};let SH={v:1,s:1,o:1,f:1,t:1};try{Object.assign(SH,JSON.parse(localStorage.getItem('life21-show')||'{}'))}catch{}
+ /* 화면: 낮·밤·자동. 휴대폰에 저장한다 */
+ let THM='light';try{THM=localStorage.getItem('life21-theme')||'light'}catch{}const DKQ=matchMedia('(prefers-color-scheme:dark)');
+ function applyTheme(){const d=THM==='dark'||THM==='auto'&&DKQ.matches;document.documentElement.dataset.theme=d?'dark':'light';document.querySelector('meta[name=theme-color]')?.setAttribute('content',d?'#121212':'#f6f5f2')}applyTheme();DKQ.addEventListener?.('change',applyTheme);
+@@ -805,7 +805,7 @@ function updateReadControls(){
+  const bar=$('pb');if(!bar)return;
+  const toggle=bar.querySelector('button'),info=bar.querySelector('div'),progress=$('pp');
+  if(toggle){toggle.textContent=reader.state==='speaking'?'Ⅱ':reader.state==='paused'?'▶':'듣기';toggle.setAttribute('aria-label',reader.state==='speaking'?'잠시 멈추기':'이어 듣기')}
+- if(reader.rec){if(info?.firstChild)info.firstChild.textContent=`${reader.state==='paused'?'일시정지':'낭독 중'} ${mmss(RA.currentTime)} / ${mmss(reader.rec.d)}`;if(progress)progress.value=Math.min(1,RA.currentTime/reader.rec.d);return updateReadButton()}
++ if(reader.rec){if(info?.firstChild)info.firstChild.textContent=`${reader.rec.ai?'저자 목소리(AI) ':''}${reader.state==='paused'?'일시정지':'낭독 중'} ${mmss(RA.currentTime)} / ${mmss(reader.rec.d)}`;if(progress)progress.value=Math.min(1,RA.currentTime/reader.rec.d);return updateReadButton()}
+  if(info?.firstChild)info.firstChild.textContent=reader.state==='paused'?'낭독 일시정지':'낭독 중 '+Math.min(reader.index+1,reader.chunks.length)+' / '+reader.chunks.length;
+  if(progress)progress.value=reader.chunks.length?reader.index/reader.chunks.length:0;
+  updateReadButton();
+@@ -826,15 +826,18 @@ const SPS=[.8,1,1.25,1.5,2];let SPD=1;try{SPD=+localStorage.getItem('life21-spee
+ const spT=()=>(SPD===1?'1':String(SPD))+'×';
+ function setSpd(x){SPD=x;try{localStorage.setItem('life21-speed',x)}catch{}RA.playbackRate=x;if(AUD?.file)AUD.file.playbackRate=x;for(const b of document.querySelectorAll('.spd'))b.textContent=spT()}
+ function spBtn(){const b=mk('button','spd',spT());b.setAttribute('aria-label','듣기 속도 바꾸기');b.onclick=()=>{setSpd(SPS[(SPS.indexOf(SPD)+1)%SPS.length]);toast('듣기 속도 '+spT())};return b}
+-const AD='audio/',AU=new Set(['in001']),RA=new Audio(),RJ={},mmss=t=>`${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`;RA.preload='none';
++const AD='audio/',AU=new Set(['in001']),VCU='https://github.com/bjesusss/21c-bible-life/releases/download/voice/',RA=new Audio(),RJ={},mmss=t=>`${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`;RA.preload='none';
+ const recInfo=id=>RJ[id]??=fetch(`${AD}${id}.json`).then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).catch(e=>{delete RJ[id];throw e});
+ // 아이폰은 손으로 누른 순간에 재생을 한 번 불러야 나중에도 소리를 낸다
+-function recOpen(id){const u=new URL(`${AD}${id}.m4a`,location.href).href;if(RA.src!==u)RA.src=u;RA.defaultPlaybackRate=RA.playbackRate=SPD;RA.play().catch(()=>{});RA.pause()}
++// 저자 목소리 녹음 목록: {'kn001-s':글자 수}. 글이 바뀌어 글자 수가 달라지면 그 녹음은 쓰지 않는다
++let VL={};fetch(AD+'voice.json').then(r=>r.ok?r.json():{}).then(j=>{VL=j}).catch(()=>{});
++const recId=()=>document.documentElement.lang!=='ko'?'':bk==='t'?(AU.has(nid(bv))?nid(bv):''):VL[nid(bv)+'-'+bk]?nid(bv)+'-'+bk:'';
++function recOpen(id){const u=new URL(id.includes('-')?`${VCU}${id}.m4a`:`${AD}${id}.m4a`,location.href).href;if(RA.src!==u)RA.src=u;RA.defaultPlaybackRate=RA.playbackRate=SPD;RA.play().catch(()=>{});RA.pause()}
+ async function startRec(id){
+- recOpen(id);shutYt();const token=reader.token+1,e=$('bk').querySelector('.fl'),els=[e.querySelector('h2'),...[...e.children].slice([...e.children].findIndex(x=>x.classList.contains('m'))+1).filter(x=>x.matches('h4,p'))];
++ recOpen(id);shutYt();const token=reader.token+1,e=$('bk').querySelector('.fl'),cs=id.includes('-')?readChunks():null,els=cs?[...new Set(cs.map(c=>c.e))]:[e.querySelector('h2'),...[...e.children].slice([...e.children].findIndex(x=>x.classList.contains('m'))+1).filter(x=>x.matches('h4,p'))];
+  reader={state:'speaking',chunks:els.map(e=>({e})),index:-1,token,rec:{s:[],d:1}};showReadControls();
+  const fail=()=>{if(reader.token!==token)return;stopReading();toast('녹음을 불러오지 못해 휴대폰 목소리로 읽습니다');startReading(true)};
+- try{const j=await recInfo(id);if(reader.token!==token)return;if(j.s.length!==els.length)return fail();reader.rec=j;
++ try{const j=await recInfo(id);if(reader.token!==token)return;if(j.s.length!==els.length||(cs&&cs.reduce((n,c)=>n+c.t.replace(/\s/g,'').length,0)!==VL[id]))return fail();reader.rec={...j,ai:!!cs};
+   const now=pgi(),k=now?Math.max(0,els.findIndex(x=>pageOf(x)>=now)):0;
+   const go=()=>{if(reader.token===token)RA.currentTime=j.s[k]};RA.readyState?go():RA.addEventListener('loadedmetadata',go,{once:true});
+   RA.onerror=fail;if(reader.state==='speaking')await RA.play();updateReadControls();
+@@ -847,7 +850,7 @@ RA.onpause=()=>{if(reader.rec?.s.length&&RA.paused&&!RA.ended&&reader.state==='s
+ RA.onended=()=>{if(reader.rec){stopReading();(toast('낭독을 마쳤습니다'),heard(bv))}};
+ function startReading(phone){
+  stopReading();
+- if(phone!==true&&bk==='t'&&AU.has(nid(bv)))return void startRec(nid(bv));
++ if(phone!==true&&recId())return void startRec(recId());
+  if(!SS||typeof SpeechSynthesisUtterance==='undefined'){toast('이 브라우저에서는 음성 낭독을 지원하지 않습니다');return}
+  const chunks=readChunks();if(!chunks.length){toast('읽을 문장을 찾지 못했습니다');return}
+  shutYt();const now=pgi(),at=now?Math.max(0,chunks.findIndex(c=>pageOf(c.e)>=now)):0;reader={state:'speaking',chunks,index:at,token:reader.token+1};
