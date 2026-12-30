@@ -1,5 +1,5 @@
 diff --git a/themes/base.html b/themes/base.html
-index 2375ebb..087941f 100644
+index 2375ebb..6150aa1 100644
 --- a/themes/base.html
 +++ b/themes/base.html
 @@ -728,7 +728,7 @@ const nfile=id=>{if(/^in|^ossp/.test(id))return NF.in1??=fetch('notes/in1.json')
@@ -25,7 +25,7 @@ index 2375ebb..087941f 100644
  function setSpd(x){SPD=x;try{localStorage.setItem('life21-speed',x)}catch{}RA.playbackRate=x;if(AUD?.file)AUD.file.playbackRate=x;for(const b of document.querySelectorAll('.spd'))b.textContent=spT()}
  function spBtn(){const b=mk('button','spd',spT());b.setAttribute('aria-label','듣기 속도 바꾸기');b.onclick=()=>{setSpd(SPS[(SPS.indexOf(SPD)+1)%SPS.length]);toast('듣기 속도 '+spT())};return b}
 -const AD='audio/',AU=new Set(['in001']),RA=new Audio(),RJ={},mmss=t=>`${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`;RA.preload='none';
-+const AD='audio/',AU=new Set(['in001']),VCU='https://github.com/bjesusss/21c-bible-life/releases/download/voice/',RA=new Audio(),RJ={},mmss=t=>`${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`;RA.preload='none';
++const AD='audio/',AU=new Set(['in001']),VCU='voice/',RA=new Audio(),RJ={},mmss=t=>`${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`;RA.preload='none';
  const recInfo=id=>RJ[id]??=fetch(`${AD}${id}.json`).then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).catch(e=>{delete RJ[id];throw e});
  // 아이폰은 손으로 누른 순간에 재생을 한 번 불러야 나중에도 소리를 낸다
 -function recOpen(id){const u=new URL(`${AD}${id}.m4a`,location.href).href;if(RA.src!==u)RA.src=u;RA.defaultPlaybackRate=RA.playbackRate=SPD;RA.play().catch(()=>{});RA.pause()}
@@ -52,3 +52,15 @@ index 2375ebb..087941f 100644
   if(!SS||typeof SpeechSynthesisUtterance==='undefined'){toast('이 브라우저에서는 음성 낭독을 지원하지 않습니다');return}
   const chunks=readChunks();if(!chunks.length){toast('읽을 문장을 찾지 못했습니다');return}
   shutYt();const now=pgi(),at=now?Math.max(0,chunks.findIndex(c=>pageOf(c.e)>=now)):0;reader={state:'speaking',chunks,index:at,token:reader.token+1};
+diff --git a/themes/build.py b/themes/build.py
+index 33e13a0..8134f26 100644
+--- a/themes/build.py
++++ b/themes/build.py
+@@ -37,6 +37,7 @@ def build(folder, look, more=''):
+         swap('fetch(`fw/', 'fetch(`../fw/')
+         swap("FWI='fw/img/'", "FWI='../fw/img/'")
+         swap("const AD='audio/'", "const AD='../audio/'")
++        swap("VCU='voice/'", "VCU='../voice/'")
+     # 시리즈 고르기를 지도 안으로 옮긴 만큼 길을 아래에서 시작한다
+     swap('112+ST.length*52', 'SHM()?36+ST.length*46:116+ST.length*31')
+     swap("V.kind==='lec'?104:68", "V.kind==='lec'?114:68")
