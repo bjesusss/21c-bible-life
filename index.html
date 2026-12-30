@@ -315,6 +315,10 @@ html[data-theme=dark] #list .rb>*:not(a){background:var(--card)}
 #lec .ln a.osapp{color:var(--acc);font-weight:700}
 #sheet .dzs em{position:absolute;left:12px;top:10px;font-style:normal;font-size:22px;font-weight:800;color:var(--acc);letter-spacing:-.02em}
 #sheet .dzs em.r{left:auto;right:12px;font-size:14px;font-weight:700;top:12px}
+#sheet .dg button span{word-break:normal;overflow-wrap:anywhere}
+#sheet .dg.tight button{padding:4px 9px;gap:1px}
+#sheet .dg.tight button b{font-size:19px}
+#sheet .dg.tight button span{font-size:13.5px;line-height:1.4;-webkit-line-clamp:2}
 /* 노을 버전의 통독, 큐티, 강의: 그림 없이 차분한 종이 바탕. 색은 화면마다 강조색만 다르다 */
 body[data-s=read]{--a:#8a5243;--k:#f0dcd2;--s:#f5ebe5}body[data-s=qt]{--a:#43617f;--k:#d6e2ec;--s:#e8eef3}body[data-s=lec]{--a:#77602f;--k:#efe4c8;--s:#f3ede0}
 body:is([data-s=read],[data-s=qt],[data-s=lec]){--p:#f6f5f2;background:var(--p)}
@@ -825,10 +829,10 @@ function pickGrid(k=SK,lec=false,cur=0){const its=D[k].items,L=its.length,r=rec(
  // 그 구간의 걸음: 번호와 제목을 크게
  const steps=()=>{const z=zs[si],a=z[0],e=z[1],m=e-a+1,top=mk('div','dtop'),bk=mk('button','dbk','구간 고르기'),t=mk('b','',z[2]),g=mk('div','dg');bk.onclick=home;top.append(bk,t,mk('small','',`${done(z)} / ${m}`));
   g.replaceChildren(...its.slice(a-1,e).map(x=>{const n=x.i,b=mk('button',(r.log[n]?'ok':'')+(n===nn?' nx':'')+(n===cur?' on':''));b.append(mk('b','',r.log[n]?'✓ '+n:String(n)),mk('span','',x.t));b.setAttribute('aria-label',`${n}걸음 ${x.t}${r.log[n]?', 마침':''}`);b.onclick=()=>step(n,k,lec);return b}));
-  box.replaceChildren(top,g);fit=()=>{const A=av(g);let c=4,h=0;for(const q of[2,3,4]){const hh=Math.floor(A/Math.ceil(m/q))-8;if(hh>=80||q===4){c=q;h=hh;break}}h=Math.max(54,Math.min(98,h));g.style.gridTemplateColumns=`repeat(${c},1fr)`;g.classList.toggle('one',h<74);for(const b of g.children)b.style.height=h+'px'};requestAnimationFrame(fit)};
+  box.replaceChildren(top,g);fit=()=>{const A=av(g);let c=4,h=0;for(const q of[2,3,4]){const hh=Math.floor(A/Math.ceil(m/q))-8;if(hh>=80||q===4){c=q;h=hh;break}}h=Math.max(54,Math.min(98,h));g.style.gridTemplateColumns=`repeat(${c},1fr)`;g.classList.toggle('one',h<64);g.classList.toggle('tight',h>=64&&h<80);for(const b of g.children)b.style.height=h+'px'};requestAnimationFrame(fit)};
  steps();sheet(`${D[k].name} · 지도 따라 걷기`,box);S().classList.add('dpick');S().scrollTop=0;requestAnimationFrame(()=>fit());onresize=()=>{if(!S().hidden&&S().classList.contains('dpick'))fit()}}
 /* 새 판이 올라오면 저절로 바꾼다: 글을 쓰거나 듣는 중에는 기다린다 */
-const BUILD='4096fa5adc7e';let vchk=0;
+const BUILD='32b13711483c';let vchk=0;
 function newer(){if(location.protocol!=='https:'||BUILD.startsWith('__')||Date.now()-vchk<60000)return;vchk=Date.now();fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(!/^[0-9a-f]{12}$/.test(v)||v===BUILD)return;const busy=document.activeElement?.matches?.('textarea,input')||reader.state!=='idle'||!RA.paused||(window.FA&&!FA.paused)||speechSynthesis.speaking;if(busy)return vchk=0;location.replace(location.pathname+'?v='+v+location.hash)}).catch(()=>{})}
 addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')newer()});setTimeout(newer,4000);setInterval(newer,600000);
 /* 강의 하나가 몇째 걸음인지: 서론·특별 강의는 걸음이 없다 */
