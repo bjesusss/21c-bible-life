@@ -78,8 +78,9 @@ _up=None
 def bright(y):
     global _up;S=48000
     _up=_up or ort.InferenceSession(M+'/flashsr.onnx',providers=[x for x in ('CUDAExecutionProvider','CPUExecutionProvider') if x in ort.get_available_providers()])
+    run=getattr(sys.modules[__name__],'UP',None) or (lambda z:_up.run(None,{'audio_values':z})[0])
     a=librosa.resample(y,orig_sr=SR,target_sr=S);x=librosa.resample(y,orig_sr=SR,target_sr=16000).astype('f');h=[]
-    for i in range(0,len(x),16000*20):h.append(np.squeeze(_up.run(None,{'audio_values':x[None,i:i+16000*20]})[0])[:3*len(x[i:i+16000*20])])
+    for i in range(0,len(x),16000*20):h.append(np.squeeze(run(x[None,i:i+16000*20]))[:3*len(x[i:i+16000*20])])
     h=np.concatenate(h);n=min(len(a),len(h));f=lambda t:butter(6,10500,t,fs=S,output='sos')
     return sosfiltfilt(f('low'),a[:n])+.8*sosfiltfilt(f('high'),h[:n])
 class Voice:
