@@ -2,10 +2,18 @@
 
 앱 화면, 글, 녹음을 모두 Pages 사이트 하나(21c-bible-life.pages.dev, 무료)에서 내보낸다. 이 저장소는 고치는 원본이다.
 
-1. `python3 themes/build.py` (themes를 고쳤을 때)
-2. `python3 deploy/build.py /tmp/cf/site <m4a 폴더>` : 앱에 필요한 파일만 모으고 m4a를 40초 조각으로 나눈다.
-3. 업로드 열쇠(GET /accounts/{id}/pages/projects/21c-bible-life/upload-token, 30분 동안만 쓸 수 있음)를 파일에 넣고 `python3 deploy/upload.py /tmp/cf/files.json <열쇠 파일>`
-4. `/tmp/cf/manifest.json`을 manifest로 배포를 만든다(POST .../deployments, branch=main, `_headers` 함께). 새 배포는 그 전체 목록으로 바뀌므로 녹음 폴더를 빼면 녹음이 사라진다.
+## 녹음을 이어서 올리기 (한 시간마다 자동으로 하는 일)
+
+1. `python3 deploy/sync.py prepare` : 녹음 폴더에서 완성된 것만 받아 준비한다. "바뀐 것 없음"이면 끝낸다. 이미 올린 녹음이 빠지면 멈춘다.
+2. 업로드 열쇠(GET /accounts/{id}/pages/projects/21c-bible-life/upload-token, 30분)를 KV(noeul-deploy)에 `jwt-<숫자>` 이름, `{"jwt": "..."}`으로 넣는다(expiration_ttl 1800).
+3. `python3 deploy/sync.py upload jwt-<숫자> <묶음 이름>`
+4. KV의 묶음에서 manifest와 headers(`_headers`)를 꺼내 POST .../deployments (branch=main)로 배포한다. 파일 수가 prepare가 말한 수와 같은지 먼저 본다.
+5. `python3 deploy/sync.py check <묶음 이름>`
+
+Worker noeul-deploy는 목록과 열쇠를 전달만 한다. 비밀 값 KEY는 작업 컴퓨터의 /tmp/cf/key와 같아야 하며, 잃어버리면 새로 만들어 둘 다 바꾼다. 다른 언어도 녹음 폴더만 다르게 하면 같은 방법이다.
+화면을 고쳤을 때는 먼저 `python3 themes/build.py`를 실행한다.
+
+## 알아 둘 것
 
 왜 조각으로 나누나: Pages는 파일의 중간부터 보내 주지 않는다(Range 요청에도 200과 전체를 보냄, 2026-12-31 확인). 아이폰은 그러면 소리를 틀지 못한다.
 한도(무료): 파일 하나 25MiB, 사이트마다 파일 20,000개. 40초 조각으로 한 언어가 약 7,000개이므로 두 언어까지 한 사이트에 들어간다.

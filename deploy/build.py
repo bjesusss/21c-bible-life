@@ -33,7 +33,12 @@ for f in ['index.html', 'seasons/index.html']:
 def split(job):
     """m4a를 다시 압축하지 않고(음질 그대로) 40초 조각으로 나눈다. 조각 이름에 지문을 넣어 오래 저장해 두어도 옛 녹음과 섞이지 않게 한다"""
     src, to = job
-    v = hashlib.sha256(src.read_bytes()).hexdigest()[:8]
+    h = hashlib.sha256(src.read_bytes()).hexdigest()
+    v, goal, keep = h[:8], to, out.parent / 'parts' / h[:32]  # 한 번 나눈 것은 parts에 두고 다시 쓴다
+    if keep.exists():
+        return shutil.copytree(keep, goal, copy_function=os.link)
+    to = keep.with_suffix('.tmp')
+    shutil.rmtree(to, ignore_errors=True)
     to.mkdir(parents=True)
     subprocess.run(['ffmpeg', '-loglevel', 'error', '-threads', '1', '-i', src, '-map', '0:a', '-c', 'copy', '-f', 'hls', '-hls_time', '40',
                     '-hls_playlist_type', 'vod', '-hls_segment_type', 'fmp4', '-hls_fmp4_init_filename', f'{v}-i.mp4',
@@ -44,6 +49,8 @@ def split(job):
     whole, parts = length(src), sum(map(float, re.findall(r'#EXTINF:([\d.]+)', (to / 'i.m3u8').read_text())))
     if abs(whole - parts) > .3:
         raise SystemExit(f'나눈 길이가 다름: {src} {whole} {parts}')
+    to.rename(keep)
+    shutil.copytree(keep, goal, copy_function=os.link)
 
 
 jobs = [(f, out / 'audio' / f.stem) for f in sorted((root / 'audio').glob('*.m4a'))]
