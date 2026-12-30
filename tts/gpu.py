@@ -25,7 +25,7 @@ def voice_class():
     import voice as V,numpy as np,torch
     from torchaudio.compliance.kaldi import fbank
     class Voice(V.Voice):
-        def __init__(s,ref):s.r=np.asarray(ref);s.e=ort_session('/spk.onnx',1.5)
+        def __init__(s,ref):s.r=np.asarray(ref);s.e=ort_session('/spk.onnx',1.)
         def v(s,x):
             f=fbank(torch.as_tensor(np.asarray(x,'f'))[None],num_mel_bins=80,sample_frequency=16000,dither=0,snip_edges=False,high_freq=-400,window_type='povey');f=f-f.mean(0)
             f=f[None].numpy()
@@ -33,7 +33,7 @@ def voice_class():
             except Exception:   # GPU 메모리가 모자라면 그 토막만 CPU로 재고, GPU 쪽은 비워 새로 연다
                 import onnxruntime as ort,gc
                 s.c=getattr(s,'c',None) or ort.InferenceSession(os.environ['MODELS']+'/spk.onnx',providers=['CPUExecutionProvider']);z=s.c.run(None,{'x':f})[0][0]
-                s.k=getattr(s,'k',0)+1;s.e=None;gc.collect();s.e=ort_session('/spk.onnx',1.5) if s.k<40 else s.c
+                s.e=None;gc.collect();s.e=ort_session('/spk.onnx',1.)
             return z/np.linalg.norm(z)
     return Voice
 def guard(name,f,q):
@@ -46,6 +46,7 @@ def judge(inq,outq):
     import torch,numpy as np,librosa,voice as V
     torch.set_num_threads(2);check=voice_class()(torch.load(V_PATH,weights_only=True)['check'])
     if GPU:
+        torch.cuda.set_per_process_memory_fraction(.2)
         from transformers import pipeline
         p=pipeline('automatic-speech-recognition',model='openai/whisper-large-v3-turbo',torch_dtype=torch.float16,device=0)
         def hear(ys):
@@ -121,12 +122,12 @@ def main():
     J=x.Process(target=guard,args=('검사',judge,(jq,rq)));F=x.Process(target=guard,args=('마무리',finish,(fq,path)));J.start();F.start()
     dt=torch.float16 if GPU else torch.bfloat16
     v=torch.load(V_PATH,weights_only=True);v.pop('check');v['ref_spk_embedding']=v['ref_spk_embedding'].to(dt);P=VoiceClonePromptItem(**v)
-    if GPU:torch.cuda.set_per_process_memory_fraction(float(os.environ.get('FRAC','.66')))   # 검사와 마무리가 쓸 자리를 남긴다
+    if GPU:torch.cuda.set_per_process_memory_fraction(float(os.environ.get('FRAC','.56')))   # 검사와 마무리가 쓸 자리를 남긴다
     m=Qwen3TTSModel.from_pretrained(os.environ['MODELS']+'/qwen',device_map=os.environ['DEV'],dtype=dt);tk=m.model.speech_tokenizer;dec=tk.decode
     def one(xs):
         r=[dec([x]) for x in xs];return [a[0][0] for a in r],r[0][1]
     tk.decode=one
-    t0=time.time();soft=t0+float(os.environ.get('SOFT','1e9'));budget=float(os.environ.get('BUDGET','3400'));full=budget;good=0;top=int(os.environ.get('TOP','40'));KEEP=int(os.environ.get('KEEP','160'))
+    t0=time.time();soft=t0+float(os.environ.get('SOFT','1e9'));budget=float(os.environ.get('BUDGET','3000'));full=budget;good=0;top=int(os.environ.get('TOP','40'));KEEP=int(os.environ.get('KEEP','160'))
     todo=[k for k in order if not os.path.exists(f'{OUT}/{k}.json')];wait={};need={};pool=[];asked=0;skip=set();c=0;made=0.;fly=0;log('시작',len(todo),'글')
     def settle(t):
         for k in wait.pop(t,()):
