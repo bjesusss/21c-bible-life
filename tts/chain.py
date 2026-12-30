@@ -70,6 +70,7 @@ def claim():
 def have(n):
     z='/tmp/in/prev.zip'
     done=set(open('tts/skip.txt').read().split()) if os.path.exists('tts/skip.txt') else set()   # 다른 곳(Colab)에서 끝난 글
+    done-=set(open('tts/mine.txt').read().split()) if os.path.exists('tts/mine.txt') else set()   # 여기서만 만들기로 한 글
     for r in PREV+[RUN]:
         for a in pages(f'/actions/runs/{r}/artifacts','artifacts'):
             m=a['name']
