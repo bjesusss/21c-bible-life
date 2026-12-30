@@ -15,7 +15,8 @@ def call(path, body):
         except Exception as e:
             if t == 4 or getattr(e, 'code', 0) in (401, 403):
                 raise
-            time.sleep(2 ** t)
+            wait = getattr(e, 'headers', None) and e.headers.get('Retry-After')  # 너무 잦다(429)고 하면 말한 만큼 기다린다
+            time.sleep(int(wait) + 2 if wait and wait.isdigit() else 5 * 2 ** t)
 
 
 miss = call('check-missing', {'hashes': list(files)})['result']
@@ -23,7 +24,7 @@ print('올릴 파일', len(miss), '/', len(files), flush=True)
 groups, cur, size = [], [], 0
 for h in sorted(miss, key=lambda h: -files[h][2]):
     n = files[h][2]
-    if cur and (size + n > 30e6 or len(cur) >= 500):
+    if cur and (size + n > 25e6 or len(cur) >= 500):
         groups.append(cur); cur, size = [], 0
     cur.append(h); size += n
 if cur:
@@ -35,7 +36,7 @@ def send(g):
                      'metadata': {'contentType': files[h][1]}, 'base64': True} for h in g])
 
 
-with cf.ThreadPoolExecutor(3) as ex:
+with cf.ThreadPoolExecutor(2) as ex:
     for i, _ in enumerate(ex.map(send, groups), 1):
         print(i, '/', len(groups), flush=True)
 call('upsert-hashes', {'hashes': list(files)})
