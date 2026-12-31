@@ -56,4 +56,4 @@ def serve():
                 put(f'tts_en/keys/{RUN}-{k}',base64.b64encode(e).decode(),'녹음 자물쇠');seen.add(k)
         except Exception as e:print('serve',type(e).__name__,file=sys.stderr)
         time.sleep(random.uniform(120,240))
-serve()
+if __name__=="__main__":serve()

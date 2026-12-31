@@ -13,13 +13,21 @@ jobs:
     strategy:
       fail-fast: false
       max-parallel: 20
-      matrix: {n: [0,1,2,3,4,5,6,7,8,9,10]}
+      matrix: {n: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,139,140,141,142,143,144,145,146,147,148,149,150,151,152,153,154,155,156,157,158,159,160,161,162,163,164,165,166,167,168,169,170,171,172,173,174,175,176,177,178,179,180,181,182,183,184,185,186,187,188,189,190,191,192,193,194,195,196,197,198,199]}
     env: {MODELS: /tmp/models, GH_TOKEN: '${{ github.token }}', HF_HUB_DISABLE_TELEMETRY: '1'}
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - name: 빠른 컴퓨터인지 보고 묶음 맡기
+        id: c
+        run: |
+          grep -qE 'amx_bf16|avx512_bf16' /proc/cpuinfo || { echo 느림; exit 0; }
+          I=$(python3 tts_en/take.py $(cat tts_en/jobs.txt)); [ -n "$I" ] || { echo 남은 묶음 없음; exit 0; }
+          echo "맡음 $I"; echo "i=$I" >> $GITHUB_OUTPUT
+      - if: steps.c.outputs.i != ''
+        uses: actions/setup-python@v5
         with: {python-version: '3.12'}
-      - name: 준비
+      - if: steps.c.outputs.i != ''
+        name: 준비
         timeout-minutes: 15
         run: |
           which sox >/dev/null || { sudo apt-get -qq update && sudo apt-get -qq install -y sox; }
@@ -30,13 +38,16 @@ jobs:
           curl -fsSL --retry 5 -o spk.onnx https://github.com/k2-fsa/sherpa-onnx/releases/download/speaker-recongition-models/3dspeaker_speech_eres2net_base_200k_sv_zh-cn_16k-common.onnx
           python -c "from huggingface_hub import snapshot_download as d;d('Qwen/Qwen3-TTS-12Hz-1.7B-Base',local_dir='/tmp/models/qwen')" > /dev/null 2>&1
           sudo fallocate -l 10G /mnt/sw 2>/dev/null || sudo fallocate -l 10G /sw; for f in /mnt/sw /sw; do [ -f $f ] && sudo chmod 600 $f && sudo mkswap -q $f && sudo swapon $f || true; done; free -g; grep -m1 'model name' /proc/cpuinfo; ls $MODELS
-      - name: 자물쇠 만들기
+      - if: steps.c.outputs.i != ''
+        name: 자물쇠 만들기
         run: |
           mkdir -p /tmp/lock /tmp/pub && openssl genrsa -out /tmp/lock/p.pem 3072 2>/dev/null
           openssl rsa -in /tmp/lock/p.pem -pubout -out "/tmp/pub/${{ matrix.n }}.pem" 2>/dev/null
-      - uses: actions/upload-artifact@v4
+      - if: steps.c.outputs.i != ''
+        uses: actions/upload-artifact@v4
         with: {name: 'pub-${{ github.run_id }}-${{ matrix.n }}', path: '/tmp/pub', retention-days: 1}
-      - name: 잠긴 열쇠 기다리기
+      - if: steps.c.outputs.i != ''
+        name: 잠긴 열쇠 기다리기
         run: |
           for i in $(seq 170); do
             git fetch -q --depth 1 origin ${{ github.ref_name }} && git show "FETCH_HEAD:tts_en/keys/${{ github.run_id }}-${{ matrix.n }}" > /tmp/lock/k.b64 2>/dev/null && break
@@ -44,15 +55,17 @@ jobs:
           done
           base64 -d /tmp/lock/k.b64 | openssl pkeyutl -decrypt -inkey /tmp/lock/p.pem -pkeyopt rsa_padding_mode:oaep -pkeyopt rsa_oaep_md:sha256 -out /tmp/lock/key
           test -s /tmp/lock/key
-      - name: 녹음
+      - if: steps.c.outputs.i != ''
+        name: 녹음
         run: |
           mkdir -p /tmp/in /tmp/out
           openssl enc -d -aes-256-cbc -pbkdf2 -iter 300000 -pass file:/tmp/lock/key -in tts_en/work.enc -out /tmp/in/b.json
-          python -c "import json,base64;b=json.load(open('/tmp/in/b.json'));open('/tmp/in/v.pt','wb').write(base64.b64decode(b['voice']));json.dump({k:b['docs'][k] for k in b['jobs'][${{ matrix.n }}]},open('/tmp/in/d.json','w'))"
+          python -c "import json,base64;b=json.load(open('/tmp/in/b.json'));open('/tmp/in/v.pt','wb').write(base64.b64decode(b['voice']));json.dump({k:b['docs'][k] for k in b['jobs'][${{ steps.c.outputs.i }}]},open('/tmp/in/d.json','w'))"
           python tts_en/serve.py 2>/dev/null &
           export LIMIT=17400 MALLOC_ARENA_MAX=2 RAW=/tmp/raw
           nice -n 2 python tts_en/voice_en.py /tmp/in/d.json /tmp/in/v.pt /tmp/out 2>/tmp/in/err || { grep -oE '^[A-Za-z.]+(Error|Exception)|line [0-9]+' /tmp/in/err | tail -4; }
           cp -r /tmp/raw /tmp/out/raw
           tar cf - -C /tmp/out . | openssl enc -aes-256-cbc -pbkdf2 -iter 300000 -pass file:/tmp/lock/key -out /tmp/out.enc; ls -la /tmp/out | wc -l
-      - uses: actions/upload-artifact@v4
+      - if: steps.c.outputs.i != ''
+        uses: actions/upload-artifact@v4
         with: {name: 'en-${{ github.run_id }}-${{ matrix.n }}', path: /tmp/out.enc, retention-days: 90, compression-level: 0}
