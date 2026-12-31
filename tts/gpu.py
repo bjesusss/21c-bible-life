@@ -205,4 +205,7 @@ def main():
     log('만들기 끝, 마무리 기다림',fq.qsize());jq.put(None);fq.put(None);J.join();F.join()
     if F.exitcode:os._exit(3)
     log('끝',sum(f.endswith('.json') for f in os.listdir(OUT)),'편')
-if __name__=='__main__':main()
+if __name__=='__main__':
+    if 'docs' in json.load(open(B_PATH)):   # 영어 묶음이면 영어 낭독으로
+        os.execv(sys.executable,[sys.executable,'-W','ignore',HERE+'/en/gpu_en.py',*sys.argv[1:4]])
+    main()
