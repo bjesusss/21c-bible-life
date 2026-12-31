@@ -41,3 +41,13 @@ one("SH.s&&nb(v,'s'),", "")
 # 쓴 성경 이름
 one("q.append(h,b);f.append(q)}});return f}", "q.append(h,b);f.append(q)}});f.append(mk('p','m','Scripture quotations are from the Berean Standard Bible (BSB), public domain, unless noted otherwise.'));return f}")
 one("function openBook(v,k){bv=v;bk=k;", "function openBook(v,k){if(k==='s')k='o';bv=v;bk=k;")
+
+# 녹음: 한국어와 같은 목록(voice.json)에 en-kn001-f 처럼 en-을 붙여 둔다
+one("const AD='audio/'", "const AD='../audio/'")
+one("VCU='voice/'", "VCU='../voice/'")
+one("k&&VL?.[id+'-'+k])return recTap(id+'-'+k)", "k&&VL?.['en-'+id+'-'+k])return recTap('en-'+id+'-'+k)")
+one("VL?.[b.dataset.v]", "VL?.['en-'+b.dataset.v]")
+one("document.documentElement.lang!=='ko'?'':bk==='t'", "bk==='t'")
+one("VL?.[nid(bv)+'-'+bk]?nid(bv)+'-'+bk:''", "VL?.['en-'+nid(bv)+'-'+bk]?'en-'+nid(bv)+'-'+bk:''")
+one("&&bk!=='t'&&document.documentElement.lang==='ko'", "&&bk!=='t'")
+one("!bv||document.documentElement.lang!=='ko'||recId()", "!bv||recId()")
