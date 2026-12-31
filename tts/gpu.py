@@ -57,8 +57,8 @@ def in_parts(f,S,n=8,wait=5):
     return r
 def judge(inq,outq):
     """만든 소리를 받아 적고 목소리와 높이를 재서 통과한 것만 둔다"""
-    import torch,numpy as np,librosa,voice as V
-    torch.set_num_threads(2);check=voice_class()(torch.load(V_PATH,weights_only=True)['check'])
+    import torch,numpy as np,librosa,voice as V,ms
+    MS=os.environ.get('MS');torch.set_num_threads(2);check=voice_class()(torch.load(V_PATH,weights_only=True)['check'])
     if GPU:
         torch.cuda.set_per_process_memory_fraction(.24)
         from transformers import pipeline
@@ -82,8 +82,13 @@ def judge(inq,outq):
             sec=len(y)/V.SR;s=V.like(t,h);n[t]=n.get(t,0)+1;tot[0]+=1
             if not len(t)*.075<sec+.6<len(t)*.26+2.2:s*=.8
             same=t in heard and V.like(heard[t],h)>.97 and s>.8;heard[t]=h
-            f,l=check(y);pt=V.tone(y);okv=f>=.8 and l>=.6;okp=108<=pt<=155;okt=s>=.92 or same;why[0]+=not okt;why[1]+=not okv;why[2]+=not okp
+            f,l=check(y);okv=f>=.8 and l>=.6;okt=s>=.92 or same;bad=0.
+            if MS:   # 원고: 높이가 고른 것만 통과시키고, 빠지거나 더 들어간 말을 본다
+                pt,sd,mx=ms.pit(y);semi=abs(12*np.log2(max(pt,50)/ms.HZ));de,ins=ms.gap(t,h);okt=s>=.92 and de<6 and ins<8;need=ms.NEED[min(n[t],4)-1]+(.35 if n[t]>1 else 0);okp=sd<=need and semi<=1.7 and mx<=5;bad=sd+.6*max(0,semi-1)+.12*mx
+            else:pt=V.tone(y);okp=108<=pt<=155
+            why[0]+=not okt;why[1]+=not okv;why[2]+=not okp
             r=((okv and okp and okt,min(f/.8,1)+min(l/.6,1)-abs(np.log2(max(pt,60)/130))+2*min(s/.92,1)),y,round(s,2),round(f,2),round(l,2),h)
+            if MS:r=((okv and okp and okt,(-bad if okv and okt else -bad-10*(1-s)-.3*de-5*(not okv))),)+r[1:]
             if t not in best or r[0]>best[t][0]:best[t]=r
             ok=bool(best[t][0][0])
             if ok or n[t]>=TRY:
@@ -128,7 +133,7 @@ def main():
     import torch,numpy as np,voice as V
     from qwen_tts import Qwen3TTSModel
     from qwen_tts.inference.qwen3_tts_model import VoiceClonePromptItem
-    os.makedirs(OUT,exist_ok=True);os.makedirs(RAW,exist_ok=True);b=json.load(open(B_PATH));S=[list(s)[::-1] for s in b['shards']];D={k:v for s in b['shards'] for k,v in s.items()}
+    os.makedirs(OUT,exist_ok=True);os.makedirs(RAW,exist_ok=True);b=json.load(open(B_PATH));os.environ.update(b.get('env',{}));S=[list(s)[::-1] for s in b['shards']];D={k:v for s in b['shards'] for k,v in s.items()}
     order=[s[i] for i in range(max(map(len,S))) for s in S if i<len(s)]
     r=int(len(order)*float(os.environ.get('ROT','0')));order=(order[r:]+order[:r])[int(PART[0])::int(PART[1])]   # 여러 곳에서 돌릴 때 겹치지 않게 시작 자리를 옮긴다
     path=f'{WORK}/docs.json';json.dump({k:D[k] for k in order},open(path,'w'))
@@ -159,7 +164,7 @@ def main():
             if time.time()-asked>600:skip=skips();asked=time.time()
             k=todo.pop(0)
             if k in skip:continue
-            X={' '.join(t for _,t in g) for g in V.pieces(D[k])};X={t for t in X if not os.path.exists(rf(t))};need[k]=set(X)
+            X={' '.join(t for _,t in g) for g in V.pieces(D[k],lim=int(os.environ.get('LIMC','170')))};X={t for t in X if not os.path.exists(rf(t))};need[k]=set(X)
             if not X:del need[k];fq.put(k);continue
             for t in X:
                 if t not in wait:pool.append(t);age[t]=len(age)   # 먼저 시작한 글부터 끝낸다
