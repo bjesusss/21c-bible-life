@@ -21,6 +21,7 @@ jobs:
         with: {python-version: '3.12'}
       - name: 준비
         run: |
+          which ffmpeg >/dev/null || { sudo apt-get -qq update && sudo apt-get -qq install -y ffmpeg; }
           mkdir -p /tmp/k/job /tmp/k/got /tmp/k/models /tmp/res /tmp/lock /tmp/pub
           cp tts/{audit,judge,score,second}.py /tmp/k/; cp tts/voice.py /tmp/k/job/
           pip install -q torch --index-url https://download.pytorch.org/whl/cpu; pip install -q sherpa-onnx==2.0.4 onnxruntime librosa soundfile scipy soxr

@@ -19,14 +19,26 @@ def get(u,f=None):
             if t==4:raise
             time.sleep(10+10*t)
 b=json.load(open('/tmp/chk.json'));open(W+'/prompt.pt','wb').write(base64.b64decode(b['voice']));json.dump(b['docs'],open(W+'/docs2.json','w'));A=[]
-for r in open('tts/check.txt').read().split():
-    for p in range(1,5):
-        x=get(f'{API}/actions/runs/{r}/artifacts?per_page=100&page={p}')['artifacts'];A+=[a for a in x if a['name'].startswith('v-') and not a['expired']]
-        if len(x)<100:break
-A.sort(key=lambda a:-a['size_in_bytes']);done=set(b.get('done',[]));os.makedirs('/tmp/x',exist_ok=True)
-for a in A[n::N]:
-    get(f'{API}/actions/artifacts/{a["id"]}/zip','/tmp/z.zip');subprocess.run('unzip -p /tmp/z.zip out.enc | openssl enc -d -aes-256-cbc -pbkdf2 -iter 300000 -pass file:/tmp/lock/key | tar xf - -C /tmp/x',shell=True,capture_output=True);os.remove('/tmp/z.zip')
+done=set();SITE=b.get('site')   # 이미 앱에 공개된 녹음은 앱 주소에서 바로 받아 잰다
+if not SITE:
+    for r in open('tts/check.txt').read().split():
+        for p in range(1,5):
+            x=get(f'{API}/actions/runs/{r}/artifacts?per_page=100&page={p}')['artifacts'];A+=[a for a in x if a['name'].startswith('v-') and not a['expired']]
+            if len(x)<100:break
+    A.sort(key=lambda a:-a['size_in_bytes']);done=set(b.get('done',[]));os.makedirs('/tmp/x',exist_ok=True)
+    for a in A[n::N]:
+        get(f'{API}/actions/artifacts/{a["id"]}/zip','/tmp/z.zip');subprocess.run('unzip -p /tmp/z.zip out.enc | openssl enc -d -aes-256-cbc -pbkdf2 -iter 300000 -pass file:/tmp/lock/key | tar xf - -C /tmp/x',shell=True,capture_output=True);os.remove('/tmp/z.zip')
 K=[]
+if SITE:
+    g=lambda k:k if k.endswith('f') else k+'2';o=sorted(SITE,key=lambda k:-b['dur'][g(k)])
+    for i,k in enumerate(o):
+        if (i%(2*N) if i%(2*N)<N else 2*N-1-i%(2*N))!=n:continue
+        for t in range(4):
+            if not subprocess.run(['ffmpeg','-v','error','-y','-i',f'https://21c-bible-life.pages.dev/voice/{k}/i.m3u8','-ac','1','-ar','48000','-sample_fmt','s16',f'{W}/got/{g(k)}.flac'],stdin=subprocess.DEVNULL).returncode:break
+            time.sleep(10)
+        else:continue
+        import soundfile as sf
+        if abs(sf.info(f'{W}/got/{g(k)}.flac').duration-b['dur'][g(k)])<.3:K.append(g(k))
 for f in sorted(glob.glob('/tmp/x/**/*.json',recursive=True)):
     k=os.path.basename(f)[:-5]
     if k in b['dur'] and k not in done and k not in K and abs(json.load(open(f))['d']-b['dur'][k])<.02:
