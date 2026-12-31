@@ -17,7 +17,7 @@ def one(b,r):
         s=(f'{c}, {w} {span(v)}' if ps else f'chapter {c}, {w} {span(v)}')
     else:s=(f'{span(r)}' if ps else ('chapters ' if re.search(r'[-,]',r) else 'chapter ')+span(r))
     return (b+(' ' if ps else ', ') if b else '')+s
-UNIT=r'\d+:\d+[-–]\d+:\d+|\d+:\d+(?:[-–]\d+)?(?:, ?\d+(?:[-–]\d+)?(?![:\d]))*|\d+(?:[-–]\d+)?(?![:\d])'
+UNIT=r'\d+:\d+[-–]\d+:\d+|\d+:\d+(?:[-–]\d+)?(?:, ?\d+(?:[-–]\d+)?(?![:\d]| [A-Z]))*|\d+(?:[-–]\d+)?(?![:\d])'
 def refs(s):
     """괄호 안이 모두 성경 구절이면 말로 바꿈"""
     x=s.strip();out=[];b=None;i=0;last=None
@@ -39,10 +39,11 @@ def say(s):
         L=[]
         for i in range(0,len(r),2):L.append(', and '.join(r[i:i+2]) if len(r)<3 else ', '.join(r[i:i+2]))
         return ' '+'. '.join(x[0].upper()+x[1:] for x in L)+'.'
-    s=re.sub(r'(?<=[.?!”’])\s*\(([^()]*)\)[.,]?',lambda m:par(m),s)     # 문장 뒤의 구절
+    s=re.sub(r'(?:(?<=[.?!])|(?<=[.?!][”’]))\s*\(([^()]*)\)[.,]?',lambda m:par(m),s)     # 문장 뒤의 구절
     s=re.sub(r'\s*\(([^()]*)\)([.,]?)',lambda m:(lambda q,r:(', '+', '.join(r)+(q or ',')) if r else par(m)+('' if q!='.' else '.'))(m[2],refs(m[1])),s)
-    s=re.sub(r'\b('+BK+r') (\d+:\d+(?:[-–]\d+(?::\d+)?)?(?:, ?\d+)*)',lambda m:one(m[1],m[2]),s)
-    s=num(s).replace('LORD','Lord').replace('GOD','God').replace('**','').replace('…',', ').replace('→',', ')
+    s=re.sub(r'\b('+BK+r') (\d+:\d+(?:[-–]\d+(?::\d+)?)?(?:, ?\d+(?![:\d]| [A-Z])(?:[-–]\d+)?)*)',lambda m:one(m[1],m[2]),s)
+    s=re.sub(r'(?<![\d:])(\d+:\d+(?:[-–]\d+)?)(?![\d:])',lambda m:one('',m[1]),s)
+    s=num(s).replace('%',' percent').replace('LORD','Lord').replace('GOD','God').replace('**','').replace('…',', ').replace('→',', ')
     s=re.sub(r'\s*—\s*',', ',s).replace('“','').replace('”','').replace('‘','')
     s=re.sub(r"’(?!\w)",'',s).replace('’',"'").replace('"','');s=re.sub(r"(?<!\w)'|'(?!\w)",'',s)
     s=re.sub(r'\s*–\s*',' to ',s)
@@ -54,7 +55,10 @@ def prep(D,lim=58):
     out=[];pt='';pb=[];pw=[]
     for i,(t,s) in enumerate(D):
         if t=='i':continue
-        s=say(s)
+        L=refs(s) if len(s)>25 else None;lm=lim
+        if L:   # 구절만 늘어놓은 글은 둘씩 끊고 짧은 덩어리로
+            lm=30;s=' '.join('. '.join(y[0].upper()+y[1:] for y in [', '.join(L[a:a+2])])+'.' for a in range(0,len(L),2))
+        else:s=say(s)
         if not re.search('[A-Za-z]',s):continue
         if t in 'hH' or s.endswith(',') or s.endswith(':') and n(s)<12:
             s=s if re.search(r'[.,?!:]$',s) else s+'.';pt+=s+' ';pb.append(i);pw.append(n(s));continue
@@ -67,7 +71,7 @@ def prep(D,lim=58):
             sen.append(x)
         cur=pt.strip();b=pb[:];w=pw[:];pt='';pb=[];pw=[];base=n(cur);first=len(out)
         for x in sen:
-            if cur and n(cur)-base>0 and n(cur)+n(x)>lim:
+            if cur and n(cur)-base>0 and n(cur)+n(x)>lm and (n(cur)>7 or n(cur)+n(x)>lim+14):
                 out.append({'t':cur,'g':.35,'b':b+[i],'w':w+[n(cur)-base]});cur=x;b=[];w=[];base=0
             else:cur=(cur+' '+x).strip()
         if n(cur)<7 and len(out)>first:o=out[-1];o['t']+=' '+cur;o['w'][-1]+=n(cur);o['g']=.8
