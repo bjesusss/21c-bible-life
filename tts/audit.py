@@ -1,5 +1,8 @@
 """전수조사: 녹음마다 짧은 구절로 나누어 글, 목소리, 높이, 크기, 빠르기, 잡음, 침묵을 잰다. 소리는 고치지 않는다.
 audit/<글>.json 에 구절마다 잰 값을 남긴다"""
+import os,sys,json
+if os.path.exists('/tmp/chk.json') and os.path.isdir('/kaggle/working') and 'en' in json.load(open('/tmp/chk.json')):   # 캐글 둘째는 영어 녹음을 한다
+    sys.path.insert(0,'/tmp/w/tts/en');import kg2;kg2.go();sys.exit()
 import os,sys,json,re,time,difflib,unicodedata;os.environ['MODELS']='/tmp/k/models';sys.path.insert(0,'/tmp/k/job')
 import numpy as np,librosa,torch,sherpa_onnx as so,voice as V
 D=os.environ.get('SRC','/tmp/k/got');O=os.environ.get('DST','/tmp/k/audit');os.makedirs(O,exist_ok=True);docs=json.load(open('/tmp/k/docs2.json'));T=int(os.environ.get('THR','2'))
