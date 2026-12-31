@@ -132,6 +132,28 @@ def split(y,g):
 def cpu():
     f=open('/proc/cpuinfo').read()
     return ('bf',10) if 'amx_bf16' in f or 'avx512_bf16' in f or ' bf16 ' in f.replace('\n',' ') else ('bf',8) if 'avx512f' in f else ('fp',5)
+def finish(name,docs,G,X,done,out,check,tries,T0):
+    """고른 토막을 이어 붙이고 다듬어 저장한다"""
+    parts=[];pos=0;start=[];last=-1
+    def add(z):
+        nonlocal pos
+        parts.append(np.asarray(z,'f'));pos+=len(z)
+    for j,g in enumerate(G):
+        for i,z in split(tidy(done[j][1]),g):
+            if i!=last:
+                if last>=0:add(np.zeros(int(.85*SR)))
+                while len(start)<=i:start.append(round(pos/SR,2))
+                last=i
+            elif parts:add(np.zeros(int(.45*SR)))
+            if len(z):z=z.copy();e=min(200,len(z)//2);z[:e]*=np.linspace(0,1,e);z[-e:]*=np.linspace(1,0,e)
+            add(z)
+    while len(start)<len(docs[name]):start.append(round(pos/SR,2))
+    y=bright(np.concatenate(parts));wav=f'/tmp/{name}.wav';sf.write(wav,y,48000)
+    subprocess.run(['ffmpeg','-y','-loglevel','error','-i',wav,'-af','highpass=f=65,equalizer=f=280:t=q:w=1:g=-1.5,equalizer=f=4000:t=q:w=1:g=1.5,loudnorm=I=-17:TP=-1.5,aresample=48000','-sample_fmt','s16','-c:a','flac','-compression_level','8',f'{out}/{name}.flac'],check=True);os.remove(wav)
+    fin,_=librosa.load(f'{out}/{name}.flac',sr=SR);B=start+[pos/SR];late=[[i,round(B[i],1),*[round(q,2) for q in check(fin[int(B[i]*SR):int(B[i+1]*SR)])]] for i in range(len(start)) if B[i+1]-B[i]>4.5];late=[x for x in late if x[2]<.75 or x[3]<.5]
+    weak=[[G[j][0][0],*done[j][2:5],X[j],done[j][5]] for j in range(len(G)) if not done[j][0][0]]
+    json.dump({'fix':1,'s':start,'d':round(pos/SR,2),'weak':weak,'late':late,'chunks':len(G),'voice':[done[j][3] for j in range(len(G))]},open(f'{out}/{name}.json','w'),ensure_ascii=False)
+    print(f'{name[:2]}* 소리 {pos/SR:.0f}초, 작업 {time.time()-T0:.0f}초, 확인할 곳 {len(weak)}/{len(G)}, 완성본에서 다른 목소리 {len(late)}, 만든 횟수 {tries}',flush=True)
 def main():
     docs=json.load(open(sys.argv[1]));out=sys.argv[3];os.makedirs(out,exist_ok=True)
     from qwen_tts import Qwen3TTSModel
@@ -174,24 +196,5 @@ def main():
                     elif RAW:torch.save(done[j],rf(j))
             seed+=1000;todo=bad
             if not todo:break
-        parts=[];pos=0;start=[];last=-1
-        def add(z):
-            nonlocal pos
-            parts.append(np.asarray(z,'f'));pos+=len(z)
-        for j,g in enumerate(G):
-            for i,z in split(tidy(done[j][1]),g):
-                if i!=last:
-                    if last>=0:add(np.zeros(int(.85*SR)))
-                    while len(start)<=i:start.append(round(pos/SR,2))
-                    last=i
-                elif parts:add(np.zeros(int(.45*SR)))
-                if len(z):z=z.copy();e=min(200,len(z)//2);z[:e]*=np.linspace(0,1,e);z[-e:]*=np.linspace(1,0,e)
-                add(z)
-        while len(start)<len(docs[name]):start.append(round(pos/SR,2))
-        y=bright(np.concatenate(parts));wav=f'/tmp/{name}.wav';sf.write(wav,y,48000)
-        subprocess.run(['ffmpeg','-y','-loglevel','error','-i',wav,'-af','highpass=f=65,equalizer=f=280:t=q:w=1:g=-1.5,equalizer=f=4000:t=q:w=1:g=1.5,loudnorm=I=-17:TP=-1.5,aresample=48000','-sample_fmt','s16','-c:a','flac','-compression_level','8',f'{out}/{name}.flac'],check=True);os.remove(wav)
-        fin,_=librosa.load(f'{out}/{name}.flac',sr=SR);B=start+[pos/SR];late=[[i,round(B[i],1),*[round(q,2) for q in check(fin[int(B[i]*SR):int(B[i+1]*SR)])]] for i in range(len(start)) if B[i+1]-B[i]>4.5];late=[x for x in late if x[2]<.75 or x[3]<.5]
-        weak=[[G[j][0][0],*done[j][2:5],X[j],done[j][5]] for j in range(len(G)) if not done[j][0][0]]
-        json.dump({'fix':1,'s':start,'d':round(pos/SR,2),'weak':weak,'late':late,'chunks':len(G),'voice':[done[j][3] for j in range(len(G))]},open(f'{out}/{name}.json','w'),ensure_ascii=False)
-        print(f'{name[:2]}* 소리 {pos/SR:.0f}초, 작업 {time.time()-T0:.0f}초, 확인할 곳 {len(weak)}/{len(G)}, 완성본에서 다른 목소리 {len(late)}, 만든 횟수 {tries}',flush=True)
+        finish(name,docs,G,X,done,out,check,tries,T0)
 if __name__=='__main__':main()
