@@ -6,7 +6,7 @@ import concurrent.futures, hashlib, json, os, pathlib, re, shutil, subprocess, s
 root = pathlib.Path(__file__).resolve().parent.parent
 out = pathlib.Path(sys.argv[1])
 voice = pathlib.Path(sys.argv[2]) if len(sys.argv) > 2 else None
-DIRS = ['art', 'audio', 'fw', 'ms', 'notes', 'seasons']
+DIRS = ['art', 'audio', 'fw', 'ms', 'notes', 'seasons'] + (['en'] if (root / 'en').is_dir() else [])  # en: 영어판
 FILES = ['index.html', 'version.txt', 'nk.json']
 LIMIT, MAXN = 25 * 1024 * 1024, 20000
 # 조각 길이(초). 40: 지금 쓰는 것. 80: 첫 조각만 10초로 두어 빨리 시작하고 나머지는 80초로 묶는다(파일 수가 약 60%로 줄어 한글과 영어, 원고까지 한 사이트에 들어감)
@@ -25,7 +25,7 @@ for d in DIRS:
 (out / '404.html').write_text('<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>말씀의 삶</title><p>찾는 화면이 없습니다. <a href="/">말씀의 삶 열기</a>', encoding='utf-8')
 (out.parent / '_headers').write_text('/*\n  X-Robots-Tag: noindex\n/*.m4s\n  Cache-Control: public, max-age=31536000, immutable\n')  # 널리 알릴 때 noindex를 뺀다
 shutil.copy(root / 'deploy/hls.js', out / 'audio/hls.js')
-for f in ['index.html', 'seasons/index.html']:
+for f in ['index.html', 'seasons/index.html'] + [str(x.relative_to(out)) for x in sorted((out / 'en').rglob('index.html'))]:
     s = (out / f).read_text(encoding='utf-8')
     if s.count('const HL=0;') != 1:
         raise SystemExit(f'{f}에 const HL=0; 이 한 곳 있어야 합니다')
