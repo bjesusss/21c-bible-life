@@ -744,8 +744,11 @@ function applyTheme(){const d=THM==='dark'||THM==='auto'&&DKQ.matches;document.d
 function seg(opts,cur,set,label){const g=mk('div','sg sgs');g.setAttribute('role','group');g.setAttribute('aria-label',label);for(const[v,t]of opts){const b=mk('button',v===cur?'on':'',t);b.setAttribute('aria-pressed',v===cur);b.onclick=()=>{set(v);for(const x of g.children){const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)}};g.append(b)}return g}
 function acts(v,a){return[SH.v&&a,SH.s&&nb(v,'s'),SH.o&&nb(v,'o'),SH.t&&nb(v,'t'),SH.f&&nb(v,'f')].filter(Boolean)}
 const SLD='M4 7h9M17 7h3M4 17h3M11 17h9M15 4.5v5M9 14.5v5';
+/* 한국어판과 영어판을 오가는 단추. 두 언어의 녹음이 함께 있는 새 주소(HL=1)에서만 보인다 */
+const LNG=[/\/seasons\//.test(location.pathname)?'../en/':'en/','English','en'];
+function lngLink(){const a=mk('a','lng',LNG[1]);a.href=LNG[0];a.lang=a.hreflang=LNG[2];return a}
 function openSet(){const l=mk('div','set');for(const k of SHK){const r=mk('label'),t=mk('span'),c=mk('input');t.append(mk('b','',SHN[k]),mk('small','',SHD[k]));c.type='checkbox';c.setAttribute('role','switch');c.checked=!!SH[k];c.onchange=()=>{if(!c.checked&&SHK.filter(x=>SH[x]).length<2){c.checked=true;toast('하나는 켜 두어야 합니다');return}SH[k]=c.checked?1:0;try{localStorage.setItem('life21-show',JSON.stringify(SH))}catch{}if(V)draw()};r.append(t,c);l.append(r)}const th=seg([['light','낮'],['dark','밤'],['auto','자동']],THM,v=>{THM=v;try{localStorage.setItem('life21-theme',v)}catch{}applyTheme()},'화면'),sp=seg(SPS.map(x=>[x,(x===1?'1':String(x))+'×']),SPD,v=>{setSpd(v)},'듣기 속도');
- sheet('보기 설정',mk('h2','','화면'),th,mk('h2','','듣기 속도'),sp,mk('h2','','강의에 보일 항목'),l,mk('p','nt','켜 둔 항목만 강의 목록과 걷기 화면에 보입니다.'));$('sheet').scrollTop=0}
+ sheet('보기 설정',...(HL?[mk('h2','','언어'),lngLink()]:[]),mk('h2','','화면'),th,mk('h2','','듣기 속도'),sp,mk('h2','','강의에 보일 항목'),l,mk('p','nt','켜 둔 항목만 강의 목록과 걷기 화면에 보입니다.'));$('sheet').scrollTop=0}
 /* 듣기: 강의 녹음(저자 목소리)을 아래에 작게 틀고 원고를 함께 보여 준다. 영상이 없는 강의는 휴대폰 목소리로 원고를 읽는다 */
 function listen(v){const id=nid(v),k=MS?'t':'s';inside=true;if(AU.has(id)&&MS){auto=true;recTap(id)}else if(navigator.onLine!==false){auto=false;playFile(v)}else{auto=true;prime(id)}location.hash=`note-${id}-${k}`}
 function hearLec(){const id=nid(bv);if(reader.state!=='idle')return toggleReading();if($('yt')){shutYt();return}if(bk==='t'){if(AU.has(id))return void startRec(id);if(navigator.onLine!==false)return playFile(bv)}startReading()}

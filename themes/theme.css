@@ -55,7 +55,7 @@ main,.tb,#sheet{color:var(--ink)}#map{background:local var(--night)}
 #sheet .cb{grid-auto-columns:minmax(0,1fr)!important;max-width:none!important;gap:8px}#sheet .cb>*{padding:0!important;height:46px;font-size:16px;font-weight:600;background:rgba(255,255,255,.9);color:var(--ink)}#sheet .cb .play{background:var(--hi)}#sheet .cb .i{width:17px;height:17px}#sheet .cb>*{display:flex;align-items:center;justify-content:center;gap:5px}
 .bf .hr{flex:1.25}
 /* 설정 */
-.gear{flex:none;width:44px!important;height:44px;padding:0!important;display:grid!important;place-items:center;border-radius:14px;background:var(--soft);color:var(--acc)}.gear .i{width:22px;height:22px}#setb{margin:0 0 0 8px}.gear[hidden]{display:none!important}
+.gear{flex:none;width:44px!important;height:44px;padding:0!important;display:grid!important;place-items:center;border-radius:14px;background:var(--soft);color:var(--acc)}.gear .i{width:22px;height:22px}#setb{margin:0 0 0 8px}.gear[hidden]{display:none!important}.lng{flex:none;display:inline-flex;align-items:center;height:44px;padding:0 13px;border-radius:14px;background:var(--soft);color:var(--acc);font-size:15px;font-weight:600;white-space:nowrap;text-decoration:none}.wh>.lng{margin-right:8px}
 .set{display:flex;flex-direction:column;background:var(--card);border-radius:18px;overflow:hidden}
 .set label{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:64px;padding:8px 16px}.set label+label{border-top:.5px solid var(--line)}
 .set span{display:flex;flex-direction:column}.set b{font-size:17px;font-weight:600}.set small{color:var(--sub)!important;font-size:14px!important}

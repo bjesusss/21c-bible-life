@@ -212,7 +212,7 @@ t:'강의 원고를 소리로 듣고 글을 함께 봅니다'	t:'The full lectur
 '▶':'듣기'	'▶':'Listen'
 '잠시 멈추기'	'Pause'
 '이어 듣기'	'Resume'
-'일시정지':reader.rec.ai?'저자 목소리(AI)':'낭독 중'	'Paused':reader.rec.ai?"Author's voice (AI)":'Reading'
+'일시정지':reader.rec.ai?'저자 목소리(AI)':'낭독 중'	'Paused':reader.rec.ai?'Author (AI)':'Reading'
 '휴대폰 목소리 · 일시정지':'휴대폰 목소리 '	'Phone voice, paused':'Phone voice '
 ', 저자 목소리 있음':', 녹음 준비 중'	", author's voice":', recording coming soon'
 '저자 목소리 녹음 준비 중입니다. 완성되는 대로 올라옵니다':'녹음 목록을 불러오지 못했습니다. 듣기를 다시 눌러 주세요'	'This recording is on its way. It will appear here when it is ready':'Could not load the list of recordings. Please press Listen again'
@@ -287,3 +287,4 @@ x.startsWith('말씀: ')	x.startsWith('Scripture: ')
 '새번역'	'Korean'
 `새번역 ${nk[0]	`Korean ${nk[0]
 .textContent} 듣기`	.textContent}`
+'언어'	'Language'

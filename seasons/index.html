@@ -145,7 +145,7 @@ main,.tb,#sheet{color:var(--ink)}#map{background:local var(--night)}
 #sheet .cb{grid-auto-columns:minmax(0,1fr)!important;max-width:none!important;gap:8px}#sheet .cb>*{padding:0!important;height:46px;font-size:16px;font-weight:600;background:rgba(255,255,255,.9);color:var(--ink)}#sheet .cb .play{background:var(--hi)}#sheet .cb .i{width:17px;height:17px}#sheet .cb>*{display:flex;align-items:center;justify-content:center;gap:5px}
 .bf .hr{flex:1.25}
 /* 설정 */
-.gear{flex:none;width:44px!important;height:44px;padding:0!important;display:grid!important;place-items:center;border-radius:14px;background:var(--soft);color:var(--acc)}.gear .i{width:22px;height:22px}#setb{margin:0 0 0 8px}.gear[hidden]{display:none!important}
+.gear{flex:none;width:44px!important;height:44px;padding:0!important;display:grid!important;place-items:center;border-radius:14px;background:var(--soft);color:var(--acc)}.gear .i{width:22px;height:22px}#setb{margin:0 0 0 8px}.gear[hidden]{display:none!important}.lng{flex:none;display:inline-flex;align-items:center;height:44px;padding:0 13px;border-radius:14px;background:var(--soft);color:var(--acc);font-size:15px;font-weight:600;white-space:nowrap;text-decoration:none}.wh>.lng{margin-right:8px}
 .set{display:flex;flex-direction:column;background:var(--card);border-radius:18px;overflow:hidden}
 .set label{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:64px;padding:8px 16px}.set label+label{border-top:.5px solid var(--line)}
 .set span{display:flex;flex-direction:column}.set b{font-size:17px;font-weight:600}.set small{color:var(--sub)!important;font-size:14px!important}
@@ -855,7 +855,7 @@ function pickGrid(k=SK,lec=false,cur=0){const its=D[k].items,L=its.length,r=rec(
   box.replaceChildren(top,g);fit=()=>{const A=av(g);let c=4,h=0;for(const q of[2,3,4]){const hh=Math.floor(A/Math.ceil(m/q))-8;if(hh>=80||q===4){c=q;h=hh;break}}h=Math.max(54,Math.min(98,h));g.style.gridTemplateColumns=`repeat(${c},1fr)`;g.classList.toggle('one',h<64);g.classList.toggle('tight',h>=64&&h<80);for(const b of g.children)b.style.height=h+'px'};requestAnimationFrame(fit)};
  steps();sheet(`${D[k].name} · 지도 따라 걷기`,box);S().classList.add('dpick');S().scrollTop=0;requestAnimationFrame(()=>fit());onresize=()=>{if(!S().hidden&&S().classList.contains('dpick'))fit()}}
 /* 새 판이 올라오면 저절로 바꾼다: 글을 쓰거나 듣는 중에는 기다린다 */
-const BUILD='1e3f1f6955ce';let vchk=0;
+const BUILD='6a862968aa27';let vchk=0;
 function newer(){if(location.protocol!=='https:'||BUILD.startsWith('__')||Date.now()-vchk<60000)return;vchk=Date.now();fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(!/^[0-9a-f]{12}$/.test(v)||v===BUILD)return;const busy=document.activeElement?.matches?.('textarea,input')||reader.state!=='idle'||!RA.paused||(window.FA&&!FA.paused)||speechSynthesis.speaking;if(busy)return vchk=0;location.replace(location.pathname+'?v='+v+location.hash)}).catch(()=>{})}
 addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')newer()});setTimeout(newer,4000);setInterval(newer,600000);
 /* 강의 하나가 몇째 걸음인지: 서론·특별 강의는 걸음이 없다 */
@@ -1083,8 +1083,11 @@ function applyTheme(){const d=THM==='dark'||THM==='auto'&&DKQ.matches;document.d
 function seg(opts,cur,set,label){const g=mk('div','sg sgs');g.setAttribute('role','group');g.setAttribute('aria-label',label);for(const[v,t]of opts){const b=mk('button',v===cur?'on':'',t);b.setAttribute('aria-pressed',v===cur);b.onclick=()=>{set(v);for(const x of g.children){const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)}};g.append(b)}return g}
 function acts(v,a){return[SH.v&&a,SH.s&&nb(v,'s'),SH.o&&nb(v,'o'),SH.t&&nb(v,'t'),SH.f&&nb(v,'f')].filter(Boolean)}
 const SLD='M4 7h9M17 7h3M4 17h3M11 17h9M15 4.5v5M9 14.5v5';
+/* 한국어판과 영어판을 오가는 단추. 두 언어의 녹음이 함께 있는 새 주소(HL=1)에서만 보인다 */
+const LNG=[/\/seasons\//.test(location.pathname)?'../en/':'en/','English','en'];
+function lngLink(){const a=mk('a','lng',LNG[1]);a.href=LNG[0];a.lang=a.hreflang=LNG[2];return a}
 function openSet(){const l=mk('div','set');for(const k of SHK){const r=mk('label'),t=mk('span'),c=mk('input');t.append(mk('b','',SHN[k]),mk('small','',SHD[k]));c.type='checkbox';c.setAttribute('role','switch');c.checked=!!SH[k];c.onchange=()=>{if(!c.checked&&SHK.filter(x=>SH[x]).length<2){c.checked=true;toast('하나는 켜 두어야 합니다');return}SH[k]=c.checked?1:0;try{localStorage.setItem('life21-show',JSON.stringify(SH))}catch{}if(V)draw()};r.append(t,c);l.append(r)}const th=seg([['light','낮'],['dark','밤'],['auto','자동']],THM,v=>{THM=v;try{localStorage.setItem('life21-theme',v)}catch{}applyTheme()},'화면'),sp=seg(SPS.map(x=>[x,(x===1?'1':String(x))+'×']),SPD,v=>{setSpd(v)},'듣기 속도');
- sheet('보기 설정',mk('h2','','화면'),th,mk('h2','','듣기 속도'),sp,mk('h2','','강의에 보일 항목'),l,mk('p','nt','켜 둔 항목만 강의 목록과 걷기 화면에 보입니다.'));$('sheet').scrollTop=0}
+ sheet('보기 설정',...(HL?[mk('h2','','언어'),lngLink()]:[]),mk('h2','','화면'),th,mk('h2','','듣기 속도'),sp,mk('h2','','강의에 보일 항목'),l,mk('p','nt','켜 둔 항목만 강의 목록과 걷기 화면에 보입니다.'));$('sheet').scrollTop=0}
 /* 듣기: 강의 녹음(저자 목소리)을 아래에 작게 틀고 원고를 함께 보여 준다. 영상이 없는 강의는 휴대폰 목소리로 원고를 읽는다 */
 function listen(v){const id=nid(v),k=MS?'t':'s';inside=true;if(AU.has(id)&&MS){auto=true;recTap(id)}else if(navigator.onLine!==false){auto=false;playFile(v)}else{auto=true;prime(id)}location.hash=`note-${id}-${k}`}
 function hearLec(){const id=nid(bv);if(reader.state!=='idle')return toggleReading();if($('yt')){shutYt();return}if(bk==='t'){if(AU.has(id))return void startRec(id);if(navigator.onLine!==false)return playFile(bv)}startReading()}
@@ -1344,7 +1347,7 @@ draw=function(){if(!V)return;const R0=$('rows'),K=V.kind,walk=K==='stage'||K==='
 
 /* 보기 설정(밤·낮, 듣기 속도)을 네 화면 모두 오른쪽 위 같은 자리에 둔다 */
 setTimeout(()=>{const gb=()=>{const b=mk('button','gear');b.append(svg(SLD,2.2));b.setAttribute('aria-label','보기 설정');b.onclick=()=>openSet();return b};
- document.querySelector('#way>.wh')?.append(gb());const gx=document.querySelector('#way>.gox');if(gx){const b=gb();b.classList.add('gs');gx.append(b)}
+ document.querySelector('#way>.wh')?.append(...(HL?[lngLink()]:[]),gb());const gx=document.querySelector('#way>.gox');if(gx){const b=gb();b.classList.add('gs');gx.append(b)}
  for(const id of['read','qt']){const h=$(id).querySelector('header');if(!h||h.querySelector('.gear'))continue;const w=mk('div','qr'),rest=[...h.children].slice(1);w.append(...rest,gb());h.append(w)}},0);
 setTimeout(()=>{for(const k of['read','qt','lec'])new Image().src=`../art/bloom-${k}.webp`},300);
 /* 복사와 코드 */

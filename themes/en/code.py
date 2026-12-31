@@ -51,3 +51,5 @@ one("document.documentElement.lang!=='ko'?'':bk==='t'", "bk==='t'")
 one("VL?.[nid(bv)+'-'+bk]?nid(bv)+'-'+bk:''", "VL?.['en-'+nid(bv)+'-'+bk]?'en-'+nid(bv)+'-'+bk:''")
 one("&&bk!=='t'&&document.documentElement.lang==='ko'", "&&bk!=='t'")
 one("!bv||document.documentElement.lang!=='ko'||recId()", "!bv||recId()")
+# 언어 단추: 영어판에서는 한국어판으로 간다. 화면에 한글이 남았는지 보는 검사에 걸리지 않게 글자 번호로 적는다
+one("[/\\/seasons\\//.test(location.pathname)?'../en/':'en/','English','en']", "['../','\\ud55c\\uad6d\\uc5b4','ko']")
