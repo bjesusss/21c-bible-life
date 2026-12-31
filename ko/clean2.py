@@ -28,6 +28,10 @@ class Lec:
         grow(0, 1); grow(self.n - 1, -1)
         for i in q:
             if i not in m and self.hit(i): grow(i, 1); grow(i, -1)
+        # 음악이 조각 가운데서 시작하거나 끝나면 그 조각은 놓치기 쉽다. 앞뒤로 한 조각씩 넓히고, 음악 사이의 짧은 틈(3조각까지)도 함께 뺀다
+        m = {j for i in m for j in (i-1, i, i+1) if 0 <= j < self.n}; o = sorted(m)
+        for a, b in zip(o, o[1:]):
+            if b - a <= 4: m.update(range(a, b))
         return sorted(m)
     def run(self, dst):
         m = set(self.find()); y = self.x.copy(); fade = SR // 4
