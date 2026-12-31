@@ -5,7 +5,7 @@ import sys,os,json,time,re,difflib,numpy as np,librosa
 HERE=os.path.dirname(os.path.abspath(__file__));sys.path.insert(0,HERE)
 import voice as V
 LIMC=int(os.environ.get('LIMC','280'));TRY=int(os.environ.get('TRY','5'));HZ=131.
-NEED=(1.9,1.9,2.1,2.4)   # 몇 번째까지는 이만큼 고르면 그만둔다(반음)
+NEED=(2.2,2.3,2.6,2.9);LATE=.7;SEMI=2.1;MX=5.2   # 몇 번째까지는 이만큼 고르면 그만둔다(반음)
 def pit(y,sr=V.SR):
     """쉼으로 나눈 구절마다 가운데 높이를 재고 전체 가운데값에서 벗어난 정도(반음)를 본다"""
     y=librosa.resample(y,orig_sr=sr,target_sr=16000);P=[]
@@ -56,7 +56,7 @@ def main():
         for p,x,y in zip(q,t,w):
             y=np.asarray(y,'float32');sec=len(y)/V.SR;made+=sec;i=n[p]=n.get(p,0)+1;tot[p[0]]+=1
             hz,sd,mx=pit(y);f,l=check(y);semi=12*np.log2(max(hz,50)/HZ);okv=f>=.8 and l>=.6;okl=len(x)*.075<sec+.6<len(x)*.26+2.2
-            J=sd+.6*max(0,abs(semi)-1)+.12*mx;good=okv and okl and sd<=NEED[min(i,4)-1] and abs(semi)<=1.7 and mx<=5;b=best.get(p)
+            J=sd+.6*max(0,abs(semi)-1)+.12*mx;good=okv and okl and sd<=NEED[min(i,4)-1] and abs(semi)<=SEMI and mx<=MX;b=best.get(p)
             s=de=0;h=''
             if okl and (good or i>=TRY-1 or b is None or not b[0][0] or J<-b[0][1]):   # 받아쓰기는 쓸 만한 것만
                 h=ear(y);s=V.like(x,h);de,ins=gap(x,h)
@@ -68,7 +68,7 @@ def main():
             else:okt=False
             sc=(okv and okl and okt,-J if okt else -J-10*(1-s)-.3*de)
             if b is None or sc>b[0]:b=best[p]=(sc,y,round(s,2),round(f,2),round(l,2),h,False)
-            done=(good and okt) or (i>=2 and b[0][0] and -b[0][1]<=NEED[min(i,4)-1]+.35) or i>=TRY
+            done=(good and okt) or (i>=2 and b[0][0] and -b[0][1]<=NEED[min(i,4)-1]+LATE) or i>=TRY
             if done:best[p]=b[:-1]+(True,)
             else:pool.insert(0,p)
             L.write(json.dumps([len(x),round(sec,1),tp,i,round(hz),round(sd,2),round(mx,1),round(f,2),round(l,2),round(s,3),de,int(okt),int(done)])+'\n');L.flush()

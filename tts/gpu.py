@@ -84,12 +84,13 @@ def judge(inq,outq):
             same=t in heard and V.like(heard[t],h)>.97 and s>.8;heard[t]=h
             f,l=check(y);okv=f>=.8 and l>=.6;okt=s>=.92 or same;bad=0.
             if MS:   # 원고: 높이가 고른 것만 통과시키고, 빠지거나 더 들어간 말을 본다
-                pt,sd,mx=ms.pit(y);semi=abs(12*np.log2(max(pt,50)/ms.HZ));de,ins=ms.gap(t,h);okt=s>=.92 and de<6 and ins<8;need=ms.NEED[min(n[t],4)-1]+(.35 if n[t]>1 else 0);okp=sd<=need and semi<=1.7 and mx<=5;bad=sd+.6*max(0,semi-1)+.12*mx
+                pt,sd,mx=ms.pit(y);semi=abs(12*np.log2(max(pt,50)/ms.HZ));de,ins=ms.gap(t,h);okt=s>=.92 and de<6 and ins<8;bad=sd+.6*max(0,semi-1)+.12*mx;need=ms.NEED[min(n[t],4)-1];okp=(sd<=need and semi<=ms.SEMI and mx<=ms.MX) or (n[t]>1 and bad<=need+ms.LATE)
             else:pt=V.tone(y);okp=108<=pt<=155
             why[0]+=not okt;why[1]+=not okv;why[2]+=not okp
             r=((okv and okp and okt,min(f/.8,1)+min(l/.6,1)-abs(np.log2(max(pt,60)/130))+2*min(s/.92,1)),y,round(s,2),round(f,2),round(l,2),h)
-            if MS:r=((okv and okp and okt,(-bad if okv and okt else -bad-10*(1-s)-.3*de-5*(not okv))),)+r[1:]
+            if MS:r=((okv and okp and okt,(-bad if okv and okt else -bad-10*(1-s)-.3*de-5*(not okv)),okv and okt),)+r[1:]
             if t not in best or r[0]>best[t][0]:best[t]=r
+            if MS and n[t]>1 and best[t][0][2] and -best[t][0][1]<=ms.NEED[min(n[t],4)-1]+ms.LATE:best[t]=((True,)+best[t][0][1:],)+best[t][1:]   # 앞서 만든 것이 이번 기준에 맞으면 쓴다
             ok=bool(best[t][0][0])
             if ok or n[t]>=TRY:
                 save(best.pop(t),rf(t));tot[1]+=ok;tot[2]+=sec;outq.put((t,True))
