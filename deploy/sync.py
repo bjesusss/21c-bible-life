@@ -8,6 +8,7 @@ import concurrent.futures as cf, hashlib, json, os, pathlib, shutil, subprocess,
 HERE = pathlib.Path(__file__).resolve().parent
 W = pathlib.Path(os.environ.get('CF_WORK', '/tmp/cf'))
 SRC = pathlib.Path('/mnt/project-files/말씀의삶-앱/녹음-앱용')
+SRCS = [SRC, SRC.with_name('녹음-앱용-영어')]  # 영어는 이름 앞에 en-. 폴더마다 자기 voice.json이 있어 서로 덮어쓰지 않는다
 SITE, RELAY = 'https://21c-bible-life.pages.dev', 'https://noeul-deploy.jesuswaymaker.workers.dev/'
 
 
@@ -24,17 +25,19 @@ def live():
 def prepare():
     rec = W / 'rec'
     (rec / 'audio').mkdir(parents=True, exist_ok=True)
-    list((SRC / 'audio').iterdir())
-    src = sorted(f for f in SRC.glob('*.m4a') if f.name[0] != '.')  # 점으로 시작하면 쓰는 중
+    srcs = [d for d in SRCS if (d / 'audio/voice.json').exists()]
+    if SRC not in srcs:
+        raise SystemExit('멈춤: 한글 녹음 목록을 읽지 못함')
+    src = [f for d in srcs for f in sorted(d.glob('*.m4a')) if f.name[0] != '.' and f.name.startswith('en-') == (d != SRC)]  # 점으로 시작하면 쓰는 중
     size = {f.name: f.stat().st_size for f in src}
     time.sleep(12)  # 쓰는 중인 파일은 크기가 바뀐다
-    table = json.loads((SRC / 'audio/voice.json').read_text())
+    table = {k: v for d in srcs for k, v in json.loads((d / 'audio/voice.json').read_text()).items() if k.startswith('en-') == (d != SRC)}
     names, late, jobs = set(), [], []
     for f in src:
         if f.stem not in table:  # 검사 중: 이미 올린 것이 있으면 아래에서 그대로 둔다
             continue
         s = f.stat()
-        t = SRC / 'audio' / (f.stem + '.json')
+        t = f.parent / 'audio' / (f.stem + '.json')
         if s.st_size != size[f.name] or not s.st_size or not t.exists():
             late.append(f.stem)
             continue
