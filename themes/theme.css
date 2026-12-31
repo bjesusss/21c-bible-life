@@ -181,6 +181,8 @@ html[data-theme=dark] #list .rb>*:not(a){background:var(--card)}
 #sheet .dgc{margin:auto 0 0;text-align:center;color:var(--ink);opacity:.7;font-size:14px}
 #sheet .snav .st{flex:1;min-width:0;height:40px;line-height:40px;text-align:center;padding:0 10px;border-radius:12px;background:var(--fill);color:var(--ink);font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bk{touch-action:pan-x}
+/* 요약이 한 화면을 넘으면 한 장으로 이어 내려 읽는다. 아래가 흐려지면 글이 더 있다는 뜻 */
+.bk.roll1{touch-action:pan-y;overflow:hidden auto;scroll-snap-type:none;overscroll-behavior-y:contain;-webkit-mask:linear-gradient(#000 calc(100% - 28px),transparent);mask:linear-gradient(#000 calc(100% - 28px),transparent)}.bk.roll1 .fl{height:auto;columns:auto!important;padding-bottom:36px}
 #sheet .dg.one button span{-webkit-line-clamp:1}
 #sheet .dg button{flex:none;min-height:0}
 #go[hidden]{display:none!important}
