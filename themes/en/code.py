@@ -53,3 +53,5 @@ one("&&bk!=='t'&&document.documentElement.lang==='ko'", "&&bk!=='t'")
 one("!bv||document.documentElement.lang!=='ko'||recId()", "!bv||recId()")
 # 언어 단추: 영어판에서는 한국어판으로 간다. 화면에 한글이 남았는지 보는 검사에 걸리지 않게 글자 번호로 적는다
 one("[/\\/seasons\\//.test(location.pathname)?'../en/':'en/','English','en']", "['../','\\ud55c\\uad6d\\uc5b4','ko']")
+# 첫 화면 지도의 긴 이름은 두 줄로 보인다
+one('#map button b{min-width:0;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.05em}', '#map button b{min-width:0;overflow:hidden;white-space:normal;line-height:1.2;text-align:left;letter-spacing:-.05em}')
