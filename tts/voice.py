@@ -151,7 +151,7 @@ def main():
             try:os.close(os.open(os.environ['CLAIM']+'/'+name,os.O_CREAT|os.O_EXCL))
             except FileExistsError:continue
         if time.time()+sum(map(len,docs[name]))*float(os.environ.get('PACE','.8'))>end:continue
-        T0=time.time();G=pieces(docs[name]);X=[' '.join(t for _,t in g) for g in G];done={};heard={};tries=0;todo=list(range(len(G)));seed=5;RAW=os.environ.get('RAW')
+        T0=time.time();G=pieces(docs[name],lim=int(os.environ.get('LIMC','170')));X=[' '.join(t for _,t in g) for g in G];done={};heard={};tries=0;todo=list(range(len(G)));seed=int(os.environ.get('SEED','5'));RAW=os.environ.get('RAW')
         if RAW:
             os.makedirs(RAW,exist_ok=True);rf=lambda j:f'{RAW}/{hashlib.md5(X[j].encode()).hexdigest()}.pt'
             for j in todo:
