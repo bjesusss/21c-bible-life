@@ -9,6 +9,8 @@ voice = pathlib.Path(sys.argv[2]) if len(sys.argv) > 2 else None
 DIRS = ['art', 'audio', 'fw', 'ms', 'notes', 'seasons']
 FILES = ['index.html', 'version.txt', 'nk.json']
 LIMIT, MAXN = 25 * 1024 * 1024, 20000
+# 조각 길이(초). 40: 지금 쓰는 것. 80: 첫 조각만 10초로 두어 빨리 시작하고 나머지는 80초로 묶는다(파일 수가 약 60%로 줄어 한글과 영어, 원고까지 한 사이트에 들어감)
+SEG = int(os.environ.get('SEG', '40'))
 TYPES = {'html': 'text/html; charset=utf-8', 'txt': 'text/plain; charset=utf-8', 'json': 'application/json', 'webp': 'image/webp',
          'png': 'image/png', 'jpg': 'image/jpeg', 'svg': 'image/svg+xml', 'm4a': 'audio/mp4', 'js': 'text/javascript; charset=utf-8',
          'css': 'text/css; charset=utf-8', 'm3u8': 'application/vnd.apple.mpegurl', 'm4s': 'audio/mp4', 'mp4': 'audio/mp4'}
@@ -34,15 +36,30 @@ def split(job):
     """m4a를 다시 압축하지 않고(음질 그대로) 40초 조각으로 나눈다. 조각 이름에 지문을 넣어 오래 저장해 두어도 옛 녹음과 섞이지 않게 한다"""
     src, to = job
     h = hashlib.sha256(src.read_bytes()).hexdigest()
-    v, goal, keep = h[:8], to, out.parent / 'parts' / h[:32]  # 한 번 나눈 것은 parts에 두고 다시 쓴다
+    v, goal, keep = h[:8] + ('' if SEG == 40 else f'-{SEG}'), to, out.parent / 'parts' / (h[:32] + ('' if SEG == 40 else f'-{SEG}'))  # 한 번 나눈 것은 parts에 두고 다시 쓴다
     if keep.exists():
         return shutil.copytree(keep, goal, copy_function=os.link)
     to = keep.with_suffix('.tmp')
     shutil.rmtree(to, ignore_errors=True)
     to.mkdir(parents=True)
-    subprocess.run(['ffmpeg', '-loglevel', 'error', '-threads', '1', '-i', src, '-map', '0:a', '-c', 'copy', '-f', 'hls', '-hls_time', '40',
+    subprocess.run(['ffmpeg', '-loglevel', 'error', '-threads', '1', '-i', src, '-map', '0:a', '-c', 'copy', '-f', 'hls', '-hls_time', '40' if SEG == 40 else '10',
                     '-hls_playlist_type', 'vod', '-hls_segment_type', 'fmp4', '-hls_fmp4_init_filename', f'{v}-i.mp4',
                     '-hls_segment_filename', to / f'{v}-%d.m4s', to / 'i.m3u8'], check=True)
+
+    if SEG != 40:  # 10초 조각을 이어 붙인다(fMP4 조각은 그대로 이어도 된다)
+        t = (to / 'i.m3u8').read_text()
+        part = re.findall(r'#EXTINF:([\d.]+),\n(\S+)', t)
+        k = SEG // 10
+        groups = [part[:1]] + [part[i:i + k] for i in range(1, len(part), k)]
+        lines = []
+        for n, g in enumerate(groups):
+            b = b''.join((to / x).read_bytes() for _, x in g)
+            for _, x in g:
+                (to / x).unlink()
+            (to / f'{v}-p{n}.m4s').write_bytes(b)
+            lines.append(f'#EXTINF:{sum(float(d) for d, _ in g):.6f},\n{v}-p{n}.m4s\n')
+        head = re.sub(r'(#EXT-X-TARGETDURATION:)\d+', rf'\g<1>{SEG + 1}', t[:t.index('#EXTINF')])
+        (to / 'i.m3u8').write_text(head + ''.join(lines) + '#EXT-X-ENDLIST\n')
 
     def length(p):
         return float(subprocess.check_output(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', p]))
