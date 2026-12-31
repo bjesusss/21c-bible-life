@@ -46,5 +46,8 @@ for f in sorted(glob.glob('/tmp/x/**/*.json',recursive=True)):
         for e in('.json','.flac'):os.replace(f[:-5]+e,W+'/got/'+k+e)
 print('맡은 글',len(K),flush=True);E={**os.environ,'DST':'/tmp/res/audit'};P=[subprocess.Popen(['python','-W','ignore',W+'/audit.py',*K[i::2]],env=E,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL) for i in(0,1) if K[i::2]]
 [p.wait() for p in P]
+for t in range(2):   # 둘이 함께 켜지다 하나가 멈추는 일이 있어, 빠진 글은 혼자 다시 잰다
+    L=[k for k in K if not os.path.exists(f'/tmp/res/audit/{k}.json')]
+    if L:print('다시 재는 글',len(L),flush=True);subprocess.run(['python','-W','ignore',W+'/audit.py',*L],env=E,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
 if K:subprocess.run(['python','-W','ignore',W+'/second.py',*K],env=E,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
 print('잰 글',len(glob.glob('/tmp/res/audit/*.json')),'다시 들은 글',len(glob.glob('/tmp/res/audit2/*.json')),flush=True)
