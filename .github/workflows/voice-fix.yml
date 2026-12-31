@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       max-parallel: 20
-      matrix: {n: [0]}
+      matrix: {n: [0,1,2,3]}
     env: {MODELS: /tmp/models, K: '${{ matrix.n }}', GH_TOKEN: '${{ github.token }}', HF_HUB_DISABLE_TELEMETRY: '1'}
     steps:
       - run: echo "T0=$(date +%s)" >> "$GITHUB_ENV"
