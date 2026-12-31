@@ -4,7 +4,7 @@
 import sys,os,json,time,re,difflib,numpy as np,librosa
 HERE=os.path.dirname(os.path.abspath(__file__));sys.path.insert(0,HERE)
 import voice as V
-LIMC=int(os.environ.get('LIMC','280'));TRY=int(os.environ.get('TRY','5'));HZ=131.
+LIMC=int(os.environ.get('LIMC','280'));TRY=int(os.environ.get('TRY','5'));HZ=float(os.environ.get('HZ','131'))
 NEED=(2.2,2.3,2.6,2.9);LATE=.7;SEMI=2.1;MX=5.2   # 몇 번째까지는 이만큼 고르면 그만둔다(반음)
 def pit(y,sr=V.SR):
     """쉼으로 나눈 구절마다 가운데 높이를 재고 전체 가운데값에서 벗어난 정도(반음)를 본다"""
