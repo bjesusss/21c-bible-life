@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       max-parallel: 20
-      matrix: {n: [0,1,2,3,4,5,6,7,8,9,10,11,12,13]}
+      matrix: {n: [0,1,2,3]}
     env: {MODELS: /tmp/models, K: '${{ matrix.n }}', GH_TOKEN: '${{ github.token }}', HF_HUB_DISABLE_TELEMETRY: '1'}
     steps:
       - run: echo "T0=$(date +%s)" >> "$GITHUB_ENV"
@@ -50,7 +50,7 @@ jobs:
         run: |
           mkdir -p /tmp/in /tmp/out
           openssl enc -d -aes-256-cbc -pbkdf2 -iter 300000 -pass file:/tmp/lock/key -in tts/fix2.enc -out /tmp/in/b.json
-          python -c "import json,base64;b=json.load(open('/tmp/in/b.json'));open('/tmp/in/v.pt','wb').write(base64.b64decode(b['voice']));D=b['shards'][0];K=sorted(D,key=lambda k:-sum(map(len,D[k])));n=${{ matrix.n }};json.dump({k:D[k] for i,k in enumerate(K) if (i%28 if i%28<14 else 27-i%28)==n},open('/tmp/in/d.json','w'))"
+          python -c "import json,base64;b=json.load(open('/tmp/in/b.json'));open('/tmp/in/v.pt','wb').write(base64.b64decode(b['voice']));D=b['shards'][0];K=sorted(D,key=lambda k:-sum(map(len,D[k])));n=${{ matrix.n }};json.dump({k:D[k] for i,k in enumerate(K) if (i%8 if i%8<4 else 7-i%8)==n},open('/tmp/in/d.json','w'))"
           export MALLOC_ARENA_MAX=2
           python tts/voice.py /tmp/in/d.json /tmp/in/v.pt /tmp/out 2>/tmp/in/err || { grep -oE '^[A-Za-z.]+(Error|Exception)|line [0-9]+' /tmp/in/err | tail -4; }
           tar cf - -C /tmp/out . | openssl enc -aes-256-cbc -pbkdf2 -iter 300000 -pass file:/tmp/lock/key -out /tmp/out.enc
