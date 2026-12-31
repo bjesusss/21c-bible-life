@@ -1,0 +1,58 @@
+name: 문단 다시 녹음
+on:
+  push:
+    branches: [claude/project-thread-o0lgp4]
+    paths: ['tts/fix.txt']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  voice:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix: {n: [0,1,2,3,4,5,6,7,8,9,10,11,12,13]}
+    env: {MODELS: /tmp/models, K: '${{ matrix.n }}', GH_TOKEN: '${{ github.token }}', HF_HUB_DISABLE_TELEMETRY: '1'}
+    steps:
+      - run: echo "T0=$(date +%s)" >> "$GITHUB_ENV"
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - name: 준비
+        run: |
+          sudo apt-get -qq update && sudo apt-get -qq install -y ffmpeg sox
+          pip install -q torch torchaudio --index-url https://download.pytorch.org/whl/cpu
+          pip install -q qwen-tts==0.1.1 sherpa-onnx==2.0.4 onnxruntime librosa soundfile scipy
+          mkdir -p $MODELS && cd $MODELS
+          curl -fsSL --retry 5 https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-whisper-turbo.tar.bz2 | tar xj
+          curl -fsSL --retry 5 -o spk.onnx https://github.com/k2-fsa/sherpa-onnx/releases/download/speaker-recongition-models/3dspeaker_speech_eres2net_base_200k_sv_zh-cn_16k-common.onnx
+          curl -fsSL --retry 5 -o flashsr.onnx https://huggingface.co/YatharthS/FlashSR/resolve/main/onnx/model.onnx
+          python -c "from huggingface_hub import snapshot_download as d;d('Qwen/Qwen3-TTS-12Hz-1.7B-Base',local_dir='/tmp/models/qwen')" > /dev/null 2>&1
+          sudo fallocate -l 10G /mnt/sw 2>/dev/null || sudo fallocate -l 10G /sw; for f in /mnt/sw /sw; do [ -f $f ] && sudo chmod 600 $f && sudo mkswap -q $f && sudo swapon $f || true; done; free -g
+          ls $MODELS
+      - name: 자물쇠 만들기
+        run: |
+          mkdir -p /tmp/lock /tmp/pub && openssl genrsa -out /tmp/lock/p.pem 3072 2>/dev/null
+          openssl rsa -in /tmp/lock/p.pem -pubout -out "/tmp/pub/${{ matrix.n }}.pem" 2>/dev/null
+      - uses: actions/upload-artifact@v4
+        with: {name: 'pub-${{ github.run_id }}-${{ matrix.n }}', path: '/tmp/pub', retention-days: 1}
+      - name: 잠긴 열쇠 기다리기
+        run: |
+          for i in $(seq 170); do
+            git fetch -q --depth 1 origin ${{ github.ref_name }} && git show "FETCH_HEAD:tts/keys/${{ github.run_id }}-${{ matrix.n }}" > /tmp/lock/k.b64 2>/dev/null && break
+            sleep 20
+          done
+          base64 -d /tmp/lock/k.b64 | openssl pkeyutl -decrypt -inkey /tmp/lock/p.pem -pkeyopt rsa_padding_mode:oaep -pkeyopt rsa_oaep_md:sha256 -out /tmp/lock/key
+          test -s /tmp/lock/key
+      - name: 녹음
+        run: |
+          mkdir -p /tmp/in /tmp/out
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 300000 -pass file:/tmp/lock/key -in tts/fix2.enc -out /tmp/in/b.json
+          python -c "import json,base64;b=json.load(open('/tmp/in/b.json'));open('/tmp/in/v.pt','wb').write(base64.b64decode(b['voice']));D=b['shards'][0];K=sorted(D,key=lambda k:-sum(map(len,D[k])));n=${{ matrix.n }};json.dump({k:D[k] for i,k in enumerate(K) if (i%28 if i%28<14 else 27-i%28)==n},open('/tmp/in/d.json','w'))"
+          export MALLOC_ARENA_MAX=2
+          python tts/voice.py /tmp/in/d.json /tmp/in/v.pt /tmp/out 2>/tmp/in/err || { grep -oE '^[A-Za-z.]+(Error|Exception)|line [0-9]+' /tmp/in/err | tail -4; }
+          tar cf - -C /tmp/out . | openssl enc -aes-256-cbc -pbkdf2 -iter 300000 -pass file:/tmp/lock/key -out /tmp/out.enc
+      - uses: actions/upload-artifact@v4
+        with: {name: 'fix-${{ github.run_id }}-${{ matrix.n }}', path: /tmp/out.enc, retention-days: 30, compression-level: 0}
