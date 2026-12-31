@@ -40,11 +40,24 @@ def prepare():
             continue
         d = rec / f.name
         if not d.exists() or d.stat().st_size != s.st_size or d.stat().st_mtime < s.st_mtime:
-            jobs.append((f, d))
+            jobs.append((f, d, t))
+            continue
+        shutil.copy(t, rec / 'audio' / t.name)
+        names.add(f.stem)
+
+    def take(j):  # 받은 뒤 소리가 있는지 보고 바꾼다. 깨진 것이면 앞서 받은 것을 그대로 둔다
+        f, d, t = j
+        n = d.with_suffix('.part')
+        shutil.copy(f, n)
+        p = subprocess.run(['ffprobe', '-v', 'error', '-select_streams', 'a', '-show_entries', 'stream=codec_name', '-of', 'csv=p=0', n], capture_output=True, text=True)
+        if 'aac' not in p.stdout:
+            n.unlink()
+            return late.append(f.stem + '(깨짐)')
+        n.rename(d)
         shutil.copy(t, rec / 'audio' / t.name)
         names.add(f.stem)
     with cf.ThreadPoolExecutor(6) as ex:
-        list(ex.map(lambda j: shutil.copy(*j), jobs))
+        list(ex.map(take, jobs))
     old = live()
     drop = set((W / 'drop').read_text().split()) if (W / 'drop').exists() else set()  # 일부러 내릴 녹음의 이름
     hold = sorted(k for k in old.keys() - names - drop if (rec / f'{k}.m4a').exists() and (rec / f'audio/{k}.json').exists())
