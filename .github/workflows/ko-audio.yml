@@ -1,0 +1,71 @@
+name: 한글 강의 다듬기
+on:
+  push:
+    branches: [claude/project-thread-z0qrd9]
+    paths: ['ko/run.txt']
+permissions:
+  contents: read
+jobs:
+  ko:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      max-parallel: 7
+      matrix: {n: [0,1,2,3,4,5,6]}
+    env: {BR: '${{ github.ref_name }}', HF_HUB_DISABLE_TELEMETRY: '1'}
+    steps:
+      - uses: actions/checkout@v4
+        with: {filter: 'blob:none', sparse-checkout: "ko/*.py\ntts/script.json\n", sparse-checkout-cone-mode: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - name: 준비
+        run: |
+          which ffmpeg >/dev/null || { sudo apt-get -qq update && sudo apt-get -qq install -y ffmpeg; }
+          pip install -q faster-whisper onnxruntime soundfile
+          curl -fsSL --retry 5 -o /tmp/voc.onnx https://huggingface.co/Politrees/UVR_resources/resolve/main/models/MDXNet/UVR-MDX-NET-Voc_FT.onnx
+          echo '534b2070fcc7df514b13ef660dc8cbb328679c2374d04354a5c42bb14ecce111  /tmp/voc.onnx' | sha256sum -c
+          mkdir -p /tmp/lock /tmp/pub && openssl genrsa -out /tmp/lock/p.pem 3072 2>/dev/null
+          openssl rsa -in /tmp/lock/p.pem -pubout -out "/tmp/pub/${{ matrix.n }}.pem" 2>/dev/null
+      - uses: actions/upload-artifact@v4
+        with: {name: 'pub-${{ github.run_id }}-${{ matrix.n }}', path: /tmp/pub, retention-days: 1}
+      - name: 잠긴 열쇠 기다리기
+        run: |
+          for i in $(seq 180); do
+            git fetch -q --depth 1 --filter=blob:none origin "$BR" && git show "FETCH_HEAD:ko/keys/${{ github.run_id }}-${{ matrix.n }}" > /tmp/lock/k.b64 2>/dev/null && break
+            sleep 10
+          done
+          base64 -d /tmp/lock/k.b64 | openssl pkeyutl -decrypt -inkey /tmp/lock/p.pem -pkeyopt rsa_padding_mode:oaep -pkeyopt rsa_oaep_md:sha256 -out /tmp/lock/key
+          test -s /tmp/lock/key
+      - name: 다듬기 1
+        run: rm -rf /tmp/out; python ko/work.py ${{ matrix.n }} 25 2>/dev/null; tar cf - -C /tmp/out . | openssl enc -aes-256-cbc -pbkdf2 -iter 300000 -pass file:/tmp/lock/key -out /tmp/out.enc
+      - uses: actions/upload-artifact@v4
+        with: {name: 'ko-${{ github.run_id }}-${{ matrix.n }}-1', path: /tmp/out.enc, retention-days: 30, compression-level: 0}
+      - name: 다듬기 2
+        run: rm -rf /tmp/out; python ko/work.py ${{ matrix.n }} 25 2>/dev/null; tar cf - -C /tmp/out . | openssl enc -aes-256-cbc -pbkdf2 -iter 300000 -pass file:/tmp/lock/key -out /tmp/out.enc
+      - uses: actions/upload-artifact@v4
+        with: {name: 'ko-${{ github.run_id }}-${{ matrix.n }}-2', path: /tmp/out.enc, retention-days: 30, compression-level: 0}
+      - name: 다듬기 3
+        run: rm -rf /tmp/out; python ko/work.py ${{ matrix.n }} 25 2>/dev/null; tar cf - -C /tmp/out . | openssl enc -aes-256-cbc -pbkdf2 -iter 300000 -pass file:/tmp/lock/key -out /tmp/out.enc
+      - uses: actions/upload-artifact@v4
+        with: {name: 'ko-${{ github.run_id }}-${{ matrix.n }}-3', path: /tmp/out.enc, retention-days: 30, compression-level: 0}
+      - name: 다듬기 4
+        run: rm -rf /tmp/out; python ko/work.py ${{ matrix.n }} 25 2>/dev/null; tar cf - -C /tmp/out . | openssl enc -aes-256-cbc -pbkdf2 -iter 300000 -pass file:/tmp/lock/key -out /tmp/out.enc
+      - uses: actions/upload-artifact@v4
+        with: {name: 'ko-${{ github.run_id }}-${{ matrix.n }}-4', path: /tmp/out.enc, retention-days: 30, compression-level: 0}
+      - name: 다듬기 5
+        run: rm -rf /tmp/out; python ko/work.py ${{ matrix.n }} 25 2>/dev/null; tar cf - -C /tmp/out . | openssl enc -aes-256-cbc -pbkdf2 -iter 300000 -pass file:/tmp/lock/key -out /tmp/out.enc
+      - uses: actions/upload-artifact@v4
+        with: {name: 'ko-${{ github.run_id }}-${{ matrix.n }}-5', path: /tmp/out.enc, retention-days: 30, compression-level: 0}
+      - name: 다듬기 6
+        run: rm -rf /tmp/out; python ko/work.py ${{ matrix.n }} 25 2>/dev/null; tar cf - -C /tmp/out . | openssl enc -aes-256-cbc -pbkdf2 -iter 300000 -pass file:/tmp/lock/key -out /tmp/out.enc
+      - uses: actions/upload-artifact@v4
+        with: {name: 'ko-${{ github.run_id }}-${{ matrix.n }}-6', path: /tmp/out.enc, retention-days: 30, compression-level: 0}
+      - name: 다듬기 7
+        run: rm -rf /tmp/out; python ko/work.py ${{ matrix.n }} 25 2>/dev/null; tar cf - -C /tmp/out . | openssl enc -aes-256-cbc -pbkdf2 -iter 300000 -pass file:/tmp/lock/key -out /tmp/out.enc
+      - uses: actions/upload-artifact@v4
+        with: {name: 'ko-${{ github.run_id }}-${{ matrix.n }}-7', path: /tmp/out.enc, retention-days: 30, compression-level: 0}
+      - name: 다듬기 8
+        run: rm -rf /tmp/out; python ko/work.py ${{ matrix.n }} 25 2>/dev/null; tar cf - -C /tmp/out . | openssl enc -aes-256-cbc -pbkdf2 -iter 300000 -pass file:/tmp/lock/key -out /tmp/out.enc
+      - uses: actions/upload-artifact@v4
+        with: {name: 'ko-${{ github.run_id }}-${{ matrix.n }}-8', path: /tmp/out.enc, retention-days: 30, compression-level: 0}
