@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       max-parallel: 20
-      matrix: {n: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19]}
+      matrix: {n: [0,1,2,3,4,5,6,7,8,9]}
     env: {GH_TOKEN: '${{ github.token }}'}
     steps:
       - uses: actions/checkout@v4
@@ -40,7 +40,7 @@ jobs:
           base64 -d /tmp/lock/k.b64 | openssl pkeyutl -decrypt -inkey /tmp/lock/p.pem -pkeyopt rsa_padding_mode:oaep -pkeyopt rsa_oaep_md:sha256 -out /tmp/lock/key; test -s /tmp/lock/key
           openssl enc -d -aes-256-cbc -pbkdf2 -iter 300000 -pass file:/tmp/lock/key -in tts/chk.enc -out /tmp/chk.json
       - name: 조사
-        run: python tts/ghcheck.py ${{ matrix.n }} 20 2>/tmp/err || { grep -oE '^[A-Za-z.]+(Error|Exception)|line [0-9]+' /tmp/err | tail -4; exit 1; }
+        run: python tts/ghcheck.py ${{ matrix.n }} 10 2>/tmp/err || { grep -oE '^[A-Za-z.]+(Error|Exception)|line [0-9]+' /tmp/err | tail -4; exit 1; }
       - name: 잠가서 보관
         if: always()
         run: tar cf - -C /tmp/res . | openssl enc -aes-256-cbc -pbkdf2 -iter 300000 -pass file:/tmp/lock/key -out /tmp/res.enc
