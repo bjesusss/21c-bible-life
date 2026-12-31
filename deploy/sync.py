@@ -28,8 +28,11 @@ def prepare():
     src = sorted(f for f in SRC.glob('*.m4a') if f.name[0] != '.')  # 점으로 시작하면 쓰는 중
     size = {f.name: f.stat().st_size for f in src}
     time.sleep(12)  # 쓰는 중인 파일은 크기가 바뀐다
+    table = json.loads((SRC / 'audio/voice.json').read_text())
     names, late, jobs = set(), [], []
     for f in src:
+        if f.stem not in table:  # 검사 중: 이미 올린 것이 있으면 아래에서 그대로 둔다
+            continue
         s = f.stat()
         t = SRC / 'audio' / (f.stem + '.json')
         if s.st_size != size[f.name] or not s.st_size or not t.exists():
@@ -42,14 +45,18 @@ def prepare():
         names.add(f.stem)
     with cf.ThreadPoolExecutor(6) as ex:
         list(ex.map(lambda j: shutil.copy(*j), jobs))
-    table = json.loads((SRC / 'audio/voice.json').read_text())
+    old = live()
+    drop = set((W / 'drop').read_text().split()) if (W / 'drop').exists() else set()  # 일부러 내릴 녹음의 이름
+    hold = sorted(k for k in old.keys() - names - drop if (rec / f'{k}.m4a').exists() and (rec / f'audio/{k}.json').exists())
+    names = (names | set(hold)) - drop
+    table.update({k: old[k] for k in hold})
     (rec / 'audio/voice.json').write_text(json.dumps(table))
     for f in rec.glob('*.m4a'):
-        if f.stem not in names or f.stem not in table:
+        if f.stem not in names:
             f.unlink()
-            names.discard(f.stem)
-    old = live()
-    lost = sorted(old.keys() - names)
+    if hold:
+        print(f'목록에서 빠졌지만 올라간 녹음을 그대로 두는 것 {len(hold)}편: {hold}')
+    lost = sorted(old.keys() - names - drop)
     if lost:
         raise SystemExit(f'멈춤: 이미 올린 녹음 {len(lost)}편이 폴더에 없습니다: {lost[:10]}')
     subprocess.run([sys.executable, HERE / 'build.py', W / 'site', rec], check=True)
