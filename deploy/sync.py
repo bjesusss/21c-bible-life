@@ -32,6 +32,10 @@ def prepare():
     size = {f.name: f.stat().st_size for f in src}
     time.sleep(12)  # 쓰는 중인 파일은 크기가 바뀐다
     table = {k: v for d in srcs for k, v in json.loads((d / 'audio/voice.json').read_text()).items() if k.startswith('en-') == (d != SRC)}
+    # 글이 바뀐 편의 옛 녹음(stale.json: 이름과 옛 글자 수)은 올리지 않는다. 파일은 폴더에 그대로 두고, 새 녹음이 와서 글자 수가 달라지면 저절로 올라간다
+    old = live()
+    stale = {k for k, n in json.loads((HERE / 'stale.json').read_text()).items() if table.get(k, old.get(k, n)) == n}
+    table = {k: v for k, v in table.items() if k not in stale}
     names, late, jobs = set(), [], []
     for f in src:
         if f.stem not in table:  # 검사 중: 이미 올린 것이 있으면 아래에서 그대로 둔다
@@ -61,8 +65,7 @@ def prepare():
         names.add(f.stem)
     with cf.ThreadPoolExecutor(6) as ex:
         list(ex.map(take, jobs))
-    old = live()
-    drop = set((W / 'drop').read_text().split()) if (W / 'drop').exists() else set()  # 일부러 내릴 녹음의 이름
+    drop = stale | (set((W / 'drop').read_text().split()) if (W / 'drop').exists() else set())  # 일부러 내릴 녹음의 이름
     hold = sorted(k for k in old.keys() - names - drop if (rec / f'{k}.m4a').exists() and (rec / f'audio/{k}.json').exists())
     names = (names | set(hold)) - drop
     table.update({k: old[k] for k in hold})
