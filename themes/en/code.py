@@ -17,14 +17,14 @@ sub(r"go\.className='go1';go\.replaceChildren\(next1\(read\?.*?\$\('qgo'\)\.repl
     lambda m: "if(go){go.className='go1';go.replaceChildren(next1('Read the passage',t));$('qgo').replaceChildren(go)}else $('qgo').replaceChildren();")
 one('const nk=nkLinks(p,sd);', 'const nk=[];')
 sub(r"^function nkBooks\(v\)\{.*?(?=^// 읽을수록|^const |^function (?!nkBooks))", lambda m: 'function nkBooks(){}\n', re.M | re.S)
-# 소리로 읽기: 영어 녹음이 있으면 그것을, 없으면 휴대폰의 영국 영어 목소리를 쓴다
+# 소리로 읽기: 영어 녹음이 있으면 그것을, 없으면 휴대폰의 미국 영어 목소리를 쓴다
 sub(r'^const BK1=Object.*\n', lambda m: '', re.M)
 sub(r'^const RF=new RegExp.*\n', lambda m: '', re.M)
 sub(r'^const say1=.*$', lambda m: r"""const say1=t=>readClean(t.replace(/\([^()]*\d+\s?:[^()]*\)/g,m=>/[\/;]/.test(m)||(m.match(/:/g)||[]).length>1||/,\s*\d+.*,/.test(m)?' ':m).replace(/\b(\d+)\s?:\s?(\d+)(?:\s?[-–]\s?(\d+))?/g,(m,c,v,w)=>` ${c}, verse${w?'s':''} ${v}${w?' to '+w:''}`).replace(/[()]/g,', ').replace(/\s*,(\s*,)+/g,',').replace(/,\s*([.!?]|$)/g,'$1'));""", re.M)
 one('/[가-힣a-z0-9]/i', '/[a-z0-9]/i')
 one('/^ko/i.test(v.lang)', '/^en/i.test(v.lang)')
-one('return a.find(v=>v.default)||a[0]}', "return a.find(v=>/^en[-_]GB/i.test(v.lang))||a.find(v=>v.default)||a[0]}")
-one("u.lang='ko-KR'", "u.lang='en-GB'")
+one('return a.find(v=>v.default)||a[0]}', "return a.find(v=>/^en[-_]US/i.test(v.lang))||a.find(v=>v.default)||a[0]}")
+one("u.lang='ko-KR'", "u.lang='en-US'")
 one("AU=new Set(['in001'])", 'AU=new Set([])')
 one("else if(navigator.onLine!==false){auto=false;playFile(v)}else{auto=true", 'else{auto=true')
 one("if(navigator.onLine!==false)return playFile(bv)}startReading()", '}startReading()')
@@ -33,3 +33,11 @@ sub(r'^const VREF=.*\n', lambda m: '', re.M)
 sub(r'^const isVerse=.*$', lambda m: 'const isVerse=()=>false;', re.M)
 sub(r'^const SCX=\{.*?\};', lambda m: 'const SCX=' + VERSES + ';', re.M)
 one("FWI='fw/img/'", "FWI='../fw/img/'")
+
+# 요약은 한 화면으로 줄인 한국어가 정해진 뒤에 넣는다. 그때 이 두 줄과 ui.txt의 KN2를 고친다
+one("SHK=['v','s','o','t','f']", "SHK=['v','o','t','f']")
+one("let bv=null,bk='s'", "let bv=null,bk='o'")
+one("SH.s&&nb(v,'s'),", "")
+# 쓴 성경 이름
+one("q.append(h,b);f.append(q)}});return f}", "q.append(h,b);f.append(q)}});f.append(mk('p','m','Scripture quotations are from the Berean Standard Bible (BSB), public domain, unless noted otherwise.'));return f}")
+one("function openBook(v,k){bv=v;bk=k;", "function openBook(v,k){if(k==='s')k='o';bv=v;bk=k;")
