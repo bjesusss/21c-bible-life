@@ -67,3 +67,7 @@ def build(folder, look, more=''):
 
 build('', 'room.css')
 build('seasons', 'bloom.css', read('seasons.js'))
+
+# 영어판 en/index.html: 노을 버전의 화면 글을 영어로 바꾼다
+import runpy
+runpy.run_path(str(here / 'en' / 'build.py'), run_name='__main__')
