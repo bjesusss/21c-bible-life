@@ -12,8 +12,8 @@ jobs:
     timeout-minutes: 355
     strategy:
       fail-fast: false
-      max-parallel: 14
-      matrix: {n: [0,1,2,3,4,5,6,7,8,9,10,11,12,13]}
+      max-parallel: 20
+      matrix: {n: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19]}
     env: {MODELS: /tmp/models, K: '${{ matrix.n }}', GH_TOKEN: '${{ github.token }}', HF_HUB_DISABLE_TELEMETRY: '1'}
     steps:
       - run: echo "T0=$(date +%s)" >> "$GITHUB_ENV"
@@ -51,7 +51,7 @@ jobs:
           mkdir -p /tmp/in /tmp/out /tmp/up
           openssl enc -d -aes-256-cbc -pbkdf2 -iter 300000 -pass file:/tmp/lock/key -in tts/m.enc -out /tmp/in/b.json
           python -c "import json,base64;b=json.load(open('/tmp/in/b.json'));open('/tmp/in/v.pt','wb').write(base64.b64decode(b['voice']));json.dump(b['shards'][${{ matrix.n }}],open('/tmp/in/d.json','w'))"
-          export MALLOC_ARENA_MAX=2 SEED=$((5+1000*${{ matrix.n }})) SOFT=17400
+          export HZ=$(python -c "import json;print(json.load(open('/tmp/in/b.json')).get('env',{}).get('HZ','131'))") MALLOC_ARENA_MAX=2 SEED=$((5+1000*${{ matrix.n }})) SOFT=17400
           nohup python -W ignore tts/ms.py /tmp/in/d.json /tmp/in/v.pt /tmp/out > /tmp/in/log 2>/tmp/in/err &
           sleep 2; echo started
       - name: 저장 0
