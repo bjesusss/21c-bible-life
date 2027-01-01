@@ -17,7 +17,7 @@ os.environ['PATH']=W+'/bin:'+os.environ['PATH']
 def dec(i,o):subprocess.run(['openssl','enc','-d','-aes-256-cbc','-pbkdf2','-iter','300000','-pass','file:'+K+'/key','-in',i,'-out',o],check=True)
 k=call('/gkey',c=open(H+'/key.rsa').read().strip())
 with open(os.open(K+'/key',os.O_CREAT|os.O_WRONLY|os.O_TRUNC,0o600),'w') as f:f.write(k['key'])
-dec(H+'/v.enc',K+'/v.tar');subprocess.run(['tar','xf',K+'/v.tar','-C',K],check=True);KO=open(H+'/ko.txt').read().strip()
+dec(H+'/v.enc',K+'/v.tar');subprocess.run(['tar','xf',K+'/v.tar','-C',K],check=True);KO='v1';dec(H+'/mean.enc',K+'/mean.npy')
 say('목소리 모델을 받는 중입니다(몇 분)')
 from huggingface_hub import snapshot_download
 snapshot_download('Qwen/Qwen3-TTS-12Hz-1.7B-Base',local_dir=M+'/qwen')
@@ -50,12 +50,13 @@ while True:
     say('맡은 편',len(D));left=set(D)
     json.dump(D,open(W+'/b.json','w'),ensure_ascii=False);t1=time.time()
     for go in range(3):
-        e=subprocess.run([sys.executable,'-W','ignore',H+'/home_voice.py',W+'/b.json',f'{K}/{KO}.pt',L],env={**os.environ,'MODELS':M,'RAW':W+'/raw','DRY':'12','SEED':str(5+go*70001)},stdout=subprocess.DEVNULL,stderr=open(W+'/err.txt','w')).returncode
+        e=subprocess.run([sys.executable,'-W','ignore',H+'/home_voice.py',W+'/b.json',f'{K}/{KO}.pt',L],env={**os.environ,'MODELS':M,'RAW':W+'/raw','DRY':'0','PICK':'8','MEAN':K+'/mean.npy','SEED':str(5+go*70001)},stdout=subprocess.DEVNULL,stderr=open(W+'/err.txt','w')).returncode
         for i in sorted(left):
             if os.path.exists(f'{L}/{i}.json'):keep(i);left.discard(i)
         if not left:break
         say('다시 해 봅니다',sorted(left),e);print(open(W+'/err.txt').read()[-500:])
     say(f'{len(D)-len(left)}편에 {time.time()-t1:.0f}초')
     zipup()
+    if os.environ.get('ONE'):say('시험 한 묶음 끝');break
     if left:call('/gfail',ids=sorted(left));say('만들지 못한 편',left);break
 zipup();say('끝')
