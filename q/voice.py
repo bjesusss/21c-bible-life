@@ -168,6 +168,7 @@ def finish(name,docs,G,X,done,out,check,tries,T0):
     json.dump({'fix':1,'s':start,'d':round(pos/SR,2),'weak':weak,'late':late,'chunks':len(G),'voice':[done[j][3] for j in range(len(G))]},open(f'{out}/{name}.json','w'),ensure_ascii=False)
     print(f'{name[:2]}* 소리 {pos/SR:.0f}초, 작업 {time.time()-T0:.0f}초, 확인할 곳 {len(weak)}/{len(G)}, 완성본에서 다른 목소리 {len(late)}, 만든 횟수 {tries}',flush=True)
 DRY=float(os.environ.get('DRY','0'));PICK=int(os.environ.get('PICK','0'))
+HEARD={}
 def one_batch(X,q,C,m,P,check,seed,mean,hz):
     torch.manual_seed(seed)
     with torch.inference_mode():w,_=m.generate_voice_clone(text=[X[j] for j in q],language=['Korean']*len(q),voice_clone_prompt=[P]*len(q),max_new_tokens=int(max(len(X[j]) for j in q)*3+40),temperature=.7,subtalker_temperature=.7)
@@ -178,7 +179,7 @@ def one_batch(X,q,C,m,P,check,seed,mean,hz):
 ENOUGH=.925   # 여덟 번 읽혀 고른 첫 편의 가운데 값. 네 번 만에 이만큼 가까우면 더 읽히지 않는다
 def pick(X,todo,done,m,P,check,ear,BATCH,seed,mean,n=PICK,hz=128):
     """같은 글도 읽을 때마다 높이와 음색이 달라진다. 덩어리마다 n번 읽혀, 검사를 통과한 것 가운데 원본의 평균 목소리(mean)와 높이(hz)에 가장 가까운 것을 쓴다"""
-    C={j:[] for j in todo};tries=0;good=lambda c:c[2]>=.8 and c[3]>=.6 and 108<=c[4]<=155 and c[0]>=ENOUGH;Q=[]
+    C={j:[] for j in todo};tries=0;H={j:HEARD.setdefault(X[j],[]) for j in todo};good=lambda c:c[2]>=.8 and c[3]>=.6 and 108<=c[4]<=155 and c[0]>=ENOUGH;Q=[]
     for part in range(2):
         L=sorted([j for j in todo for _ in range(n//2) if part==0 or not any(map(good,C[j]))],key=lambda j:len(X[j]))
         for a in range(0,len(L),BATCH):Q.append((part,a,L[a:a+BATCH]));one_batch(X,Q[-1][2],C,m,P,check,seed+a+part*2500,mean,hz);tries+=len(Q[-1][2])
@@ -186,7 +187,8 @@ def pick(X,todo,done,m,P,check,ear,BATCH,seed,mean,n=PICK,hz=128):
         for g,y,f,l,p,e in sorted(c,key=lambda x:-x[0]):
             t=X[j];h=ear(y);k=like(t,h);sec=len(y)/SR
             if not len(t)*.075<sec+.6<len(t)*.26+2.2:k*=.8
-            ok=f>=.8 and l>=.6 and 108<=p<=155 and k>=.92;z=((ok,g+min(k/.92,1)),y,round(k,2),round(f,2),round(l,2),h)
+            same=k>.8 and any(like(o,h)>.97 for o in H[j]);H[j].append(h)   # 두 번 똑같이 들리면 받아쓰기 쪽 차이로 본다(main과 같은 규칙)
+            ok=f>=.8 and l>=.6 and 108<=p<=155 and (k>=.92 or same);z=((ok,g+min(k/.92,1)),y,round(k,2),round(f,2),round(l,2),h)
             if j not in done or z[0]>done[j][0]:done[j]=z
             if ok:print('고름',j,f'{len(c)}번 중, 평균 목소리와 {e:.3f}, 높이 {p:.0f}',flush=True);break
     return tries
@@ -202,6 +204,21 @@ def main():
         r=[dec([x]) for x in xs];return [a[0][0] for a in r],r[0][1]
     tk.decode=one   # 한 번에 하나씩 풀어 메모리를 아낀다
     print('방식',kind,BATCH,flush=True);end=time.time()+float(os.environ.get('LIMIT','1e9'));soft=time.time()+float(os.environ.get('SOFT','1e9'))
+    if PICK and os.environ.get('POOL'):   # 여러 편의 토막을 한 묶음으로 읽힌다. 짧은 편을 하나씩 만들면 묶음이 비어 세 배쯤 느리다
+        T0=time.time();RAW=os.environ['RAW'];os.makedirs(RAW,exist_ok=True);mean=np.load(os.environ['MEAN']);B=int(os.environ['POOL']);seed=int(os.environ.get('SEED','5'))
+        A=[(n,pieces(docs[n])) for n in docs];X=[' '.join(t for _,t in g) for _,G in A for g in G];rf=lambda j:f'{RAW}/{hashlib.md5(X[j].encode()).hexdigest()}.pt'
+        done={j:torch.load(rf(j),weights_only=False) for j in range(len(X)) if os.path.exists(rf(j))};tries=0
+        for go in range(3):
+            todo=[j for j in range(len(X)) if j not in done or not done[j][0][0]]
+            if not todo:break
+            tries+=pick(X,todo,done,m,P,check,ear,B,seed+go*5000,mean)
+            for j in todo:
+                if j in done and done[j][0][0]:torch.save(done[j],rf(j))
+            print(f'읽힘 {tries}/{len(X)} {time.time()-T0:.0f}초',flush=True)
+        a=0
+        for n,G in A:
+            finish(n,docs,G,X[a:a+len(G)],{i:done[a+i] for i in range(len(G))},out,check,tries,T0);a+=len(G)
+        return
     for name in docs:
         if os.path.exists(f'{out}/{name}.json'):continue
         if time.time()>soft:break
