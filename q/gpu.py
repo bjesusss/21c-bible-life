@@ -56,6 +56,14 @@ def in_parts(f,S,n=8,wait=5):
         if n>1:n=max(1,n//2);log('검사 묶음을 줄임',n)
         else:time.sleep(wait)
     return r
+def firm(t,y,sr):
+    """원본보다 빨리 읽거나, 높낮이가 크게 흔들리거나, 고음이 많은 만큼 점수를 뺀다. 견준 값은 앱의 완성본 31편에서 잰 평균(글자 6.54/초, 높낮이 3.7반음, 고음 비율). 소리는 바꾸지 않는다"""
+    import numpy as np,librosa
+    f0,v,_=librosa.pyin(y,fmin=70,fmax=260,sr=sr,frame_length=2048,hop_length=480);f=f0[v]
+    if len(f)<20:return .05,(0,0,0)
+    sp=float(np.std(12*np.log2(f/np.median(f))));z=np.flatnonzero(abs(y)>.02*abs(y).max());ra=len(t.replace(' ',''))/max((z[-1]-z[0])/sr,.5)
+    P=abs(np.fft.rfft(y))**2;fr=np.fft.rfftfreq(len(y),1/sr);hi=10*np.log10(P[(fr>=2000)&(fr<8000)].sum()/P[(fr>=70)&(fr<2000)].sum())
+    return .02*max(0,sp-3.5)+.03*max(0,ra-6.5)+.01*max(0,hi+float(os.environ.get('HI','-15.2'))*-1),(round(sp,1),round(ra,2),round(hi,1))
 def judge(inq,outq):
     """만든 소리를 받아 적고 목소리와 높이를 재서 통과한 것만 둔다"""
     import torch,numpy as np,librosa,voice as V,ms
@@ -75,7 +83,7 @@ def judge(inq,outq):
             return o
     else:
         E=V.Ear();hear=lambda ys:[E(y) for y in ys]
-    MEAN=np.load(os.environ['MEAN']) if PICK else None;SC=[]
+    MEAN=np.load(os.environ['MEAN']) if PICK else None;SC=[];FM={}
     PT=[];best={};heard={};n={};why=[0,0,0];tot=[0,0,0.];log('검사 준비')
     while (z:=inq.get()) is not None:
         t0=time.time();U,W=z;ys=[np.asarray(y,'float32')/32767 for y in W]
@@ -86,13 +94,15 @@ def judge(inq,outq):
             same=t in heard and V.like(heard[t],h)>.97 and s>.8;heard[t]=h
             f,l=check(y)
             if PICK:
-                pt=V.tone(y);e=float(MEAN@check.v(librosa.resample(y,orig_sr=V.SR,target_sr=16000)));g=e-.01*abs(12*np.log2(max(pt,60)/128));PT.append(pt)
+                pt=V.tone(y);e=float(MEAN@check.v(librosa.resample(y,orig_sr=V.SR,target_sr=16000)));g=e-.01*abs(12*np.log2(max(pt,60)/128));PT.append(pt);fm=firm(t,y,V.SR) if os.environ.get('FIRM') and s>=.92 else (0,0);g-=fm[0]
                 okt=s>=.92;okv=f>=.8 and l>=.6;okp=108<=pt<=155;ok=okt and okv and okp;why[0]+=not okt;why[1]+=not okv;why[2]+=not okp
                 r=((ok,g+min(s/.92,1)),y,round(s,2),round(f,2),round(l,2),h)
-                if t not in best or r[0]>best[t][0]:best[t]=r
+                if t not in best or r[0]>best[t][0]:best[t]=r;FM[t]=fm[1]
                 if n[t]%HALF:outq.put((t,None));continue
                 b=best[t][0];fine=b[0] and (n[t]>=PICK or b[1]-1>=V.ENOUGH)
-                if fine or n[t]>=3*PICK:SC.append(b[1]-1);tot[1]+=bool(b[0]);tot[2]+=sec;save(best.pop(t),rf(t));outq.put((t,True))
+                if fine or n[t]>=3*PICK:
+                    if os.environ.get('FIRM'):log('고름',round(b[1]-1,3),'높낮이/빠르기/고음',FM.get(t))
+                    SC.append(b[1]-1);tot[1]+=bool(b[0]);tot[2]+=sec;save(best.pop(t),rf(t));outq.put((t,True))
                 else:outq.put((t,False))
                 continue
             okv=f>=LIKE and l>=.6;okt=s>=.92 or same;bad=0.
