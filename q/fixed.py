@@ -2,6 +2,9 @@
 대기열에서 일을 가져가지 않는다. 첫 편은 기존 목소리와 견주려고 만든다. CODE=잠금을 여는 번호, OUT=드라이브 폴더"""
 import os,sys,json,time,subprocess,shutil,statistics as st,urllib.request as U,zipfile
 H=os.path.dirname(os.path.abspath(__file__));OUT=os.environ['OUT'];M='/content/models';L='/content/out';K='/content/lock'
+for c in('q/gpu.py','multiprocessing.spawn'):subprocess.run(['pkill','-9','-f',c])   # 멈춘 뒤 다시 눌렀을 때 앞의 것이 남지 않게
+for q in subprocess.run(['pgrep','-f','q/fixed.py'],capture_output=True,text=True).stdout.split():
+    if int(q)!=os.getpid():subprocess.run(['kill','-9',q])
 for d in(OUT,OUT+'/묶음',L,K,M):os.makedirs(d,exist_ok=True)
 say=lambda *a:print(time.strftime('%H:%M',time.gmtime(time.time()+32400)),*a,flush=True)
 def dec(i,o):subprocess.run(['openssl','enc','-d','-aes-256-cbc','-pbkdf2','-iter','300000','-pass','file:'+K+'/key','-in',i,'-out',o],check=True)
@@ -26,14 +29,14 @@ def keep(i):
     shutil.copy(z,OUT+'/묶음/');shutil.copy(a,OUT+'/')
     if i==A[0]:shutil.copy(f'{L}/{i}.flac',OUT+'/')
     shutil.copy(f'{L}/{i}.json',OUT+'/');sec+=j['d'];done+=1   # json이 마지막: 이것이 있으면 끝난 편
-    say(f'완성 {done}/{len(A)}',i,f'닮음 {v:.3f}','(귀로 확인)' if bad or v<.87 else '',f'소리 {sec/60:.0f}분, 걸린 시간 {(time.time()-T0)/60:.0f}분')
-first=[left[:1],left[1:]] if left and left[0]==A[0] else [left]   # 견본을 먼저 끝낸다
+    say(f'완성 {done}/{len(A)}',i,f'닮음 {v:.3f}','(귀로 확인)' if bad or v<.8 else '',f'소리 {sec/60:.0f}분, 걸린 시간 {(time.time()-T0)/60:.0f}분')
+first=[left[:2],left[2:]] if len(A)-len(left)<3 else [left]   # 견본을 먼저 끝낸다
 for part in first:
     w=set(part)
     for go in range(5):
         if not w:break
         json.dump({'env':{},'shards':[{i:D[i] for i in part if i in w}]},open('/content/b.json','w'),ensure_ascii=False)
-        p=subprocess.Popen([sys.executable,'-W','ignore',H+'/gpu.py','/content/b.json',f'{K}/{KO}.pt',L],env={**os.environ,'MODELS':M,'WORK':'/content/gw','THREADS':'2','DRY':'12'},stdout=subprocess.DEVNULL,stderr=open('/content/err.txt','w'));n=0
+        p=subprocess.Popen([sys.executable,'-W','ignore',H+'/gpu.py','/content/b.json',f'{K}/{KO}.pt',L],env={**os.environ,'MODELS':M,'WORK':'/content/gw','THREADS':'2','DRY':'12','PITCH':'104 116 140','BUDGET':'2200'},stdout=subprocess.DEVNULL,stderr=open('/content/err.txt','w'));n=0
         while True:
             e=p.poll()
             for i in sorted(w):
