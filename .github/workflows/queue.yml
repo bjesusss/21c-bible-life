@@ -29,11 +29,15 @@ jobs:
     env: {N: '${{ matrix.n }}', TEST: '${{ needs.plan.outputs.t }}', MODELS: /tmp/models, HF_HUB_DISABLE_TELEMETRY: '1'}
     steps:
       - run: echo "T0=$(date +%s)" >> $GITHUB_ENV
+      - run: grep -qE 'amx_bf16|avx512_bf16' /proc/cpuinfo && echo OK=1 >> $GITHUB_ENV || echo '느린 컴퓨터라 바로 마치고 다음 것을 받는다'
       - uses: actions/checkout@v4
+        if: env.OK == '1'
         with: {sparse-checkout: q, sparse-checkout-cone-mode: false, ref: '${{ github.ref_name }}'}
       - uses: actions/setup-python@v5
+        if: env.OK == '1'
         with: {python-version: '3.12'}
       - name: 준비
+        if: env.OK == '1'
         timeout-minutes: 25
         run: |
           grep -m1 'model name' /proc/cpuinfo; grep -qE 'amx_bf16|avx512_bf16' /proc/cpuinfo && echo 빠름 || echo 느림
@@ -48,6 +52,7 @@ jobs:
           for i in 1 2 3 4; do python -c "from huggingface_hub import snapshot_download as d;d('Qwen/Qwen3-TTS-12Hz-1.7B-Base',local_dir='/tmp/models/qwen')" > /dev/null 2>&1 && break; sleep 30; done
           sudo fallocate -l 10G /mnt/sw 2>/dev/null || sudo fallocate -l 10G /sw; for f in /mnt/sw /sw; do [ -f $f ] && sudo chmod 600 $f && sudo mkswap -q $f && sudo swapon $f || true; done; ls $MODELS
       - name: 녹음 1
+        if: env.OK == '1'
         id: r1
         env: {ART: ''}
         run: '[ -e /tmp/w/stop ] && python q/run.py end || python -W ignore q/run.py round'
@@ -56,6 +61,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with: {name: '${{ steps.r1.outputs.name }}-${{ matrix.n }}-1-${{ github.run_attempt }}', path: /tmp/up, retention-days: 90, compression-level: 0}
       - name: 녹음 2
+        if: env.OK == '1'
         id: r2
         env: {ART: '${{ steps.u1.outputs.artifact-id }}'}
         run: '[ -e /tmp/w/stop ] && python q/run.py end || python -W ignore q/run.py round'
@@ -64,6 +70,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with: {name: '${{ steps.r2.outputs.name }}-${{ matrix.n }}-2-${{ github.run_attempt }}', path: /tmp/up, retention-days: 90, compression-level: 0}
       - name: 녹음 3
+        if: env.OK == '1'
         id: r3
         env: {ART: '${{ steps.u2.outputs.artifact-id }}'}
         run: '[ -e /tmp/w/stop ] && python q/run.py end || python -W ignore q/run.py round'
@@ -72,6 +79,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with: {name: '${{ steps.r3.outputs.name }}-${{ matrix.n }}-3-${{ github.run_attempt }}', path: /tmp/up, retention-days: 90, compression-level: 0}
       - name: 녹음 4
+        if: env.OK == '1'
         id: r4
         env: {ART: '${{ steps.u3.outputs.artifact-id }}'}
         run: '[ -e /tmp/w/stop ] && python q/run.py end || python -W ignore q/run.py round'
@@ -80,6 +88,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with: {name: '${{ steps.r4.outputs.name }}-${{ matrix.n }}-4-${{ github.run_attempt }}', path: /tmp/up, retention-days: 90, compression-level: 0}
       - name: 녹음 5
+        if: env.OK == '1'
         id: r5
         env: {ART: '${{ steps.u4.outputs.artifact-id }}'}
         run: '[ -e /tmp/w/stop ] && python q/run.py end || python -W ignore q/run.py round'
@@ -88,6 +97,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with: {name: '${{ steps.r5.outputs.name }}-${{ matrix.n }}-5-${{ github.run_attempt }}', path: /tmp/up, retention-days: 90, compression-level: 0}
       - name: 녹음 6
+        if: env.OK == '1'
         id: r6
         env: {ART: '${{ steps.u5.outputs.artifact-id }}'}
         run: '[ -e /tmp/w/stop ] && python q/run.py end || python -W ignore q/run.py round'
@@ -96,6 +106,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with: {name: '${{ steps.r6.outputs.name }}-${{ matrix.n }}-6-${{ github.run_attempt }}', path: /tmp/up, retention-days: 90, compression-level: 0}
       - name: 녹음 7
+        if: env.OK == '1'
         id: r7
         env: {ART: '${{ steps.u6.outputs.artifact-id }}'}
         run: '[ -e /tmp/w/stop ] && python q/run.py end || python -W ignore q/run.py round'
@@ -104,6 +115,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with: {name: '${{ steps.r7.outputs.name }}-${{ matrix.n }}-7-${{ github.run_attempt }}', path: /tmp/up, retention-days: 90, compression-level: 0}
       - name: 녹음 8
+        if: env.OK == '1'
         id: r8
         env: {ART: '${{ steps.u7.outputs.artifact-id }}'}
         run: '[ -e /tmp/w/stop ] && python q/run.py end || python -W ignore q/run.py round'
@@ -112,6 +124,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with: {name: '${{ steps.r8.outputs.name }}-${{ matrix.n }}-8-${{ github.run_attempt }}', path: /tmp/up, retention-days: 90, compression-level: 0}
       - name: 녹음 9
+        if: env.OK == '1'
         id: r9
         env: {ART: '${{ steps.u8.outputs.artifact-id }}'}
         run: '[ -e /tmp/w/stop ] && python q/run.py end || python -W ignore q/run.py round'
@@ -120,6 +133,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with: {name: '${{ steps.r9.outputs.name }}-${{ matrix.n }}-9-${{ github.run_attempt }}', path: /tmp/up, retention-days: 90, compression-level: 0}
       - name: 녹음 10
+        if: env.OK == '1'
         id: r10
         env: {ART: '${{ steps.u9.outputs.artifact-id }}'}
         run: '[ -e /tmp/w/stop ] && python q/run.py end || python -W ignore q/run.py round'
@@ -128,6 +142,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with: {name: '${{ steps.r10.outputs.name }}-${{ matrix.n }}-10-${{ github.run_attempt }}', path: /tmp/up, retention-days: 90, compression-level: 0}
       - name: 녹음 11
+        if: env.OK == '1'
         id: r11
         env: {ART: '${{ steps.u10.outputs.artifact-id }}'}
         run: '[ -e /tmp/w/stop ] && python q/run.py end || python -W ignore q/run.py round'
@@ -136,6 +151,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with: {name: '${{ steps.r11.outputs.name }}-${{ matrix.n }}-11-${{ github.run_attempt }}', path: /tmp/up, retention-days: 90, compression-level: 0}
       - name: 녹음 12
+        if: env.OK == '1'
         id: r12
         env: {ART: '${{ steps.u11.outputs.artifact-id }}'}
         run: '[ -e /tmp/w/stop ] && python q/run.py end || python -W ignore q/run.py round'
@@ -144,6 +160,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with: {name: '${{ steps.r12.outputs.name }}-${{ matrix.n }}-12-${{ github.run_attempt }}', path: /tmp/up, retention-days: 90, compression-level: 0}
       - name: 녹음 13
+        if: env.OK == '1'
         id: r13
         env: {ART: '${{ steps.u12.outputs.artifact-id }}'}
         run: '[ -e /tmp/w/stop ] && python q/run.py end || python -W ignore q/run.py round'

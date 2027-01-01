@@ -22,7 +22,7 @@ def keys():
     ssl(0,H+'/mean.enc','/tmp/lock/mean.npy',True);ssl(0,H+'/v.enc','/tmp/lock/v.tar',True);subprocess.run(['tar','xf','/tmp/lock/v.tar','-C','/tmp/lock'],check=True)
 def sh(c,env,log):
     with open(log,'a') as f:return subprocess.run(c,env={**os.environ,**{k:str(v) for k,v in env.items()}},stdout=f,stderr=subprocess.STDOUT).returncode
-_z=None
+_z=None;HEARD={}
 def hear2(doc,j,fl,skip=()):
     """다른 받아쓰기로 문단마다 한 번 더 듣는다. 둘 다 어긋난 문단 번호"""
     global _z;import numpy as np,soundfile as sf,librosa,sherpa_onnx as so;sys.path.insert(0,H);import voice as V
@@ -37,8 +37,8 @@ def hear2(doc,j,fl,skip=()):
         for a in range(0,len(z),20*16000):
             q=_z[0].create_stream();q.accept_waveform(16000,np.concatenate([np.zeros(4000,'f'),z[a:a+20*16000+8000],np.zeros(6000,'f')]));_z[0].decode_stream(q);h.append(q.result.text)
         if V.like(t,' '.join(h))<.9:
-            b=V.like(t,_z[1](librosa.resample(np.pad(z,(3000,6000)),orig_sr=16000,target_sr=24000)))
-            if b<(.93 if len(V.key(t))>12 else .8):bad.append(i)
+            w=_z[1](librosa.resample(np.pad(z,(3000,6000)),orig_sr=16000,target_sr=24000));b=V.like(t,w);old=HEARD.get(t,'');HEARD[t]=w
+            if b<(.93 if len(V.key(t))>12 else .8) and not (b>.8 and old and V.like(old,w)>.97):bad.append(i)   # 새로 읽혀도 똑같이 들리면 받아쓰기가 글자를 다르게 적는 것이다(voice.py와 같은 규칙)
     return bad
 def one(job):
     import statistics as st
