@@ -22,7 +22,7 @@ jobs:
       - name: 준비
         run: |
           which ffmpeg >/dev/null || { sudo apt-get -qq update && sudo apt-get -qq install -y ffmpeg; }
-          pip install -q faster-whisper onnxruntime soundfile
+          pip install -q faster-whisper onnxruntime soundfile rapidfuzz
           curl -fsSL --retry 5 -o /tmp/voc.onnx https://huggingface.co/Politrees/UVR_resources/resolve/main/models/MDXNet/UVR-MDX-NET-Voc_FT.onnx
           echo '534b2070fcc7df514b13ef660dc8cbb328679c2374d04354a5c42bb14ecce111  /tmp/voc.onnx' | sha256sum -c
           mkdir -p /tmp/lock /tmp/pub && openssl genrsa -out /tmp/lock/p.pem 3072 2>/dev/null
