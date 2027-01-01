@@ -30,13 +30,13 @@ def keep(i):
     if i.startswith('same') or i==A[0]:shutil.copy(f'{L}/{i}.flac',OUT+'/')
     shutil.copy(f'{L}/{i}.json',OUT+'/');sec+=j['d'];done+=1   # json이 마지막: 이것이 있으면 끝난 편
     say(f'완성 {done}/{len(A)}',i,f'닮음 {v:.3f}','(귀로 확인)' if bad or v<.87 else '',f'소리 {sec/60:.0f}분, 걸린 시간 {(time.time()-T0)/60:.0f}분')
-first=[left[:2],left[2:]] if len(A)-len(left)<3 else [left]   # 견본을 먼저 끝낸다
+first=[left[:2],left[2:]] if len(A)-len(left)<3 and not SL and not os.environ.get('ALL') else [left]   # 견본을 먼저 끝낸다
 for part in first:
     w=set(part)
     for go in range(5):
         if not w or time.time()-T0>float(os.environ.get('SOFT','1e9')):break
         json.dump({'env':{},'shards':[{i:D[i] for i in part if i in w}]},open('/content/b'+SL+'.json','w'),ensure_ascii=False)
-        p=subprocess.Popen([sys.executable,'-W','ignore',H+'/gpu.py','/content/b'+SL+'.json',f'{K}/{KO}.pt',L],env={**os.environ,'MODELS':M,'WORK':'/content/gw'+SL,'THREADS':'2','DRY':'0','PICK':os.environ.get('PICK','2'),'MEAN':K+'/mean.npy','KEEP':'400','BUDGET':'2200'},stdout=subprocess.DEVNULL,stderr=open('/content/err'+SL+'.txt','w'));n=0
+        p=subprocess.Popen([sys.executable,'-W','ignore',H+'/gpu.py','/content/b'+SL+'.json',f'{K}/{KO}.pt',L],env={**os.environ,'MODELS':M,'WORK':'/content/gw'+SL,'THREADS':'2','DRY':'0','PICK':os.environ.get('PICK','2'),'MEAN':K+'/mean.npy','KEEP':os.environ.get('KEEP','110'),'BUDGET':'2200'},stdout=subprocess.DEVNULL,stderr=open('/content/err'+SL+'.txt','w'));n=0
         while True:
             e=p.poll()
             for i in sorted(w):

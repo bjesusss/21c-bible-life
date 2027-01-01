@@ -132,7 +132,7 @@ def finish(inq,path):
             try:return G[0].run(None,{'audio_values':z})[0]
             except Exception as e:log('다듬기를 잠깐 CPU로',type(e).__name__);G[0]=None;G[2]=15;gc.collect()
         G[2]-=1;G[1]=G[1] or ort.InferenceSession(os.environ['MODELS']+'/flashsr.onnx',providers=['CPUExecutionProvider']);return G[1].run(None,{'audio_values':z})[0]
-    V.UP=sharp;V._up=True
+    V.UP=sharp;V._up=True;V.PICK=0   # 여기서는 고른 토막을 잇기만 한다. 검사에 걸린 토막이 있어도 멈추지 않고 '귀로 확인'으로 적는다
     class T:
         class model:
             class speech_tokenizer:decode=None
