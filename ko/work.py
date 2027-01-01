@@ -16,7 +16,7 @@ def one(key):
     t = time.time(); sh('git', 'fetch', '-q', '--depth', '1', '--filter=blob:none', 'origin', BR)
     d = sh('git', 'show', f'FETCH_HEAD:ko/in/{N}/{key}.enc'); open('/tmp/i.enc', 'wb').write(d)
     sh('openssl', 'enc', '-d', '-aes-256-cbc', '-pbkdf2', '-iter', '300000', '-pass', f'file:{KEY}', '-in', '/tmp/i.enc', '-out', '/tmp/i.ogg')
-    mus, dur, used, n = clean2.Lec('/tmp/i.ogg', '/tmp/voc.onnx').run('/tmp/v.wav'); t1 = time.time()
+    mus, dur, used, n = clean2.Lec('/tmp/i.ogg', '/tmp/voc.onnx').run('/tmp/v.wav', key[:2] == 'os'); t1 = time.time()
     w, d2 = align.hear('/tmp/v.wav', M); cid, s1, s2 = find(w); rep = {'키': key, 'id': cid, '점수': [s1, s2], '길이': round(dur, 1), '배경음': mus}
     want = key_id(key); i = want or cid
     if i: r, q = align.align(align.texts('.', i), w, dur); rep.update(q); rep['시각'] = {'s': [round(float(x), 2) for x in r['s']], 'd': r['d']}; rep['맞춘 강의'] = i

@@ -33,8 +33,8 @@ class Lec:
         for a, b in zip(o, o[1:]):
             if b - a <= 4: m.update(range(a, b))
         return sorted(m)
-    def run(self, dst):
-        m = set(self.find()); y = self.x.copy(); fade = SR // 4
+    def run(self, dst, full=False):   # full: 작은 음악이 처음부터 끝까지 깔린 편은 모두 뺀다
+        m = set(range(self.n)) if full else set(self.find()); y = self.x.copy(); fade = SR // 4
         g = np.zeros(self.n * GEN, 'f4')
         for i in m: g[i*GEN:(i+1)*GEN] = 1
         for i in range(1, self.n):          # 경계는 음악이 없는 쪽에서 0.25초 동안 부드럽게 잇는다

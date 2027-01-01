@@ -1,6 +1,6 @@
 # 받아쓰기한 낱말 시각을 원고와 견주어 문단마다 시작 시각을 찾는다. 결과 모양은 앱의 다른 녹음 json과 같다: {"s":[...],"d":...}
 import re, sys, json
-from difflib import SequenceMatcher
+from rapidfuzz.distance import Levenshtein
 def norm(s): return re.sub(r'[^0-9a-z가-힣]', '', s.lower())
 def spoken(t): return re.sub(r'\([^)]*\d+:\d[^)]*\)', '', t)   # (요 3:3) 같은 성경 표시는 견줄 때 뺀다
 def hear(wav, model='small', device='auto'):
@@ -18,9 +18,10 @@ def align(blocks, words, dur):
     for w, s, e in words:
         n = norm(w); h += n; tm += [s + (e - s) * k / max(1, len(n)) for k in range(len(n))]
     hit = [None] * len(a)
-    for m in SequenceMatcher(None, a, h, autojunk=False).get_matching_blocks():
-        if m.size >= 2:
-            for k in range(m.size): hit[m.a + k] = m.b + k
+    # 처음부터 끝까지 한꺼번에 맞춘다. 가장 긴 조각부터 맞추면 되풀이되는 글에서 짝을 놓친다
+    for m in Levenshtein.opcodes(a, h):
+        if m.tag == 'equal' and m.src_end - m.src_start >= 2:
+            for k in range(m.src_end - m.src_start): hit[m.src_start + k] = m.dest_start + k
     start, cov = [], []
     for i in range(len(blocks)):
         ix = [k for k, o in enumerate(own) if o == i]; got = [k for k in ix if hit[k] is not None]
