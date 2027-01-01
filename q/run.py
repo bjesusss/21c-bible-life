@@ -50,7 +50,7 @@ def one(job):
         E={'RAW':raw,'MALLOC_ARENA_MAX':2}
         if e=='en':c=[sys.executable,'-W','ignore',H+'/en.py',H+'/voice_en.py',d+'/in.json','/tmp/lock/v6.pt',o];E['OFF']=r*100003
         elif e=='ms':c=[sys.executable,'-W','ignore',H+'/ms.py',d+'/in.json','/tmp/lock/v2.pt',o];E.update(HZ=131,SEED=5+r*7001)
-        else:c=[sys.executable,'-W','ignore',H+'/voice.py',d+'/in.json','/tmp/lock/v1.pt',o];E.update(SEED=5+r*70001,PICK=8,MEAN='/tmp/lock/mean.npy')
+        else:c=[sys.executable,'-W','ignore',H+'/voice.py',d+'/in.json','/tmp/lock/v1.pt',o];E.update(SEED=5+r*70001,PICK=0,MEAN='/tmp/lock/mean.npy')
         rc=sh(c,E,d+'/log')
         if rc or not os.path.exists(f'{o}/{k}.json'):
             err=[x for x in open(d+'/log',errors='ignore').read().split('\n') if 'Error' in x][-1:];raise RuntimeError('만들지 못함 '+str(rc)+' '+(err[0].split(':')[0][:60] if err else ''))
