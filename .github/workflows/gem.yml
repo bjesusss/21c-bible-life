@@ -1,0 +1,28 @@
+name: 제미나이 글
+on:
+  push:
+    branches: [claude/project-thread-84hfnl]
+    paths: ['gem/run.txt']
+permissions: {contents: write}
+concurrency: gem
+jobs:
+  gem:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env: {GEMINI_API_KEY: '${{ secrets.GEMINI_API_KEY }}'}
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          [ -n "$GEMINI_API_KEY" ] || { echo 열쇠 없음; exit 1; }
+          cd gem; export L=/tmp/l; mkdir -p $L /tmp/o
+          if [ ! -f lock.enc ]; then
+            openssl req -x509 -newkey rsa:3072 -nodes -days 365 -subj /CN=gem -keyout $L/k.pem -out lock.pem 2>/dev/null
+            openssl enc -aes-256-cbc -pbkdf2 -iter 600000 -pass env:GEMINI_API_KEY -in $L/k.pem -out lock.enc
+          elif [ -f in.enc ]; then
+            openssl enc -d -aes-256-cbc -pbkdf2 -iter 600000 -pass env:GEMINI_API_KEY -in lock.enc -out $L/k.pem
+            openssl cms -decrypt -inform DER -binary -inkey $L/k.pem -in in.enc -out $L/in.json
+            python3 gem.py $L/in.json /tmp/o
+            tar cf $L/o.tar -C /tmp/o . && openssl cms -encrypt -binary -aes256 -outform DER -in $L/o.tar -out out.enc mine.pem
+          fi
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A . && git commit -qm "제미나이 결과" && { git pull --rebase -q; git push -q; }
