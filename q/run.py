@@ -110,7 +110,7 @@ def many(jobs):
         if not Z or r and time.time()-T0>LIM-1500:break
         for f in glob.glob(d+'/o/*'):os.remove(f)
         json.dump({k:D['t'] for k,D in Z.items()},open(d+'/in.json','w'))
-        rc=sh([sys.executable,'-W','ignore',H+'/voice.py',d+'/in.json','/tmp/lock/v1.pt',d+'/o'],dict(RAW=raw,MALLOC_ARENA_MAX=2,SEED=5+r*70001,PICK=2,POOL=16,MEAN='/tmp/lock/mean.npy'),d+'/log')
+        rc=sh([sys.executable,'-W','ignore',H+'/'+os.environ.get('VOICE','voice.py'),d+'/in.json','/tmp/lock/v1.pt',d+'/o'],dict(RAW=raw,MALLOC_ARENA_MAX=2,SEED=5+r*70001,PICK=2,POOL=os.environ.get('POOLN','16'),MEAN='/tmp/lock/mean.npy'),d+'/log')
         if rc or not all(os.path.exists(f'{d}/o/{k}.json') for k in Z):
             err=[x for x in open(d+'/log',errors='ignore').read().split('\n') if 'Error' in x][-1:]
             if r==0:raise RuntimeError('만들지 못함 '+str(rc)+' '+(err[0][:80] if err else ''))
