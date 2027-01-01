@@ -7,7 +7,7 @@ on:
 permissions:
   contents: read
   id-token: write
-concurrency: {group: noeul-queue, cancel-in-progress: false}
+concurrency: {group: noeul-queue-main, cancel-in-progress: false}
 jobs:
   plan:
     runs-on: ubuntu-latest

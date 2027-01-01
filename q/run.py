@@ -42,7 +42,7 @@ def hear2(doc,j,fl,skip=()):
     return bad
 def one(job):
     import statistics as st
-    id=job['id'];t=time.time();d=f'{W}/{id}';shutil.rmtree(d,ignore_errors=True);os.makedirs(d);ssl(0,f'{H}/d/{id}.enc',d+'/d.json',True);D=json.load(open(d+'/d.json'));e=D['eng'];k=D.get('key',id);o=d+'/o';raw=d+'/raw';json.dump({k:D['t']},open(d+'/in.json','w'));best=None
+    id=job['id'];t=time.time();d=f'{W}/{id}';shutil.rmtree(d,ignore_errors=True);os.makedirs(d);ssl(0,f'{H}/d/{id}.enc',d+'/d.json',True);D=json.load(open(d+'/d.json'));e=D['eng'];k=D.get('key',id);o=d+'/o';raw=d+'/raw';os.makedirs(o);json.dump({k:D['t']},open(d+'/in.json','w'));best=None
     for r in range(4):
         if r and time.time()-T0>LIM-900:break
         for x in('.json','.flac'):
