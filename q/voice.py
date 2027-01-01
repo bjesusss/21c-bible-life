@@ -167,7 +167,25 @@ def finish(name,docs,G,X,done,out,check,tries,T0):
     weak=[[G[j][0][0],*done[j][2:5],X[j],done[j][5]] for j in range(len(G)) if not done[j][0][0]]
     json.dump({'fix':1,'s':start,'d':round(pos/SR,2),'weak':weak,'late':late,'chunks':len(G),'voice':[done[j][3] for j in range(len(G))]},open(f'{out}/{name}.json','w'),ensure_ascii=False)
     print(f'{name[:2]}* 소리 {pos/SR:.0f}초, 작업 {time.time()-T0:.0f}초, 확인할 곳 {len(weak)}/{len(G)}, 완성본에서 다른 목소리 {len(late)}, 만든 횟수 {tries}',flush=True)
-DRY=float(os.environ.get('DRY','0'))
+DRY=float(os.environ.get('DRY','0'));PICK=int(os.environ.get('PICK','0'))
+def pick(X,todo,done,m,P,check,ear,BATCH,seed,mean,n=PICK,hz=128):
+    """같은 글도 읽을 때마다 높이와 음색이 달라진다. 덩어리마다 n번 읽혀, 검사를 통과한 것 가운데 원본의 평균 목소리(mean)와 높이(hz)에 가장 가까운 것을 쓴다"""
+    C={j:[] for j in todo};L=sorted([j for j in todo for _ in range(n)],key=lambda j:len(X[j]));tries=0
+    for a in range(0,len(L),BATCH):
+        q=L[a:a+BATCH];torch.manual_seed(seed+a)
+        with torch.inference_mode():w,_=m.generate_voice_clone(text=[X[j] for j in q],language=['Korean']*len(q),voice_clone_prompt=[P]*len(q),max_new_tokens=int(max(len(X[j]) for j in q)*3+40),temperature=.7,subtalker_temperature=.7)
+        for j,y in zip(q,w):
+            y=np.asarray(y,'f');tries+=1
+            if len(y)<SR*.4:continue
+            f,l=check(y);p=tone(y);e=float(mean@check.v(librosa.resample(y,orig_sr=SR,target_sr=16000)));C[j].append((e-.01*abs(12*np.log2(max(p,60)/hz)),y,f,l,p,e))
+    for j,c in C.items():   # 가까운 차례로 받아 적어, 글이 맞는 첫째 것을 쓴다
+        for g,y,f,l,p,e in sorted(c,key=lambda x:-x[0]):
+            t=X[j];h=ear(y);k=like(t,h);sec=len(y)/SR
+            if not len(t)*.075<sec+.6<len(t)*.26+2.2:k*=.8
+            ok=f>=.8 and l>=.6 and 108<=p<=155 and k>=.92;z=((ok,g+min(k/.92,1)),y,round(k,2),round(f,2),round(l,2),h)
+            if j not in done or z[0]>done[j][0]:done[j]=z
+            if ok:print('고름',j,f'{len(c)}번 중, 평균 목소리와 {e:.3f}, 높이 {p:.0f}',flush=True);break
+    return tries
 def main():
     docs=json.load(open(sys.argv[1]));out=sys.argv[3];os.makedirs(out,exist_ok=True)
     from qwen_tts import Qwen3TTSModel
@@ -193,7 +211,15 @@ def main():
             for j in todo:
                 if os.path.exists(rf(j)):done[j]=torch.load(rf(j),weights_only=False)
             todo=[j for j in todo if j not in done]
-        for go in range(5):
+        if PICK:
+            mean=np.load(os.environ['MEAN'])
+            for go in range(3):
+                todo=[j for j in range(len(G)) if j not in done or not done[j][0][0]]
+                if todo:tries+=pick(X,todo,done,m,P,check,ear,BATCH,seed+go*5000,mean)
+                for j in todo:
+                    if RAW and j in done and done[j][0][0]:torch.save(done[j],rf(j))
+            todo=[]
+        for go in range(0 if PICK else 5):
             todo.sort(key=lambda j:len(X[j]));bad=[]
             for a in range(0,len(todo),BATCH):
                 q=todo[a:a+BATCH];torch.manual_seed(seed+a);n=len(q);tp=(.7,.6,.7,.5,.6)[go]

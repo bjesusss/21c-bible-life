@@ -19,7 +19,7 @@ def keys():
     os.makedirs('/tmp/lock',mode=0o700,exist_ok=True);k=call('/key',c=open(H+'/key.rsa').read().strip())
     for n,v in(('key',k['key']),('listen',k['listen'])):
         print('::add-mask::'+v);f=os.open('/tmp/lock/'+n,os.O_CREAT|os.O_WRONLY|os.O_TRUNC,0o600);os.write(f,v.encode());os.close(f)
-    ssl(0,H+'/v.enc','/tmp/lock/v.tar',True);subprocess.run(['tar','xf','/tmp/lock/v.tar','-C','/tmp/lock'],check=True)
+    ssl(0,H+'/mean.enc','/tmp/lock/mean.npy',True);ssl(0,H+'/v.enc','/tmp/lock/v.tar',True);subprocess.run(['tar','xf','/tmp/lock/v.tar','-C','/tmp/lock'],check=True)
 def sh(c,env,log):
     with open(log,'a') as f:return subprocess.run(c,env={**os.environ,**{k:str(v) for k,v in env.items()}},stdout=f,stderr=subprocess.STDOUT).returncode
 _z=None
@@ -50,7 +50,7 @@ def one(job):
         E={'RAW':raw,'MALLOC_ARENA_MAX':2}
         if e=='en':c=[sys.executable,'-W','ignore',H+'/en.py',H+'/voice_en.py',d+'/in.json','/tmp/lock/v6.pt',o];E['OFF']=r*100003
         elif e=='ms':c=[sys.executable,'-W','ignore',H+'/ms.py',d+'/in.json','/tmp/lock/v2.pt',o];E.update(HZ=131,SEED=5+r*7001)
-        else:c=[sys.executable,'-W','ignore',H+'/voice.py',d+'/in.json','/tmp/lock/v1.pt',o];E.update(SEED=5+r*70001,DRY=12)
+        else:c=[sys.executable,'-W','ignore',H+'/voice.py',d+'/in.json','/tmp/lock/v1.pt',o];E.update(SEED=5+r*70001,PICK=8,MEAN='/tmp/lock/mean.npy')
         rc=sh(c,E,d+'/log')
         if rc or not os.path.exists(f'{o}/{k}.json'):
             err=[x for x in open(d+'/log',errors='ignore').read().split('\n') if 'Error' in x][-1:];raise RuntimeError('만들지 못함 '+str(rc)+' '+(err[0].split(':')[0][:60] if err else ''))
