@@ -20,8 +20,18 @@ def keys():
     for n,v in(('key',k['key']),('listen',k['listen'])):
         print('::add-mask::'+v);f=os.open('/tmp/lock/'+n,os.O_CREAT|os.O_WRONLY|os.O_TRUNC,0o600);os.write(f,v.encode());os.close(f)
     ssl(0,H+'/mean.enc','/tmp/lock/mean.npy',True);ssl(0,H+'/v.enc','/tmp/lock/v.tar',True);subprocess.run(['tar','xf','/tmp/lock/v.tar','-C','/tmp/lock'],check=True)
+LAST=[time.time(),''];STALL=float(os.environ.get('STALL','600'))
 def sh(c,env,log):
-    with open(log,'a') as f:return subprocess.run(c,env={**os.environ,**{k:str(v) for k,v in env.items()}},stdout=f,stderr=subprocess.STDOUT).returncode
+    """묶음이 하나 끝날 때마다 log에 줄이 생긴다. 10분 동안 새 줄이 없으면 멈춘 것으로 보고 다시 켠다(끝난 묶음은 이어서 쓴다). 두 번 켜도 안 되면 편을 돌려준다"""
+    for go in range(3):
+        with open(log,'a') as f:p=subprocess.Popen(c,env={**os.environ,**{k:str(v) for k,v in env.items()}},stdout=f,stderr=subprocess.STDOUT)
+        z=os.path.getsize(log);LAST[0]=time.time()
+        while p.poll() is None:
+            time.sleep(3);y=os.path.getsize(log)
+            if y!=z:z=y;LAST[0]=time.time()
+            elif time.time()-LAST[0]>STALL:p.kill();p.wait();print('10분 동안 나아가지 않아 다시 켬',flush=True);break
+        else:return p.returncode
+    raise RuntimeError('두 번 다시 켜도 나아가지 않음')
 _z=None;HEARD={}
 def hear2(doc,j,fl,skip=()):
     """다른 받아쓰기로 문단마다 한 번 더 듣는다. 둘 다 어긋난 문단 번호"""
@@ -31,6 +41,7 @@ def hear2(doc,j,fl,skip=()):
     y,sr=sf.read(fl,dtype='float32');x=librosa.resample(y,orig_sr=sr,target_sr=16000);s=j['s']+[j['d']];bad=[]
     if len(j['s'])!=len(doc):return list(range(len(doc)))
     for i,t in enumerate(doc):
+        LAST[0]=time.time()
         if len(V.key(t))<2:continue
         z=x[int(max(0,s[i]-.1)*16000):int(s[i+1]*16000)];h=[]
         if len(z)<1600:bad.append(i);continue
@@ -142,15 +153,16 @@ def main():
         if el>4.4*3600:break
         J=[];end=False;n=0
         while n<3300 and len(J)<8:   # 짧은 편은 모아서, 긴 편은 하나씩
-            r=call('/take',fast=FAST,max=4500 if el<2*3600 else 1600,test=TEST)
+            r=call('/take',fast=FAST,max=4500 if el<2*3600 else 1600,test=TEST,lease=1080)
             if not r.get('job'):print('남은 일 없음' if not r.get('closed') else '아직 시작 전',flush=True);end=True;break
             J.append(r['job']);n+=r['job']['n']
         if J:
             go=threading.Event()
             def beat():
-                while not go.wait(600):
+                while not go.wait(240):
+                    if time.time()-LAST[0]>STALL+120:print('멈춤: 이 컴퓨터를 끝내고 편을 넘김',flush=True);os._exit(1)
                     for j in J:
-                        try:call('/beat',id=j['id'])
+                        try:call('/beat',id=j['id'],lease=1080,ago=int(time.time()-LAST[0]))
                         except Exception:pass
             threading.Thread(target=beat,daemon=True).start();OUT[:]=L
             try:L+=many(J);json.dump(L,open('/tmp/w/list.json','w'),ensure_ascii=False)

@@ -170,12 +170,18 @@ def finish(name,docs,G,X,done,out,check,tries,T0):
 DRY=float(os.environ.get('DRY','0'));PICK=int(os.environ.get('PICK','0'))
 HEARD={}
 def one_batch(X,q,C,m,P,check,seed,mean,hz):
-    torch.manual_seed(seed)
+    K=os.environ.get('RAW') and os.path.join(os.environ['RAW'],'b-'+hashlib.md5(('|'.join(X[j] for j in q)+str(seed)).encode()).hexdigest()+'.pt')
+    if K and os.path.exists(K):   # 다시 켰을 때 이미 읽힌 묶음은 이어서 쓴다
+        for i,c in torch.load(K,weights_only=False):C[q[i]].append(c)
+        return
+    n0={j:len(C[j]) for j in set(q)};t0=time.time();torch.manual_seed(seed)
     with torch.inference_mode():w,_=m.generate_voice_clone(text=[X[j] for j in q],language=['Korean']*len(q),voice_clone_prompt=[P]*len(q),max_new_tokens=int(max(len(X[j]) for j in q)*3+40),temperature=.7,subtalker_temperature=.7)
     for j,y in zip(q,w):
         y=np.asarray(y,'f')
         if len(y)<SR*.4:continue
         f,l=check(y);p=tone(y);e=float(mean@check.v(librosa.resample(y,orig_sr=SR,target_sr=16000)));C[j].append((e-.01*abs(12*np.log2(max(p,60)/hz)),y,f,l,p,e))
+    if K:torch.save([(q.index(j),c) for j in n0 for c in C[j][n0[j]:]],K+'.t');os.replace(K+'.t',K)
+    print(f'묶음 {len(q)}개 {time.time()-t0:.0f}초',flush=True)
 ENOUGH=.925   # 여덟 번 읽혀 고른 첫 편의 가운데 값. 네 번 만에 이만큼 가까우면 더 읽히지 않는다
 def pick(X,todo,done,m,P,check,ear,BATCH,seed,mean,n=PICK,hz=128):
     """같은 글도 읽을 때마다 높이와 음색이 달라진다. 덩어리마다 n번 읽혀, 검사를 통과한 것 가운데 원본의 평균 목소리(mean)와 높이(hz)에 가장 가까운 것을 쓴다"""

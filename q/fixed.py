@@ -36,13 +36,16 @@ for part in first:
     for go in range(5):
         if not w or time.time()-T0>float(os.environ.get('SOFT','1e9')):break
         json.dump({'env':{},'shards':[{i:D[i] for i in part if i in w}]},open('/content/b'+SL+'.json','w'),ensure_ascii=False)
-        p=subprocess.Popen([sys.executable,'-W','ignore',H+'/gpu.py','/content/b'+SL+'.json',f'{K}/{KO}.pt',L],env={**os.environ,'MODELS':M,'WORK':'/content/gw'+SL,'THREADS':'2','DRY':'0','PICK':os.environ.get('PICK','2'),'MEAN':K+'/mean.npy','KEEP':os.environ.get('KEEP','110'),'BUDGET':'2200'},stdout=subprocess.DEVNULL,stderr=open('/content/err'+SL+'.txt','w'));n=0
+        p=subprocess.Popen([sys.executable,'-W','ignore',H+'/gpu.py','/content/b'+SL+'.json',f'{K}/{KO}.pt',L],env={**os.environ,'MODELS':M,'WORK':'/content/gw'+SL,'THREADS':'2','DRY':'0','PICK':os.environ.get('PICK','2'),'MEAN':K+'/mean.npy','KEEP':os.environ.get('KEEP','110'),'BUDGET':'2200'},stdout=subprocess.DEVNULL,stderr=open('/content/err'+SL+'.txt','w'));n=0;last=time.time()+180
         while True:
             e=p.poll()
             for i in sorted(w):
                 if os.path.exists(f'{L}/{i}.json') and (e is not None or time.time()-os.path.getmtime(f'{L}/{i}.json')>3):keep(i);w.discard(i)
             if e is not None:break
             time.sleep(5);n+=1
+            for f in(L+'/progress0.txt',os.environ.get('WORK','/content/gw'+SL)+'/raw'):
+                if os.path.exists(f):last=max(last,os.path.getmtime(f))
+            if time.time()-last>600:say('10분 동안 나아가지 않아 다시 켭니다');p.kill();e=-9;break
             if n%24==0:
                 try:say('만드는 중:',open(L+'/progress0.txt').read().strip().split('\n')[-1][15:])
                 except OSError:pass
