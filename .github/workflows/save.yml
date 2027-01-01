@@ -1,0 +1,22 @@
+name: 완성본 보관
+on:
+  push:
+    branches: [claude/project-thread-oiz7o3]
+    paths: ['q/save.txt']
+permissions:
+  contents: write
+  actions: read
+concurrency: {group: noeul-save, cancel-in-progress: true}
+jobs:
+  save:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix: {n: [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16]}
+    steps:
+      - uses: actions/checkout@v4
+        with: {sparse-checkout: q/save.*, sparse-checkout-cone-mode: false, persist-credentials: false, ref: '${{ github.ref_name }}'}
+      - run: python3 -u q/save.py
+        env: {GH_TOKEN: '${{ github.token }}'}
