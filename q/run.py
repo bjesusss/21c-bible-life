@@ -66,8 +66,9 @@ def one(job):
             short=sorted(set(h0)-set(h));bad=sorted({w[0] for w in j['weak']}|set(h));n=[len(j['weak']),len(h)]
             if e=='voice':
                 import voice as V
-                for g in V.pieces(D['t'],lim=170):
-                    if any(i in h0 for i,_ in g):
+                low=set() if tone else set(sorted(range(len(j['voice'])),key=lambda x:j['voice'][x])[:len(j['voice'])//2+1])   # 닮음이 모자라면 가장 덜 닮은 토막을 다시 만든다
+                for q,g in enumerate(V.pieces(D['t'],lim=170)):
+                    if q in low or any(i in h0 for i,_ in g):
                         p=f"{raw}/{hashlib.md5(' '.join(x for _,x in g).encode()).hexdigest()}.pt"
                         if os.path.exists(p):os.remove(p)
         s=(not tone,sum(n))
