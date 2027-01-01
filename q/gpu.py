@@ -6,6 +6,7 @@ os.environ.setdefault('DEV','cuda:0');os.environ.setdefault('TONE','8')
 HERE=os.path.dirname(os.path.abspath(__file__));sys.path.insert(0,HERE)
 B_PATH,V_PATH,OUT=sys.argv[1:4];PART=os.environ.get('PART','0/1').split('/');WORK=os.environ.get('WORK','/tmp/gpuwork');RAW=WORK+'/raw'
 GPU=os.environ['DEV']!='cpu';TRY=int(os.environ.get('TRY','5'));LIKE=float(os.environ.get('LIKE','.8'));LO,MID,HI=map(float,os.environ.get('PITCH','108 130 155').split())   # 말 높이(Hz): 낮은 끝, 가운데, 높은 끝
+PICK=int(os.environ.get('PICK','0'));HALF=PICK//2 or 1   # 한 토막을 여러 번 읽혀 원본의 평균 목소리에 가장 가까운 것을 고른다(voice.py의 pick과 같은 기준)
 def log(*a):
     s=time.strftime('%m-%d %H:%M:%S',time.gmtime(time.time()+9*3600))+' '+' '.join(map(str,a))
     with open(f'{OUT}/progress{PART[0]}.txt','a') as f:f.write(s+'\n')
@@ -74,6 +75,7 @@ def judge(inq,outq):
             return o
     else:
         E=V.Ear();hear=lambda ys:[E(y) for y in ys]
+    MEAN=np.load(os.environ['MEAN']) if PICK else None;SC=[]
     PT=[];best={};heard={};n={};why=[0,0,0];tot=[0,0,0.];log('검사 준비')
     while (z:=inq.get()) is not None:
         t0=time.time();U,W=z;ys=[np.asarray(y,'float32')/32767 for y in W]
@@ -82,7 +84,18 @@ def judge(inq,outq):
             sec=len(y)/V.SR;s=V.like(t,h);n[t]=n.get(t,0)+1;tot[0]+=1
             if not len(t)*.075<sec+.6<len(t)*.26+2.2:s*=.8
             same=t in heard and V.like(heard[t],h)>.97 and s>.8;heard[t]=h
-            f,l=check(y);okv=f>=LIKE and l>=.6;okt=s>=.92 or same;bad=0.
+            f,l=check(y)
+            if PICK:
+                pt=V.tone(y);e=float(MEAN@check.v(librosa.resample(y,orig_sr=V.SR,target_sr=16000)));g=e-.01*abs(12*np.log2(max(pt,60)/128));PT.append(pt)
+                okt=s>=.92;okv=f>=.8 and l>=.6;okp=108<=pt<=155;ok=okt and okv and okp;why[0]+=not okt;why[1]+=not okv;why[2]+=not okp
+                r=((ok,g+min(s/.92,1)),y,round(s,2),round(f,2),round(l,2),h)
+                if t not in best or r[0]>best[t][0]:best[t]=r
+                if n[t]%HALF:outq.put((t,None));continue
+                b=best[t][0];fine=b[0] and (n[t]>=PICK or b[1]-1>=V.ENOUGH)
+                if fine or n[t]>=3*PICK:SC.append(b[1]-1);tot[1]+=bool(b[0]);tot[2]+=sec;save(best.pop(t),rf(t));outq.put((t,True))
+                else:outq.put((t,False))
+                continue
+            okv=f>=LIKE and l>=.6;okt=s>=.92 or same;bad=0.
             if MS:   # 원고: 높이가 고른 것만 통과시키고, 빠지거나 더 들어간 말을 본다
                 pt,sd,mx=ms.pit(y);semi=abs(12*np.log2(max(pt,50)/ms.HZ));de,ins=ms.gap(t,h);okt=s>=.92 and de<6 and ins<8;bad=sd+.6*max(0,semi-1)+.12*mx;need=ms.NEED[min(n[t],4)-1];okp=(sd<=need and semi<=ms.SEMI and mx<=ms.MX) or (n[t]>1 and bad<=need+ms.LATE)
             else:pt=V.tone(y);okp=LO<=pt<=HI
@@ -96,7 +109,7 @@ def judge(inq,outq):
             if ok or n[t]>=TRY:
                 save(best.pop(t),rf(t));tot[1]+=ok;tot[2]+=sec;outq.put((t,True))
             else:outq.put((t,False))
-        if tot[0]%200<len(U):log(f'검사 {tot[0]}번, 통과 {tot[1]}, 통과한 소리 {tot[2]/60:.0f}분, 까닭 글/목소리/높이 {why}, 높이 {np.percentile(PT,[10,50,90]).round()}, 이번 {len(U)}개 {time.time()-t0:.0f}초, 밀린 묶음 {inq.qsize()}')
+        if tot[0]%200<len(U):log(f'검사 {tot[0]}번, 통과 {tot[1]}, 통과한 소리 {tot[2]/60:.0f}분, 까닭 글/목소리/높이 {why}, 높이 {np.percentile(PT,[10,50,90]).round()}, 원본과의 닮음 {np.median(SC) if PICK and SC else 0:.3f}, 이번 {len(U)}개 {time.time()-t0:.0f}초, 밀린 묶음 {inq.qsize()}')
 def finish(inq,path):
     """토막이 다 모인 글을 이어 붙이고 다듬어 저장한다"""
     import torch,voice as V,qwen_tts
@@ -157,7 +170,7 @@ def main():
             except queue.Empty:break
             fly-=1
             if ok:settle(t)
-            else:pool.append(t)
+            elif ok is False:pool+=[t]*HALF
         while todo and len(pool)<KEEP and time.time()<soft:
             if time.time()-asked>600:skip=skips();asked=time.time()
             k=todo.pop(0)
@@ -165,7 +178,7 @@ def main():
             X={' '.join(t for _,t in g) for g in V.pieces(D[k],lim=int(os.environ.get('LIMC','170')))};X={t for t in X if not os.path.exists(rf(t))};need[k]=set(X)
             if not X:del need[k];fq.put(k);continue
             for t in X:
-                if t not in wait:pool.append(t);age[t]=len(age)   # 먼저 시작한 글부터 끝낸다
+                if t not in wait:pool+=[t]*HALF;age[t]=len(age)   # 먼저 시작한 글부터 끝낸다
                 wait.setdefault(t,[]).append(k)
         if not pool:
             if fly:time.sleep(.5);continue

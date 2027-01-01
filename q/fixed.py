@@ -10,13 +10,13 @@ say=lambda *a:print(time.strftime('%H:%M',time.gmtime(time.time()+32400)),*a,flu
 def dec(i,o):subprocess.run(['openssl','enc','-d','-aes-256-cbc','-pbkdf2','-iter','300000','-pass','file:'+K+'/key','-in',i,'-out',o],check=True)
 k=json.load(U.urlopen(U.Request('https://noeul-queue.jesuswaymaker.workers.dev/gkey',json.dumps({'code':os.environ['CODE'],'c':open(H+'/key.rsa').read().strip()}).encode(),{'content-type':'application/json','user-agent':'noeul'}),timeout=60))
 with open(os.open(K+'/key',os.O_CREAT|os.O_WRONLY|os.O_TRUNC,0o600),'w') as f:f.write(k['key'])
-dec(H+'/v.enc',K+'/v.tar');subprocess.run(['tar','xf',K+'/v.tar','-C',K],check=True);KO=open(H+'/ko.txt').read().strip()
+dec(H+'/v.enc',K+'/v.tar');subprocess.run(['tar','xf',K+'/v.tar','-C',K],check=True);KO='v1';dec(H+'/mean.enc',K+'/mean.npy')
 say('목소리 모델을 받는 중입니다(몇 분)')
 from huggingface_hub import snapshot_download
 snapshot_download('Qwen/Qwen3-TTS-12Hz-1.7B-Base',local_dir=M+'/qwen')
 for u,f in(('https://github.com/k2-fsa/sherpa-onnx/releases/download/speaker-recongition-models/3dspeaker_speech_eres2net_base_200k_sv_zh-cn_16k-common.onnx','spk.onnx'),('https://huggingface.co/YatharthS/FlashSR/resolve/main/onnx/model.onnx','flashsr.onnx')):
     if not os.path.exists(f'{M}/{f}'):subprocess.run(['curl','-fsSL','--retry','5','-o',f'{M}/{f}',u],check=True)
-A=json.load(open(H+'/fixed.json'));left=[i for i in A if not os.path.exists(f'{OUT}/{i}.json')];D={}
+A=json.load(open(f"{H}/{os.environ.get('LIST','fixed')}.json"));left=[i for i in A if not os.path.exists(f'{OUT}/{i}.json')];D={}
 for i in left:dec(f'{H}/d/{i}.enc',K+'/d');D[i]=json.load(open(K+'/d'))['t']
 say(f'모두 {len(A)}편 가운데 남은 {len(left)}편을 만듭니다');T0=time.time();sec=0;done=len(A)-len(left)
 def keep(i):
@@ -27,7 +27,7 @@ def keep(i):
     with zipfile.ZipFile(z,'w') as f:
         for x in('.m4a','.json'):f.write(f'{L}/{i}{x}',i+x)
     shutil.copy(z,OUT+'/묶음/');shutil.copy(a,OUT+'/')
-    if i in A[:2]:shutil.copy(f'{L}/{i}.flac',OUT+'/')
+    if i.startswith('same') or i==A[0]:shutil.copy(f'{L}/{i}.flac',OUT+'/')
     shutil.copy(f'{L}/{i}.json',OUT+'/');sec+=j['d'];done+=1   # json이 마지막: 이것이 있으면 끝난 편
     say(f'완성 {done}/{len(A)}',i,f'닮음 {v:.3f}','(귀로 확인)' if bad or v<.87 else '',f'소리 {sec/60:.0f}분, 걸린 시간 {(time.time()-T0)/60:.0f}분')
 first=[left[:2],left[2:]] if len(A)-len(left)<3 else [left]   # 견본을 먼저 끝낸다
@@ -36,7 +36,7 @@ for part in first:
     for go in range(5):
         if not w:break
         json.dump({'env':{},'shards':[{i:D[i] for i in part if i in w}]},open('/content/b.json','w'),ensure_ascii=False)
-        p=subprocess.Popen([sys.executable,'-W','ignore',H+'/gpu.py','/content/b.json',f'{K}/{KO}.pt',L],env={**os.environ,'MODELS':M,'WORK':'/content/gw','THREADS':'2','DRY':'12','PITCH':'114 126 142','LIKE':'.87','TRY':'8','BUDGET':'2200'},stdout=subprocess.DEVNULL,stderr=open('/content/err.txt','w'));n=0
+        p=subprocess.Popen([sys.executable,'-W','ignore',H+'/gpu.py','/content/b.json',f'{K}/{KO}.pt',L],env={**os.environ,'MODELS':M,'WORK':'/content/gw','THREADS':'2','DRY':'0','PICK':'8','MEAN':K+'/mean.npy','KEEP':'400','BUDGET':'2200'},stdout=subprocess.DEVNULL,stderr=open('/content/err.txt','w'));n=0
         while True:
             e=p.poll()
             for i in sorted(w):
@@ -44,7 +44,7 @@ for part in first:
             if e is not None:break
             time.sleep(5);n+=1
             if n%24==0:
-                try:say('만드는 중:',open(L+'/progress0.txt').read().strip().split('\n')[-1][15:120])
+                try:say('만드는 중:',open(L+'/progress0.txt').read().strip().split('\n')[-1][15:])
                 except OSError:pass
         if w:say('다시 켭니다',e);print(open('/content/err.txt').read()[-700:],flush=True);subprocess.run(['pkill','-9','-f','q/gpu.py']);time.sleep(5)
 say('끝났습니다. 들려드린 뒤 좋다고 하시면 나머지를 만듭니다' if done==len(A) else f'{len(A)-done}편이 남았습니다. 단추를 다시 눌러 주세요')
