@@ -27,16 +27,16 @@ def keep(i):
     with zipfile.ZipFile(z,'w') as f:
         for x in('.m4a','.json'):f.write(f'{L}/{i}{x}',i+x)
     shutil.copy(z,OUT+'/묶음/');shutil.copy(a,OUT+'/')
-    if i==A[0]:shutil.copy(f'{L}/{i}.flac',OUT+'/')
+    if i in A[:2]:shutil.copy(f'{L}/{i}.flac',OUT+'/')
     shutil.copy(f'{L}/{i}.json',OUT+'/');sec+=j['d'];done+=1   # json이 마지막: 이것이 있으면 끝난 편
-    say(f'완성 {done}/{len(A)}',i,f'닮음 {v:.3f}','(귀로 확인)' if bad or v<.8 else '',f'소리 {sec/60:.0f}분, 걸린 시간 {(time.time()-T0)/60:.0f}분')
+    say(f'완성 {done}/{len(A)}',i,f'닮음 {v:.3f}','(귀로 확인)' if bad or v<.87 else '',f'소리 {sec/60:.0f}분, 걸린 시간 {(time.time()-T0)/60:.0f}분')
 first=[left[:2],left[2:]] if len(A)-len(left)<3 else [left]   # 견본을 먼저 끝낸다
 for part in first:
     w=set(part)
     for go in range(5):
         if not w:break
         json.dump({'env':{},'shards':[{i:D[i] for i in part if i in w}]},open('/content/b.json','w'),ensure_ascii=False)
-        p=subprocess.Popen([sys.executable,'-W','ignore',H+'/gpu.py','/content/b.json',f'{K}/{KO}.pt',L],env={**os.environ,'MODELS':M,'WORK':'/content/gw','THREADS':'2','DRY':'12','PITCH':'104 116 140','BUDGET':'2200'},stdout=subprocess.DEVNULL,stderr=open('/content/err.txt','w'));n=0
+        p=subprocess.Popen([sys.executable,'-W','ignore',H+'/gpu.py','/content/b.json',f'{K}/{KO}.pt',L],env={**os.environ,'MODELS':M,'WORK':'/content/gw','THREADS':'2','DRY':'12','PITCH':'114 126 142','LIKE':'.87','TRY':'8','BUDGET':'2200'},stdout=subprocess.DEVNULL,stderr=open('/content/err.txt','w'));n=0
         while True:
             e=p.poll()
             for i in sorted(w):
@@ -47,4 +47,4 @@ for part in first:
                 try:say('만드는 중:',open(L+'/progress0.txt').read().strip().split('\n')[-1][15:120])
                 except OSError:pass
         if w:say('다시 켭니다',e);print(open('/content/err.txt').read()[-700:],flush=True);subprocess.run(['pkill','-9','-f','q/gpu.py']);time.sleep(5)
-say('끝났습니다' if done==len(A) else f'{len(A)-done}편이 남았습니다. 단추를 다시 눌러 주세요')
+say('끝났습니다. 들려드린 뒤 좋다고 하시면 나머지를 만듭니다' if done==len(A) else f'{len(A)-done}편이 남았습니다. 단추를 다시 눌러 주세요')

@@ -5,7 +5,7 @@ import multiprocessing as mp
 os.environ.setdefault('DEV','cuda:0');os.environ.setdefault('TONE','8')
 HERE=os.path.dirname(os.path.abspath(__file__));sys.path.insert(0,HERE)
 B_PATH,V_PATH,OUT=sys.argv[1:4];PART=os.environ.get('PART','0/1').split('/');WORK=os.environ.get('WORK','/tmp/gpuwork');RAW=WORK+'/raw'
-GPU=os.environ['DEV']!='cpu';TRY=5;LO,MID,HI=map(float,os.environ.get('PITCH','108 130 155').split())   # 말 높이(Hz): 낮은 끝, 가운데, 높은 끝
+GPU=os.environ['DEV']!='cpu';TRY=int(os.environ.get('TRY','5'));LIKE=float(os.environ.get('LIKE','.8'));LO,MID,HI=map(float,os.environ.get('PITCH','108 130 155').split())   # 말 높이(Hz): 낮은 끝, 가운데, 높은 끝
 def log(*a):
     s=time.strftime('%m-%d %H:%M:%S',time.gmtime(time.time()+9*3600))+' '+' '.join(map(str,a))
     with open(f'{OUT}/progress{PART[0]}.txt','a') as f:f.write(s+'\n')
@@ -82,7 +82,7 @@ def judge(inq,outq):
             sec=len(y)/V.SR;s=V.like(t,h);n[t]=n.get(t,0)+1;tot[0]+=1
             if not len(t)*.075<sec+.6<len(t)*.26+2.2:s*=.8
             same=t in heard and V.like(heard[t],h)>.97 and s>.8;heard[t]=h
-            f,l=check(y);okv=f>=.8 and l>=.6;okt=s>=.92 or same;bad=0.
+            f,l=check(y);okv=f>=LIKE and l>=.6;okt=s>=.92 or same;bad=0.
             if MS:   # 원고: 높이가 고른 것만 통과시키고, 빠지거나 더 들어간 말을 본다
                 pt,sd,mx=ms.pit(y);semi=abs(12*np.log2(max(pt,50)/ms.HZ));de,ins=ms.gap(t,h);okt=s>=.92 and de<6 and ins<8;bad=sd+.6*max(0,semi-1)+.12*mx;need=ms.NEED[min(n[t],4)-1];okp=(sd<=need and semi<=ms.SEMI and mx<=ms.MX) or (n[t]>1 and bad<=need+ms.LATE)
             else:pt=V.tone(y);okp=LO<=pt<=HI
