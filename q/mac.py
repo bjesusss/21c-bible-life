@@ -10,13 +10,13 @@ def call(p,**b):
         except Exception:
             if t==7:raise
             time.sleep(min(120,4*2**t))
-src=open(H+'/run.py').read().rsplit('\nmain()',1)[0];src=src.replace("KEY='/tmp/lock/key'",f"KEY={W+'/lock/key'!r}").replace("'/tmp/lock/",f"'{W}/lock/").replace("'/tmp/w/list.json'",f"{W+'/w/list.json'!r}")
+src=open(H+'/run.py').read().rsplit('\nmain()',1)[0];src=src.replace("open('/proc/cpuinfo').read()","(open('/proc/cpuinfo').read() if os.path.exists('/proc/cpuinfo') else '')").replace("KEY='/tmp/lock/key'",f"KEY={W+'/lock/key'!r}").replace("'/tmp/lock/",f"'{W}/lock/").replace("'/tmp/w/list.json'",f"{W+'/w/list.json'!r}")
 g={'__file__':H+'/run.py','__name__':'r'};exec(compile(src,'run.py','exec'),g);g.update(W=W+'/w',UP=W+'/up',LIM=1e12);size={r[0]:r[3] for r in json.load(open(H+'/list.json'))}
 while True:
     if os.path.exists(W+'/멈춤'):say('멈춤 파일이 있어 마칩니다');break
     J=ids or call('/gtake',n=int(os.environ.get('TAKE','3300')),lease=1080).get('jobs',[])
     if not J:say('남은 일이 없습니다');break
-    shutil.rmtree(W+'/up',ignore_errors=True);os.makedirs(W+'/up');os.makedirs(W+'/w',exist_ok=True);t=time.time();end=threading.Event();say('맡은 편',J)
+    shutil.rmtree(W+'/up',ignore_errors=True);g['ST'].update(Z={},best={});shutil.rmtree(W+'/w',ignore_errors=True);os.makedirs(W+'/up');os.makedirs(W+'/w',exist_ok=True);t=time.time();end=threading.Event();say('맡은 편',J)
     def beat():
         while not end.wait(240):
             if time.time()-g['LAST'][0]>g['STALL']+120:say('멈춤: 처음부터 다시 켬');os.execv(sys.executable,[sys.executable,'-W','ignore',H+'/mac.py',W])

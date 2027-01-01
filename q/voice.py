@@ -214,14 +214,15 @@ def main():
         T0=time.time();RAW=os.environ['RAW'];os.makedirs(RAW,exist_ok=True);mean=np.load(os.environ['MEAN']);B=int(os.environ['POOL']);seed=int(os.environ.get('SEED','5'))
         A=[(n,pieces(docs[n])) for n in docs];X=[' '.join(t for _,t in g) for _,G in A for g in G];rf=lambda j:f'{RAW}/{hashlib.md5(X[j].encode()).hexdigest()}.pt'
         done={j:torch.load(rf(j),weights_only=False) for j in range(len(X)) if os.path.exists(rf(j))};tries=0
-        for go in range(3):
+        HF=RAW+'/heard.json';HEARD.update(json.load(open(HF)) if os.path.exists(HF) else {})
+        for go in range(int(os.environ.get('GOS','3'))):
             todo=[j for j in range(len(X)) if j not in done or not done[j][0][0]]
             if not todo:break
             tries+=pick(X,todo,done,m,P,check,ear,B,seed+go*5000,mean)
             for j in todo:
                 if j in done and done[j][0][0]:torch.save(done[j],rf(j))
             print(f'읽힘 {tries}/{len(X)} {time.time()-T0:.0f}초',flush=True)
-        a=0
+        json.dump(HEARD,open(HF,'w'),ensure_ascii=False);a=0
         for n,G in A:
             finish(n,docs,G,X[a:a+len(G)],{i:done[a+i] for i in range(len(G))},out,check,tries,T0);a+=len(G)
         return

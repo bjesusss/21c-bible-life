@@ -91,45 +91,52 @@ def one(job):
     m=best[1];m['work']=round(time.time()-t);os.makedirs(UP+'/m',exist_ok=True);p=f'{d}/pack';os.makedirs(p);shutil.copy(d+'/best.flac',f'{p}/{id}.flac');shutil.copy(d+'/best.json',f'{p}/{id}.json');json.dump({**m,'idx':D.get('idx')},open(f'{p}/{id}.info.json','w'),ensure_ascii=False)
     a=f'{UP}/m/{id}.m4a';subprocess.run(['ffmpeg','-y','-v','error','-i',f'{p}/{id}.flac','-ar','48000','-ac','1','-c:a','aac','-b:a','96k','-movflags','+faststart',a],check=True)
     shutil.copy(a,p);subprocess.run(['tar','cf',d+'/p.tar','-C',p,'.'],check=True);ssl(0,d+'/p.tar',f'{UP}/{"확인필요-" if m["flag"] else ""}{id}.enc');shutil.rmtree(d);return m
-def many(jobs):
-    """여러 편을 한꺼번에 읽힌다. 검사와 기준은 one()과 같고, 걸린 토막만 모아 다시 읽힌다"""
+ST={'Z':{},'best':{},'c':0}
+def load():
+    """앞 차례에서 다시 읽힐 토막이 남은 편을 이어받는다"""
+    f=f'{W}/state.json'
+    if os.path.exists(f):ST.update(json.load(open(f)));HEARD.update(ST.pop('H',{}))
+def many(jobs,more=False):
+    """여러 편을 한꺼번에 읽힌다. 검사와 기준은 one()과 같다. more면 걸린 토막을 혼자 다시 읽히지 않고 다음 편들과 한 묶음으로 읽힌다(편마다 네 번까지)"""
     import statistics as st,voice as V
-    Z={};out=[];t=time.time();d=f'{W}/m';shutil.rmtree(d,ignore_errors=True);os.makedirs(d+'/o')
+    Z=ST['Z'];best=ST['best'];out=[];d=f'{W}/m';raw=d+'/raw';os.makedirs(d+'/o',exist_ok=True);os.makedirs(raw,exist_ok=True)
     for j in jobs:
         ssl(0,f'{H}/d/{j["id"]}.enc',d+'/d.json',True);D=json.load(open(d+'/d.json'))
         if D['eng']!='voice':out.append(one(j));continue
-        Z[j['id']]=D
-    def pack(id,b):
-        m=b[1];m['work']=round((time.time()-t)/len(Z0));os.makedirs(UP+'/m',exist_ok=True);p=f'{d}/p-{id}';os.makedirs(p)
-        for x in('.json','.flac'):shutil.copy(f'{d}/best-{id}{x}',f'{p}/{id}{x}')
-        json.dump({**m,'idx':Z0[id].get('idx')},open(f'{p}/{id}.info.json','w'),ensure_ascii=False)
+        Z[j['id']]=dict(t=D['t'],v=D['voice'],idx=D.get('idx'),r=0,w=0)
+    def pack(id):
+        b=best.pop(id);D=Z.pop(id);m=b[1];m['work']=round(D['w']);os.makedirs(UP+'/m',exist_ok=True);p=f'{d}/p-{id}';shutil.rmtree(p,ignore_errors=True);os.makedirs(p)
+        for x in('.json','.flac'):shutil.move(f'{d}/best-{id}{x}',f'{p}/{id}{x}')
+        json.dump({**m,'idx':D['idx']},open(f'{p}/{id}.info.json','w'),ensure_ascii=False)
         a=f'{UP}/m/{id}.m4a';subprocess.run(['ffmpeg','-y','-v','error','-i',f'{p}/{id}.flac','-ar','48000','-ac','1','-c:a','aac','-b:a','96k','-movflags','+faststart',a],check=True)
-        shutil.copy(a,p);subprocess.run(['tar','cf',d+'/p.tar','-C',p,'.'],check=True);ssl(0,d+'/p.tar',f'{UP}/{"확인필요-" if m["flag"] else ""}{id}.enc');out.append(m);json.dump(OUT+out,open('/tmp/w/list.json','w'),ensure_ascii=False)
-    Z0=dict(Z);best={};raw=d+'/raw'
-    for r in range(4):
-        if not Z or r and time.time()-T0>LIM-1500:break
+        shutil.copy(a,p);subprocess.run(['tar','cf',d+'/p.tar','-C',p,'.'],check=True);ssl(0,d+'/p.tar',f'{UP}/{"확인필요-" if m["flag"] else ""}{id}.enc');out.append(m);json.dump(OUT+out,open(f'{W}/list.json','w'),ensure_ascii=False)
+    while Z:
+        late=time.time()-T0>LIM-1500;t=time.time();N=list(Z)
         for f in glob.glob(d+'/o/*'):os.remove(f)
-        json.dump({k:D['t'] for k,D in Z.items()},open(d+'/in.json','w'))
-        rc=sh([sys.executable,'-W','ignore',H+'/'+os.environ.get('VOICE','voice.py'),d+'/in.json','/tmp/lock/v1.pt',d+'/o'],dict(RAW=raw,MALLOC_ARENA_MAX=2,SEED=5+r*70001,PICK=2,POOL=os.environ.get('POOLN','16'),MEAN='/tmp/lock/mean.npy'),d+'/log')
+        json.dump({k:D['t'] for k,D in Z.items()},open(d+'/in.json','w'));ST['c']+=1
+        rc=sh([sys.executable,'-W','ignore',H+'/'+os.environ.get('VOICE','voice.py'),d+'/in.json','/tmp/lock/v1.pt',d+'/o'],dict(RAW=raw,MALLOC_ARENA_MAX=2,SEED=5+ST['c']*70001,PICK=2,POOL=os.environ.get('POOLN','16'),GOS=1 if more else 3,MEAN='/tmp/lock/mean.npy'),d+'/log')
         if rc or not all(os.path.exists(f'{d}/o/{k}.json') for k in Z):
-            err=[x for x in open(d+'/log',errors='ignore').read().split('\n') if 'Error' in x][-1:]
-            if r==0:raise RuntimeError('만들지 못함 '+str(rc)+' '+(err[0][:80] if err else ''))
-            break
-        for id,D in list(Z.items()):
-            j=json.load(open(f'{d}/o/{id}.json'));h=hear2(D['t'],j,f'{d}/o/{id}.flac');h0=h;f=st.median(j['voice']);tone=f>=BASE[D['voice']][0]
+            err=[x for x in open(d+'/log',errors='ignore').read().split('\n') if 'Error' in x][-1:];raise RuntimeError('만들지 못함 '+str(rc)+' '+(err[0][:80] if err else ''))
+        for f in glob.glob(raw+'/b-*'):os.remove(f)
+        for id in N:
+            D=Z[id];r=D['r'];j=json.load(open(f'{d}/o/{id}.json'));h=hear2(D['t'],j,f'{d}/o/{id}.flac');h0=h;f=st.median(j['voice']);tone=f>=BASE[D['v']][0]
             if r:h=[i for i in h if len(re.sub('[^가-힣0-9]','',D['t'][i]))>12]
-            bad=sorted({w[0] for w in j['weak']}|set(h));n=[len(j['weak']),len(h)];s=(not tone,sum(n))
+            bad=sorted({w[0] for w in j['weak']}|set(h));n=[len(j['weak']),len(h)];s=[not tone,sum(n)];ok=s==[False,0]
             low=set() if tone else set(sorted(range(len(j['voice'])),key=lambda x:j['voice'][x])[:len(j['voice'])//2+1])
             for q,g in enumerate(V.pieces(D['t'])):
                 if q in low or any(i in h0 for i,_ in g):
                     p=f"{raw}/{hashlib.md5(' '.join(x for _,x in g).encode()).hexdigest()}.pt"
                     if os.path.exists(p):os.remove(p)
-            print(f'{id} {r+1}번째: 모두 {time.time()-t:.0f}초, 소리 {j["d"]:.0f}초, 약한 곳 {n[0]}, 다시 들어 어긋난 문단 {n[1]}, 닮음 {f:.3f}',flush=True)
             if id not in best or s<best[id][0]:
-                best[id]=(s,dict(id=id,sec=j['d'],flag=int(s!=(False,0)),note='' if s==(False,0) else ('목소리 닮음이 완성본보다 낮음 ' if not tone else '')+('문단 '+', '.join(str(x+1) for x in bad[:20]) if bad else ''),like=round(f,3),hz=0,rounds=r+1))
+                best[id]=[s,dict(id=id,sec=j['d'],flag=int(not ok),note='' if ok else ('목소리 닮음이 완성본보다 낮음 ' if not tone else '')+('문단 '+', '.join(str(x+1) for x in bad[:20]) if bad else ''),like=round(f,3),hz=0,rounds=r+1)]
                 for x in('.json','.flac'):shutil.copy(f'{d}/o/{id}{x}',f'{d}/best-{id}{x}')
-            if s==(False,0):Z.pop(id)
-    for id,b in best.items():pack(id,b)
+            D['r']=r+1
+            print(f'{id} {r+1}번째: 모두 {time.time()-t:.0f}초, 소리 {j["d"]:.0f}초, 약한 곳 {n[0]}, 다시 들어 어긋난 문단 {n[1]}, 닮음 {f:.3f}',flush=True)
+        for id in N:Z[id]['w']+=(time.time()-t)/len(N)
+        for id in N:
+            if best[id][0]==[False,0] or Z[id]['r']>=4 or late:pack(id)
+        json.dump({**ST,'H':HEARD},open(f'{W}/state.json','w'),ensure_ascii=False)
+        if more:break
     return out
 OUT=[]
 def settle():
@@ -148,28 +155,28 @@ def main():
     if sys.argv[1]=='end':return
     shutil.rmtree(UP,ignore_errors=True);os.makedirs(UP);keys();t=time.time();L=[]
     os.environ['MODELS']='/tmp/models'
+    load()
     while time.time()-t<1200:
-        el=time.time()-T0
-        if el>4.4*3600:break
-        J=[];end=False;n=0
-        while n<3300 and len(J)<8:   # 짧은 편은 모아서, 긴 편은 하나씩
+        el=time.time()-T0;J=[];end=el>4.2*3600;n=sum(sum(map(len,D['t'])) for D in ST['Z'].values())/4   # 이어받은 편은 걸린 토막만 다시 읽힌다
+        while not end and n<3300 and len(J)<8:   # 짧은 편은 모아서, 긴 편은 하나씩
             r=call('/take',fast=FAST,max=4500 if el<2*3600 else 1600,test=TEST,lease=1080)
             if not r.get('job'):print('남은 일 없음' if not r.get('closed') else '아직 시작 전',flush=True);end=True;break
             J.append(r['job']);n+=r['job']['n']
-        if J:
-            go=threading.Event()
+        if J or ST['Z']:
+            go=threading.Event();A=[j['id'] for j in J]+list(ST['Z'])
             def beat():
                 while not go.wait(240):
                     if time.time()-LAST[0]>STALL+120:print('멈춤: 이 컴퓨터를 끝내고 편을 넘김',flush=True);os._exit(1)
-                    for j in J:
-                        try:call('/beat',id=j['id'],lease=1080,ago=int(time.time()-LAST[0]))
+                    for i in A:
+                        try:call('/beat',id=i,lease=1080,ago=int(time.time()-LAST[0]))
                         except Exception:pass
             threading.Thread(target=beat,daemon=True).start();OUT[:]=L
-            try:L+=many(J);json.dump(L,open('/tmp/w/list.json','w'),ensure_ascii=False)
+            try:L+=many(J,not end);json.dump(L,open('/tmp/w/list.json','w'),ensure_ascii=False)
             except Exception as e:
-                print('실패',[j['id'] for j in J],type(e).__name__,str(e)[:200],flush=True);ok={m['id'] for m in L}
-                for j in J:
-                    if j['id'] not in ok:call('/fail',id=j['id'],note=f'{type(e).__name__} {str(e)[:150]}')
+                print('실패',A,type(e).__name__,str(e)[:200],flush=True);ok={m['id'] for m in L}
+                for i in A:
+                    if i not in ok:call('/fail',id=i,note=f'{type(e).__name__} {str(e)[:150]}')
+                ST.update(Z={},best={});os.path.exists(W+'/state.json') and os.remove(W+'/state.json')
             finally:go.set()
         if end:open('/tmp/w/stop','w');break
     if L:
