@@ -36,7 +36,7 @@ for part in first:
     for go in range(5):
         if not w or time.time()-T0>float(os.environ.get('SOFT','1e9')):break
         json.dump({'env':{},'shards':[{i:D[i] for i in part if i in w}]},open('/content/b'+SL+'.json','w'),ensure_ascii=False)
-        p=subprocess.Popen([sys.executable,'-W','ignore',H+'/gpu.py','/content/b'+SL+'.json',f'{K}/{KO}.pt',L],env={**os.environ,'MODELS':M,'WORK':'/content/gw'+SL,'THREADS':'2','DRY':'0','PICK':os.environ.get('PICK','8'),'MEAN':K+'/mean.npy','KEEP':'400','BUDGET':'2200'},stdout=subprocess.DEVNULL,stderr=open('/content/err'+SL+'.txt','w'));n=0
+        p=subprocess.Popen([sys.executable,'-W','ignore',H+'/gpu.py','/content/b'+SL+'.json',f'{K}/{KO}.pt',L],env={**os.environ,'MODELS':M,'WORK':'/content/gw'+SL,'THREADS':'2','DRY':'0','PICK':os.environ.get('PICK','2'),'MEAN':K+'/mean.npy','KEEP':'400','BUDGET':'2200'},stdout=subprocess.DEVNULL,stderr=open('/content/err'+SL+'.txt','w'));n=0
         while True:
             e=p.poll()
             for i in sorted(w):
