@@ -1,6 +1,6 @@
 """목록에서 일을 꺼내 녹음하고, 완성본과 견주는 검사를 하고, 통과하지 못하면 같은 설정으로 다시 만든다.
 run.py round : 앞에 올린 것을 끝으로 적고 약 20분어치를 만든다.  run.py end : 마지막으로 올린 것만 적는다."""
-import os,sys,json,time,subprocess,threading,shutil,glob,hashlib,base64,urllib.request
+import os,sys,re,json,time,subprocess,threading,shutil,glob,hashlib,base64,urllib.request
 H=os.path.dirname(os.path.abspath(__file__));W='/tmp/w';UP='/tmp/up';U='https://noeul-queue.jesuswaymaker.workers.dev';KEY='/tmp/lock/key'
 WHO=f"{os.environ['GITHUB_RUN_ID']}-{os.environ['N']}-{os.environ.get('GITHUB_RUN_ATTEMPT','1')}";T0=float(os.environ['T0']);LIM=5*3600+600;TEST=os.environ.get('TEST')=='1'
 FAST=any(x in open('/proc/cpuinfo').read() for x in('amx_bf16','avx512_bf16'))
@@ -60,11 +60,14 @@ def one(job):
             for p in glob.glob(raw+'/*.json'):
                 if not json.load(open(p))['ok']:os.remove(p);os.path.exists(p[:-5]+'.flac') and os.remove(p[:-5]+'.flac')
         else:
-            h=hear2(D['t'],j,f'{o}/{k}.flac');f=st.median(j['voice']);hz=0;tone=f>=BASE[D['voice']][0];bad=sorted({w[0] for w in j['weak']}|set(h));n=[len(j['weak']),len(h)]
+            h=hear2(D['t'],j,f'{o}/{k}.flac');f=st.median(j['voice']);hz=0;tone=f>=BASE[D['voice']][0];bad=sorted({w[0] for w in j['weak']}|set(h));h0=h
+            # 아주 짧은 문단(한 단어 등)은 받아쓰기가 원래 잘 틀린다. 한 번만 더 해 보고, 완성본과 같은 첫 검사를 통과했으면 받아들인다
+            if r:h=[i for i in h if len(re.sub('[^가-힣0-9]','',D['t'][i]))>12]
+            short=sorted(set(h0)-set(h));bad=sorted({w[0] for w in j['weak']}|set(h));n=[len(j['weak']),len(h)]
             if e=='voice':
                 import voice as V
                 for g in V.pieces(D['t'],lim=170):
-                    if any(i in h for i,_ in g):
+                    if any(i in h0 for i,_ in g):
                         p=f"{raw}/{hashlib.md5(' '.join(x for _,x in g).encode()).hexdigest()}.pt"
                         if os.path.exists(p):os.remove(p)
         s=(not tone,sum(n))
