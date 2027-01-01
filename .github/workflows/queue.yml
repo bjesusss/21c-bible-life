@@ -7,14 +7,14 @@ on:
 permissions:
   contents: read
   id-token: write
-concurrency: {group: noeul-queue-main, cancel-in-progress: false}
+concurrency: {group: 'noeul-queue-${{ github.run_id }}', cancel-in-progress: false}
 jobs:
   plan:
     runs-on: ubuntu-latest
     outputs: {n: '${{ steps.n.outputs.n }}', p: '${{ steps.n.outputs.p }}', t: '${{ steps.n.outputs.t }}'}
     steps:
       - uses: actions/checkout@v4
-        with: {sparse-checkout: "q/go.txt\nq/run.py\nq/list.json\n", sparse-checkout-cone-mode: false}
+        with: {sparse-checkout: "q/go.txt\nq/run.py\nq/list.json\n", sparse-checkout-cone-mode: false, ref: '${{ github.ref_name }}'}
       - id: n
         run: read a b c < q/go.txt; echo "n=[$(seq -s, 1 $a)]" >> $GITHUB_OUTPUT; echo "p=$b" >> $GITHUB_OUTPUT; echo "t=$c" >> $GITHUB_OUTPUT
       - run: N=plan T0=0 python3 q/run.py seed
@@ -30,7 +30,7 @@ jobs:
     steps:
       - run: echo "T0=$(date +%s)" >> $GITHUB_ENV
       - uses: actions/checkout@v4
-        with: {sparse-checkout: q, sparse-checkout-cone-mode: false}
+        with: {sparse-checkout: q, sparse-checkout-cone-mode: false, ref: '${{ github.ref_name }}'}
       - uses: actions/setup-python@v5
         with: {python-version: '3.12'}
       - name: 준비
