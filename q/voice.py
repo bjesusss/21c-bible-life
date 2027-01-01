@@ -226,7 +226,7 @@ def main():
         for go in range(0 if PICK else 5):
             todo.sort(key=lambda j:len(X[j]));bad=[]
             for a in range(0,len(todo),BATCH):
-                q=todo[a:a+BATCH];torch.manual_seed(seed+a);n=len(q);tp=(.7,.6,.7,.5,.6)[go]
+                q=todo[a:a+BATCH];torch.manual_seed(seed+a);n=len(q);tp=(.7,.7,.7,.7,.7)[go]
                 with torch.inference_mode():
                     w,_=m.generate_voice_clone(text=[X[j] for j in q],language=['Korean']*n,voice_clone_prompt=[P]*n,max_new_tokens=int(max(len(X[j]) for j in q)*3+40),temperature=tp,subtalker_temperature=tp)
                 for j,y in zip(q,w):
