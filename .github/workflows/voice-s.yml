@@ -20,7 +20,7 @@ jobs:
     timeout-minutes: 355
     strategy:
       fail-fast: false
-      max-parallel: 7
+      max-parallel: 10
       matrix: {n: '${{ fromJSON(needs.plan.outputs.n) }}'}
     env: {MODELS: /tmp/models, K: '${{ matrix.n }}', GH_TOKEN: '${{ github.token }}', HF_HUB_DISABLE_TELEMETRY: '1'}
     steps:
