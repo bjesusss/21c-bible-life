@@ -74,6 +74,19 @@ def tidy(y):
     """앞뒤 침묵과 소리 크기만 고른다. 음높이는 손대지 않는다(바꾸면 다른 사람 목소리가 된다)"""
     y,_=librosa.effects.trim(y,top_db=42);e=np.sqrt((y[abs(y)>.01]**2).mean()) if (abs(y)>.01).any() else .1
     y=y*min(.11/e,4);n=int(.012*SR);y[:n]*=np.linspace(0,1,n);y[-n:]*=np.linspace(1,0,n);return y
+def dry(y):
+    """울림이 적을수록 크다. 말소리 크기가 천천히 오르내리는 몫과 빠르게 떨리는 몫의 비(dB). 짧은 소리는 재지 않는다"""
+    from scipy.signal import hilbert,resample_poly
+    y=librosa.resample(np.asarray(y,'f'),orig_sr=SR,target_sr=16000)
+    if len(y)<4*16000:return 99.
+    R=[]
+    for fc in (400,700,1100,1700):
+        e=resample_poly(abs(hilbert(sosfiltfilt(butter(2,[fc*.85,fc*1.18],'band',fs=16000,output='sos'),y))),1,20);sp=0
+        for i in range(0,len(e)-800,400):
+            z=e[i:i+800]
+            if z.mean()>e.mean()*.5:sp=sp+abs(np.fft.rfft(z*np.hanning(800)))**2
+        h=np.fft.rfftfreq(800,1/800);R.append(10*np.log10(sp[(h>=3)&(h<20)].sum()/sp[(h>=20)&(h<60)].sum()))
+    return float(np.mean(R))
 _up=None
 def bright(y):
     global _up;S=48000
@@ -154,6 +167,7 @@ def finish(name,docs,G,X,done,out,check,tries,T0):
     weak=[[G[j][0][0],*done[j][2:5],X[j],done[j][5]] for j in range(len(G)) if not done[j][0][0]]
     json.dump({'fix':1,'s':start,'d':round(pos/SR,2),'weak':weak,'late':late,'chunks':len(G),'voice':[done[j][3] for j in range(len(G))]},open(f'{out}/{name}.json','w'),ensure_ascii=False)
     print(f'{name[:2]}* 소리 {pos/SR:.0f}초, 작업 {time.time()-T0:.0f}초, 확인할 곳 {len(weak)}/{len(G)}, 완성본에서 다른 목소리 {len(late)}, 만든 횟수 {tries}',flush=True)
+DRY=float(os.environ.get('DRY','0'))
 def main():
     docs=json.load(open(sys.argv[1]));out=sys.argv[3];os.makedirs(out,exist_ok=True)
     from qwen_tts import Qwen3TTSModel
@@ -190,11 +204,13 @@ def main():
                     if not len(t)*.075<sec+.6<len(t)*.26+2.2:s*=.8
                     same=j in heard and like(heard[j],h)>.97 and s>.8;heard[j]=h   # 두 번 똑같이 들리면 받아쓰기 쪽 차이로 본다
                     f,l=check(y);p=tone(y);okv=f>=.8 and l>=.6 and 108<=p<=155;okt=s>=.92 or same
-                    sc=(okv and okt,min(f/.8,1)+min(l/.6,1)-abs(np.log2(max(p,60)/130))+2*min(s/.92,1))
+                    b0=okv and okt;d=dry(y) if b0 and DRY else 99.;sc=(b0 and d>=DRY,b0,.5*min(d-DRY,0)+min(f/.8,1)+min(l/.6,1)-abs(np.log2(max(p,60)/130))+2*min(s/.92,1))
                     if j not in done or sc>done[j][0]:done[j]=(sc,y,round(s,2),round(f,2),round(l,2),h)
-                    if not done[j][0][0]:bad.append(j)
+                    if not (done[j][0][0] or done[j][0][1] and go>=2):bad.append(j)
                     elif RAW:torch.save(done[j],rf(j))
             seed+=1000;todo=bad
             if not todo:break
+        for j in done:
+            if len(done[j][0])==3:done[j]=((done[j][0][1],done[j][0][2]),)+done[j][1:]   # 울림만 아쉬운 것은 통과한 것 가운데 가장 나은 것을 쓴다
         finish(name,docs,G,X,done,out,check,tries,T0)
 if __name__=='__main__':main()
