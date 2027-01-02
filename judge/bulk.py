@@ -1,25 +1,26 @@
 """영어 글 전체를 구글 공개 모델(Gemma 4 31B)이 여러 대에서 나눠 채점한다. council.py와 같은 물음, 같은 설정.
-맥북에서: modal run judge/bulk.py --n 4   결과는 judge/전체결과.json.gz (묶음마다 바로 저장, 볼륨 noeul-judge에도 남음)
+맥북에서: modal run judge/bulk.py --n 4   --n은 대 수, 첫 시험은 1대. 결과는 judge/전체결과.json.gz (묶음마다 바로 저장, 볼륨 noeul-judge에도 남음)
 한 대마다 많아야 LIMIT분에서 스스로 멈춘다. 다시 시도하지 않는다."""
-import modal,os,json,gzip
+import modal,os,json,gzip,re
 G='google/gemma-4-31B-it-qat-w4a16-ct';O='openai/gpt-oss-20b'
 # council.py와 같은 그림을 써서 다시 내려받지 않는다
 image=(modal.Image.debian_slim(python_version='3.12').pip_install('vllm==0.26.0','transformers==5.14.1','huggingface_hub')
- .run_commands(*[f"python -c \"from huggingface_hub import snapshot_download as d;d('{m}',ignore_patterns=['original/*','metal/*'])\"" for m in(O,G)]))
+ .run_commands(*[f"python -c \"from huggingface_hub import snapshot_download as d;d('{m}',ignore_patterns=['original/*','metal/*'])\"" for m in(O,G)])
+ .pip_install('flashinfer-jit-cache==0.6.14',extra_options='--index-url https://flashinfer.ai/whl/cu130 --no-deps').env({'VLLM_USE_FLASHINFER_SAMPLER':'0'}))
 app=modal.App('noeul-bulk',image=image)
 vol=modal.Volume.from_name('noeul-judge',create_if_missing=True)
-A="""You are a careful native-English editor checking Christian teaching texts. Three samples show the HOUSE VOICE: the spoken lecture manuscripts of one teacher.
+A="""You are a native-English editor of Christian teaching texts. The samples below are lecture manuscripts written by a native English speaker. They are the standard and each of them scores 100.
 
-=== HOUSE VOICE SAMPLES ===
+=== SAMPLES (score 100) ===
 %s
 === END OF SAMPLES ===
 
-Below is a passage with numbered sentences. You are not told who wrote it. Flag a sentence only when it has a real problem under one of these items:
-- "voice": it clearly does not sound like the same teacher as the samples (different register, tone or way of speaking). Different content is not a problem.
-- "ai": it sounds written by an AI: stock phrases, inflated or slogan-like wording, neat balanced contrasts, empty closing lines.
-- "word": an educated American or British speaker would not use this word, phrase or structure: wrong or odd word choice, unnatural collocation, wrong article or preposition, translated-sounding structure.
-Do not flag for opinions, religious content, Bible quotations, plainness or repetition typical of speech, or only because you would phrase it another way. Most sentences may be fine.
-Answer with JSON only: {"flags":[{"n":<sentence number>,"item":"voice"|"ai"|"word","why":"<under 15 words>","fix":"<your corrected sentence, changing as little as possible>"}]}
+Score the passage below against the samples. You are not told who wrote it. Any way of writing that the samples also use (loose connections, repetition, shifts of pronoun or tense, short fragments, unusual wording) must NOT lower a score. Ignore the topic, religious content and Bible quotations.
+- "feel": 0-100, how much it sounds like the same teacher as the samples.
+- "ai": 0-100, 100 = nothing sounds written by an AI (stock phrases, slogans, neat balanced contrasts, polished closing lines).
+- "word": 0-100, 100 = every word and phrase is what an American or British speaker would use, judged by the samples.
+For each score under 97 list the sentences that lowered it.
+Answer with JSON only: {"feel":n,"ai":n,"word":n,"flags":[{"n":<sentence number>,"item":"feel"|"ai"|"word","why":"<under 15 words>"}]}
 
 Passage:
 """
@@ -51,10 +52,10 @@ def grade(x):
     with gzip.open(f'/out/bulk-{k}.json.gz','wt') as f:json.dump(R,f,ensure_ascii=False)
     vol.commit();p.kill();return R
 @app.local_entrypoint()
-def main(n:int=4,sets:str='pair,sum,fw,note'):
-    H=os.path.dirname(os.path.abspath(__file__));J=json.load(open(H+'/council.json'));F=json.load(gzip.open(H+'/bulk.json.gz','rt'))
+def main(n:int=1,sets:str='new'):
+    H=os.path.dirname(os.path.abspath(__file__));J=json.load(open(H+'/council.json'));F=json.load(open(H+'/new100.json'))
     L=[t for g in sets.split(',') for t in F if t['g'].split('-')[0]==g];R=[]
-    for r in grade.map([(k,J['ref'],L[k::n]) for k in range(n)],order_outputs=False,return_exceptions=True):
+    for r in grade.map([(k,[re.sub(r'^\[본 \d+\] ','',x) for x in json.load(open(H+'/ref100.json'))],L[k::n]) for k in range(n)],order_outputs=False,return_exceptions=True):
         if isinstance(r,Exception):print('오류',str(r)[:300]);continue
         R.append(r);print(r['k'],len(r['one']),sum(x['r'] is None for x in r['one']),round(r.get('load',0)),round(r.get('run',0)),(r.get('error') or '')[:3000],flush=True)
         with gzip.open(H+'/전체결과.json.gz','wt') as f:json.dump(R,f,ensure_ascii=False)
