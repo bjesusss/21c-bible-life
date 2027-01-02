@@ -20,7 +20,7 @@ placeholder="검색" aria-label="검색"	placeholder="Search" aria-label="Search
 id="cp">전체 복사</button>	id="cp">Copy all</button>
 id="imp">기록 불러오기</button>	id="imp">Import records</button>
 aria-label="아래 메뉴"	aria-label="Main menu"
-aria-label="요약과 강의안"	aria-label="Outline and script"
+aria-label="요약과 강의안"	aria-label="Summary, outline and script"
 name:'One Story',sub:'창세기부터 요한계시록까지'	name:'One Story',sub:'From Genesis to Revelation'
 name:'하나님을 아는 지식',sub:'신앙의 기초가 되는 주제'	name:'Knowing God',sub:'Foundations of the faith'
 name:'하나님과의 동행',sub:'그리스도인으로 살아가는 길'	name:'Walking with God',sub:'The way of living as a Christian'
@@ -187,7 +187,7 @@ v.t+' 영상 보기'	v.t+', watch the video (Korean)'
 '큐티를 하고 쓴 글이 여기에 모입니다.'	'Your quiet time notes are kept here.'
 '찾는 강의가 없습니다.'	'No lecture found.'
 (V.kind==='lec'?'강':V.kind==='ser'?V.unit||'묶음':V.kind==='qt'?'일':V.kind==='mine'?'줄':'걸음')	(V.kind==='lec'?' lectures':V.kind==='ser'?' '+(V.unit||'playlists'):V.kind==='qt'?' days':V.kind==='mine'?' lines':' steps')
-{s:'요약',o:'강의안',...(MS?{t:'원고'}:{}),f:'가정예배'}	{o:'Outline',...(MS?{t:'Script'}:{}),f:'Family'}
+{s:'요약',o:'강의안',...(MS?{t:'원고'}:{}),f:'가정예배'}	{s:'Summary',o:'Outline',...(MS?{t:'Script'}:{}),f:'Family'}
 b.append('원고')	b.append('Script')
 `${v.t} 원고, 강의 소리로 듣기`	`${v.t}, lecture script`
 `${v.t} ${KN2[k]} 듣기`	`${v.t}, ${KN2[k]}`

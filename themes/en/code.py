@@ -34,13 +34,8 @@ sub(r'^const isVerse=.*$', lambda m: 'const isVerse=()=>false;', re.M)
 sub(r'^const SCX=\{.*?\};', lambda m: 'const SCX=' + VERSES + ';', re.M)
 one("FWI='fw/img/'", "FWI='../fw/img/'")
 
-# 요약은 한 화면으로 줄인 한국어가 정해진 뒤에 넣는다. 그때 이 두 줄과 ui.txt의 KN2를 고친다
-one("SHK=['v','s','o','t','f']", "SHK=['v','o','t','f']")
-one("let bv=null,bk='s'", "let bv=null,bk='o'")
-one("SH.s&&nb(v,'s'),", "")
 # 쓴 성경 이름
 one("q.append(h,b);f.append(q)}});return f}", "q.append(h,b);f.append(q)}});f.append(mk('p','m','Scripture quotations are from the Berean Standard Bible (BSB), public domain, unless noted otherwise.'));return f}")
-one("function openBook(v,k){bv=v;bk=k;", "function openBook(v,k){if(k==='s')k='o';bv=v;bk=k;")
 
 # 녹음: 한국어와 같은 목록(voice.json)에 en-kn001-f 처럼 en-을 붙여 둔다
 one("const AD='audio/'", "const AD='../audio/'")
