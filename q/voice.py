@@ -70,6 +70,13 @@ def tone(y):
     y=y[:int(float(os.environ.get('TONE','1e6'))*SR)]
     f0,v,_=librosa.pyin(librosa.resample(y,orig_sr=SR,target_sr=16000),fmin=60,fmax=350,sr=16000,frame_length=1024);f=f0[v]
     return float(np.median(f)) if len(f)>10 else 0.
+STORY=set()   # 이야기 글의 토막. 대사를 아이 목소리로 흉내 내다 음이 튀는 것을 거른다
+def high(y):
+    """말소리가 한동안(1초 안팎) 평소보다 얼마나 높게 머무는지. 0보다 크면 흉내 낸 목소리로 본다. 견준 값은 앱의 완성본(위쪽 5% 자리)"""
+    f0,v,_=librosa.pyin(librosa.resample(np.asarray(y,'float32'),orig_sr=SR,target_sr=16000),fmin=60,fmax=350,sr=16000,frame_length=1024);f=f0[v]
+    if len(f)<15:return 0.
+    w=lambda n:12*np.log2(max(np.median(f[i:i+n]) for i in range(0,max(1,len(f)-n+1),3))/127)
+    return float(max(w(60)-8.8,w(90)-7.9))
 def tidy(y):
     """앞뒤 침묵과 소리 크기만 고른다. 음높이는 손대지 않는다(바꾸면 다른 사람 목소리가 된다)"""
     y,_=librosa.effects.trim(y,top_db=42);e=np.sqrt((y[abs(y)>.01]**2).mean()) if (abs(y)>.01).any() else .1
@@ -194,7 +201,11 @@ def pick(X,todo,done,m,P,check,ear,BATCH,seed,mean,n=PICK,hz=128):
             t=X[j];h=ear(y);k=like(t,h);sec=len(y)/SR
             if not len(t)*.075<sec+.6<len(t)*.26+2.2:k*=.8
             same=k>.8 and any(like(o,h)>.97 for o in H[j]);H[j].append(h)   # 두 번 똑같이 들리면 받아쓰기 쪽 차이로 본다(main과 같은 규칙)
-            ok=f>=.8 and l>=.6 and 108<=p<=155 and (k>=.92 or same);z=((ok,g+min(k/.92,1)),y,round(k,2),round(f,2),round(l,2),h)
+            ok=f>=.8 and l>=.6 and 108<=p<=155 and (k>=.92 or same)
+            if t in STORY:
+                hi=max(0.,high(y));g-=.05*hi;ok=ok and hi<=(0 if len(H[j])<=4 else .7 if len(H[j])<=7 else 1.5)
+                if hi:print('높은 대사',j,round(hi,1),'다시 읽힘' if not ok else '받음',flush=True)
+            z=((ok,g+min(k/.92,1)),y,round(k,2),round(f,2),round(l,2),h)
             if j not in done or z[0]>done[j][0]:done[j]=z
             if ok:print('고름',j,f'{len(c)}번 중, 평균 목소리와 {e:.3f}, 높이 {p:.0f}',flush=True);break
     return tries
@@ -212,7 +223,7 @@ def main():
     print('방식',kind,BATCH,flush=True);end=time.time()+float(os.environ.get('LIMIT','1e9'));soft=time.time()+float(os.environ.get('SOFT','1e9'))
     if PICK and os.environ.get('POOL'):   # 여러 편의 토막을 한 묶음으로 읽힌다. 짧은 편을 하나씩 만들면 묶음이 비어 세 배쯤 느리다
         T0=time.time();RAW=os.environ['RAW'];os.makedirs(RAW,exist_ok=True);mean=np.load(os.environ['MEAN']);B=int(os.environ['POOL']);seed=int(os.environ.get('SEED','5'))
-        A=[(n,pieces(docs[n])) for n in docs];X=[' '.join(t for _,t in g) for _,G in A for g in G];rf=lambda j:f'{RAW}/{hashlib.md5(X[j].encode()).hexdigest()}.pt'
+        A=[(n,pieces(docs[n])) for n in docs];X=[' '.join(t for _,t in g) for _,G in A for g in G];STORY.update(' '.join(t for _,t in g) for n,G in A if n.startswith('sb') for g in G);rf=lambda j:f'{RAW}/{hashlib.md5(X[j].encode()).hexdigest()}.pt'
         done={j:torch.load(rf(j),weights_only=False) for j in range(len(X)) if os.path.exists(rf(j))};tries=0
         HF=RAW+'/heard.json';HEARD.update(json.load(open(HF)) if os.path.exists(HF) else {})
         for go in range(int(os.environ.get('GOS','3'))):

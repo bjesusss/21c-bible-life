@@ -95,12 +95,14 @@ def judge(inq,outq):
             f,l=check(y)
             if PICK:
                 pt=V.tone(y);e=float(MEAN@check.v(librosa.resample(y,orig_sr=V.SR,target_sr=16000)));g=e-.01*abs(12*np.log2(max(pt,60)/128));PT.append(pt);fm=firm(t,y,V.SR) if os.environ.get('FIRM') and s>=.92 else (0,0);g-=fm[0]
-                okt=s>=.92;okv=f>=.8 and l>=.6;okp=108<=pt<=155;ok=okt and okv and okp;why[0]+=not okt;why[1]+=not okv;why[2]+=not okp
+                okt=s>=.92;okv=f>=.8 and l>=.6;okp=108<=pt<=155
+                if os.environ.get('STORY'):hi=max(0.,V.high(y));g-=.05*hi;okp=okp and hi<=(0 if n[t]<=4 else .7 if n[t]<=7 else 1.5)   # 아이 목소리를 흉내 내다 음이 튄 것(voice.py와 같은 규칙)
+                ok=okt and okv and okp;why[0]+=not okt;why[1]+=not okv;why[2]+=not okp
                 r=((ok,g+min(s/.92,1)),y,round(s,2),round(f,2),round(l,2),h)
                 if t not in best or r[0]>best[t][0]:best[t]=r;FM[t]=fm[1]
                 if n[t]%HALF:outq.put((t,None));continue
                 b=best[t][0];fine=b[0] and (n[t]>=PICK or b[1]-1>=V.ENOUGH)
-                if fine or n[t]>=3*PICK:
+                if fine or n[t]>=(5 if os.environ.get('STORY') else 3)*PICK:
                     if os.environ.get('FIRM'):log('고름',round(b[1]-1,3),'높낮이/빠르기/고음',FM.get(t))
                     SC.append(b[1]-1);tot[1]+=bool(b[0]);tot[2]+=sec;save(best.pop(t),rf(t));outq.put((t,True))
                 else:outq.put((t,False))
