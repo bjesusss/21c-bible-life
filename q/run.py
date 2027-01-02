@@ -159,7 +159,7 @@ def main():
     load()
     while time.time()-t<(480 if L and L[0]['id'].startswith('en-') else 1200):   # 영어는 잘게 나눠 집고 자주 올린다
         el=time.time()-T0;J=[];end=el>4.2*3600;n=sum(sum(map(len,D['t'])) for D in ST['Z'].values())/4   # 이어받은 편은 걸린 토막만 다시 읽힌다
-        while not end and n<(1300 if J and J[0]['id'].startswith('en-') else 3300) and len(J)<(3 if J and J[0]['id'].startswith('en-') else 8):   # 짧은 편은 모아서, 긴 편은 하나씩
+        while not end and n<(1300 if J and J[0]['id'].startswith('en-') else 3300) and len(J)<(1 if J and J[0]['id'].startswith('en-') else 8):   # 짧은 편은 모아서, 긴 편은 하나씩
             r=call('/take',fast=FAST,max=4500 if el<2*3600 else 1600,test=TEST,lease=1080)
             if not r.get('job'):print('남은 일 없음' if not r.get('closed') else '아직 시작 전',flush=True);end=True;break
             J.append(r['job']);n+=r['job']['n']
