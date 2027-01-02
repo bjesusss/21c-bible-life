@@ -8,7 +8,7 @@ _r=None
 def hear(x):
     global _r
     if not _r:
-        d=M+'/sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8/';_r=so.OfflineRecognizer.from_transducer(encoder=d+'encoder.int8.onnx',decoder=d+'decoder.int8.onnx',joiner=d+'joiner.int8.onnx',tokens=d+'tokens.txt',num_threads=4,model_type='nemo_transducer')
+        d=M+'/sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8/';_r=so.OfflineRecognizer.from_transducer(encoder=d+'encoder.int8.onnx',decoder=d+'decoder.int8.onnx',joiner=d+'joiner.int8.onnx',tokens=d+'tokens.txt',num_threads=int(os.environ.get("VT","4")),model_type='nemo_transducer')
     s=_r.create_stream();s.accept_waveform(16000,np.pad(x,(4000,8000)));_r.decode_stream(s);return s.result.text
 def vet(fl,j,doc=None):
     """걸린 까닭 목록과 잰 숫자"""
