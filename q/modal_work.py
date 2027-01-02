@@ -55,6 +55,8 @@ while time.time()<END-900:
         if real or 'why' in r:break
         time.sleep(1+int(ME[-2:],16)/40)
     if not real and not test:say('남은 일이 없습니다');break
-    say('맡음',test+real);ok=work(test+real,set(real));test=[]
+    say('맡음',test+real);ok=True;A=test+real;test=[]
+    for g in([i for i in A if i[:2]=='zr'],[i for i in A if i[:2]=='sb'],[i for i in A if i[:2] not in('zr','sb')]):   # 이야기와 강의는 고르는 규칙이 달라 따로 만든다
+        if g:ok=work(g,set(real)&set(g)) and ok
     if not ok or os.environ.get('ONCE'):break
 say(f'마침. 모두 {(time.time()-T0)/60:.1f}분')
