@@ -2,7 +2,7 @@
 python3 deploy/sync.py prepare : 녹음 폴더를 받아 배포 폴더를 만들고, 바뀐 것이 있으면 올릴 이름을 알려 준다
 python3 deploy/sync.py upload <열쇠 이름> <묶음 이름> : 파일을 올리고 전체 목록을 전달용 Worker에 맡긴다
 python3 deploy/sync.py check <묶음 이름> : 새 주소에 그대로 나왔는지 본다
-올린 녹음이 빠지는 배포는 만들지 않는다."""
+올린 녹음이 빠지거나, 말없이 바뀌는 배포는 만들지 않는다."""
 import concurrent.futures as cf, hashlib, json, os, pathlib, shutil, subprocess, sys, time, urllib.error, urllib.request
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -20,6 +20,10 @@ def get(url, headers={}, data=None):
 def live():
     """지금 새 주소에 있는 녹음 목록. 읽지 못하면 멈춘다(빈 것으로 여기면 녹음이 빠질 수 있다)"""
     return json.loads(get(f'{SITE}/audio/voice.json?t={time.time()}'))
+
+
+def sound(man, k):
+    return {p: h for p, h in man.items() if p == f'/audio/{k}.json' or p.startswith(f'/voice/{k}/')}
 
 
 def prepare():
@@ -84,6 +88,13 @@ def prepare():
     name = 'm-' + hashlib.sha256(b.encode()).hexdigest()[:12]
     (W / f'{name}.json').write_text(b)
     done = W / 'deployed'
+    # 이미 올린 녹음의 소리나 시각이 바뀌면 멈춘다. 일부러 바꾼 편은 이름을 $CF_WORK/replace 에 적는다
+    if done.exists() and (W / f'{done.read_text()}.json').exists():
+        was = json.loads((W / f'{done.read_text()}.json').read_text())['manifest']
+        allow = drop | (set((W / 'replace').read_text().split()) if (W / 'replace').exists() else set())
+        diff = sorted(k for k in old.keys() - allow if sound(was, k) != sound(man, k))
+        if diff:
+            raise SystemExit(f'멈춤: 이미 올린 녹음 {len(diff)}편이 바뀌었습니다: {diff[:10]}')
     same = done.exists() and done.read_text() == name
     print(f'녹음 {len(names)}편 (새로 더함 {len(names - old.keys())}편), 아직 덜 온 것 {late}')
     print('바뀐 것 없음' if same else f'올릴 묶음 {name} 파일 {len(man)}개')
