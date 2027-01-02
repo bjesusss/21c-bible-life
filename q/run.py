@@ -68,8 +68,9 @@ def one(job):
         j=json.load(open(f'{o}/{k}.json'))
         if e=='en':
             bad=[i for i,c in enumerate(j['c']) if not c['ok']];f=st.median(c['f'] for c in j['c']);hz=st.median(c['hz'] for c in j['c']);b=BASE['en'];tone=f>=b[0] and b[1]<=hz<=b[2];n=[len(bad),0]
-            for p in glob.glob(raw+'/*.json'):
-                if not json.load(open(p))['ok']:os.remove(p);os.path.exists(p[:-5]+'.flac') and os.remove(p[:-5]+'.flac')
+            R={p:json.load(open(p)) for p in glob.glob(raw+'/*.json')};G=[p for p,c in R.items() if not c['ok']]
+            if not tone:G+=[p for p,c in R.items() if c['ok'] and (c['f']<b[0] or not b[1]<=c['hz']<=b[2])] or list(R)   # 편 전체의 가운데값이 완성본 밖이면, 밖에 있는 토막도 다시 읽힌다(짧은 편)
+            for p in G:os.remove(p);os.path.exists(p[:-5]+'.flac') and os.remove(p[:-5]+'.flac')
         else:
             h=hear2(D['t'],j,f'{o}/{k}.flac');f=st.median(j['voice']);hz=0;tone=f>=BASE[D['voice']][0];bad=sorted({w[0] for w in j['weak']}|set(h));h0=h
             # 아주 짧은 문단(한 단어 등)은 받아쓰기가 원래 잘 틀린다. 한 번만 더 해 보고, 완성본과 같은 첫 검사를 통과했으면 받아들인다
