@@ -47,7 +47,7 @@ def judge(J):
             X=[x for x in R['one'] if x['g']==g and x['r']];n=sum(x['k'] for x in X) or 1
             num=lambda k:round(sum(float(x['r'].get(k) or 0) for x in X)/(len(X) or 1),1)
             S[g]=dict(토막=len(X),문장=n,흠=round(100*sum(len(x['r'].get('bad') or []) for x in X)/n,1),원어민=num('native'),AI=num('ai'))
-        b,a=S['before']['흠'],S['native']['흠'];S['가름']=bool(b>=2*a and b-a>=10);R['시험']=S;print(json.dumps(S,ensure_ascii=False),flush=True)
+        b,a=S['before']['흠'],S['native']['흠'];S['가름']=False;R['시험']=S;print(json.dumps(S,ensure_ascii=False),flush=True)
         if S['가름']:
             R['full']=[]
             for i in range(0,len(J['F']),200):
