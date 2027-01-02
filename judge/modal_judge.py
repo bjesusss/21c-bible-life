@@ -3,7 +3,7 @@
 먼저 시험 묶음을 채점해 원어민 글과 고치기 전 글을 가르는지 보고, 가를 때만 나머지를 이어서 채점한다."""
 import modal,os,json
 M='openai/gpt-oss-20b'
-image=(modal.Image.debian_slim(python_version='3.12').pip_install('vllm==0.10.2','huggingface_hub')
+image=(modal.Image.debian_slim(python_version='3.12').pip_install('vllm==0.10.2','transformers>=4.55.2,<5','huggingface_hub')
  .run_commands(f"python -c \"from huggingface_hub import snapshot_download as d;d('{M}',ignore_patterns=['original/*','metal/*'])\""))
 app=modal.App('noeul-judge',image=image)
 A="""You are a strict native-English copy editor. Below is a short passage with numbered sentences. You are not told who wrote it. It may be by a native speaker, or by someone writing in a second language, or translated.
