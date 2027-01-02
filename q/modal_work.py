@@ -23,7 +23,7 @@ def takes(i,o):
         if k not in KEYS.get(i,()):continue
         y=z['y'];L.append(dict(json.loads(str(z['m'])),a=p,b=p+len(y)));Y.append(y);p+=len(y)
     if Y:
-        sf.write(f'{o}/{i}.flac',np.concatenate(Y),24000);j=json.load(open(f'{o}/{i}.json'));j['takes']=L;json.dump(j,open(f'{o}/{i}.json','w'),ensure_ascii=False)
+        os.makedirs(o,exist_ok=True);sf.write(f'{o}/{i}.flac',np.concatenate(Y),24000);j=json.load(open(f'{o}/{i}.json')) if os.path.exists(f'{o}/{i}.json') else dict(s=[0],weak=[],voice=[0]);j['d']=p/24000;j['takes']=L;json.dump(j,open(f'{o}/{i}.json','w'),ensure_ascii=False)
 KEYS={}
 def send(i,o):
     if i[:2]=='zt':takes(i,o)
@@ -52,7 +52,7 @@ def work(ids,real):
                     d,v,bad=send(i,O);left.discard(i);sec+=d;last=time.time()
                     if i in real:call('/gdone',list=[dict(id=i,sec=d,flag=int(bool(bad) or v<.87),note=('문단 '+','.join(map(str,bad))+' ' if bad else '')+'모달')])
                     say('완성',i,f'소리 {d:.0f}초, 닮음 {v:.3f}',f'걸린 문단 {bad}' if bad else '',f'모두 {sec/60:.0f}분을 {(time.time()-t0)/60:.1f}분에')
-            if e is not None or time.time()>END:break
+            if e is not None or time.time()>END-(150 if ZT else 0):break
             time.sleep(4);n+=1
             for f in(O+'/progress0.txt',W+'/gw/raw'):
                 if os.path.exists(f):last=max(last,os.path.getmtime(f))
@@ -61,6 +61,10 @@ def work(ids,real):
             if n%15==0 and os.path.exists(O+'/progress0.txt'):say(open(O+'/progress0.txt').read().strip().split('\n')[-1][15:])
         p.kill();p.wait();subprocess.run(['pkill','-9','-f','q/gpu.py'])
         if left and time.time()<END-240:say('다시 켬',len(left),open(W+'/err').read()[-500:])
+    if ZT:   # 시간이 다 되면 그때까지 읽힌 것이라도 보낸다
+        for i in sorted(left):
+            try:send(i,O);left.discard(i);say('여기까지',i)
+            except Exception as e:say('못 보냄',i,type(e).__name__)
     if left and real:call('/gfail',note='모달에서 못 마침')
     return not left
 test=[i for i in os.environ.get('TEST','').split(',') if i];N=int(os.environ['CHARS'])

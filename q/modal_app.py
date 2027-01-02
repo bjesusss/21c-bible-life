@@ -30,5 +30,5 @@ F={'T4':t4,'L4':l4,'A10':a10}
 def main(gpu:str='A10',n:int=1,minutes:int=40,chars:int=9000,test:str='',once:bool=False,pre:str=''):
     usd=n*(minutes+6)*60*(RATE[gpu]+CPU*.0000131+MEM*.00000222);print(f'{gpu} {n}대 {minutes}분, 많아야 {usd:.2f}달러')
     if usd>CAP:raise SystemExit('한도를 넘어 켜지 않습니다')
-    L=[F[gpu].spawn(chars,minutes,test if i==0 else '',once,pre) for i in range(n)]
+    X=[x for x in test.split(',') if x];L=[F[gpu].spawn(chars,minutes,','.join(X[i::n]),once,pre) for i in range(n)]   # 여러 대면 편을 겹치지 않게 나눈다
     for c in L:c.get()

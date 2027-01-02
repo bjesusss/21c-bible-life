@@ -6,7 +6,7 @@ os.environ.setdefault('DEV','cuda:0');os.environ.setdefault('TONE','8')
 HERE=os.path.dirname(os.path.abspath(__file__));sys.path.insert(0,HERE)
 B_PATH,V_PATH,OUT=sys.argv[1:4];PART=os.environ.get('PART','0/1').split('/');WORK=os.environ.get('WORK','/tmp/gpuwork');RAW=WORK+'/raw'
 GPU=os.environ['DEV']!='cpu';TRY=int(os.environ.get('TRY','5'));LIKE=float(os.environ.get('LIKE','.8'));LO,MID,HI=map(float,os.environ.get('PITCH','108 130 155').split())   # 말 높이(Hz): 낮은 끝, 가운데, 높은 끝
-PICK=int(os.environ.get('PICK','0'));HALF=PICK//2 or 1;HARD=int(os.environ.get('HARD','0'));TAKES=int(os.environ.get('TAKES','0'))   # HARD: 잘 안 되는 대사만 모아 여러 번(이 횟수까지) 읽힌다
+PICK=int(os.environ.get('PICK','0'));HALF=PICK//2 or 1;HARD=int(os.environ.get('HARD','0'));TAKES=int(os.environ.get('TAKES','0'));HALF=8 if TAKES else HALF   # HARD: 잘 안 되는 대사만 모아 여러 번(이 횟수까지) 읽힌다
 #  # 한 토막을 여러 번 읽혀 원본의 평균 목소리에 가장 가까운 것을 고른다(voice.py의 pick과 같은 기준)
 def log(*a):
     s=time.strftime('%m-%d %H:%M:%S',time.gmtime(time.time()+9*3600))+' '+' '.join(map(str,a))
