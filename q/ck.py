@@ -14,7 +14,7 @@ def main():
     v=call('/key',c=open(H+'/key.rsa').read().strip())['key'];print('::add-mask::'+v,flush=True);os.makedirs('/tmp/lock',mode=0o700,exist_ok=True)
     with open(os.open(KEY,os.O_CREAT|os.O_WRONLY|os.O_TRUNC,0o600),'w') as f:f.write(v)
     import vet,voice_en as E;h0=vet.hear;HE=[];vet.hear=lambda x:(HE.append(h0(x)),HE[-1])[1];T0=last=time.time();n=0
-    while time.time()-T0<5*3600 and time.time()-last<1500:   # 일이 없으면 25분까지 기다린다
+    while time.time()-T0<5*3600 and time.time()-last<2400:   # 일이 없으면 40분까지 기다린다
         r=call('/cktake')
         if not r.get('id'):time.sleep(25);continue
         i=r['id'];e=b''.join(base64.b64decode(call('/ckget',id='cx-'+i,i=a)['b']) for a in range(r['n']));assert hashlib.sha256(e[32:]).digest()==e[:32];t=tarfile.open(fileobj=io.BytesIO(ssl(e[32:],'-d')));F={m.name:t.extractfile(m).read() for m in t.getmembers()}

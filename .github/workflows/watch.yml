@@ -13,7 +13,7 @@ jobs:
     timeout-minutes: 330
     strategy:
       fail-fast: false
-      matrix: {n: [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16]}
+      matrix: {n: [1,2,3,4,5,6,7,8]}
     env: {N: '${{ matrix.n }}', MODELS: /tmp/models}
     steps:
       - uses: actions/checkout@v4
