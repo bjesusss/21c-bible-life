@@ -47,10 +47,14 @@ def grade(x):
                 if m:return dict(g=t['g'],id=t['id'],r=json.loads(m.group(0)))
             except Exception:pass
         return dict(g=t['g'],id=t['id'],r=None)
-    with ThreadPoolExecutor(64) as e:one=list(e.map(ask,L))
-    R=dict(k=k,load=t1-t0,run=time.time()-t1,one=one)
-    with gzip.open(f'/out/bulk-{k}.json.gz','wt') as f:json.dump(R,f,ensure_ascii=False)
-    vol.commit();p.kill();return R
+    one=[];cut=[L[:8]]+[L[i:i+96] for i in range(8,len(L),96)]
+    for part in cut:
+        with ThreadPoolExecutor(64) as e:one+=list(e.map(ask,part))
+        R=dict(k=k,load=t1-t0,run=time.time()-t1,one=one)
+        with gzip.open(f'/out/new100-{k}.json.gz','wt') as f:json.dump(R,f,ensure_ascii=False)
+        vol.commit();print(len(one),'/',len(L),'빈 답',sum(x['r'] is None for x in one),round(R['run']),'초',flush=True)
+        if len(one)<=8 and sum(x['r'] is None for x in one)>3:R['error']='첫 8토막에서 답이 비어 멈춤';break
+    p.kill();return R
 @app.local_entrypoint()
 def main(n:int=1,sets:str='new'):
     H=os.path.dirname(os.path.abspath(__file__));J=json.load(open(H+'/council.json'));F=json.load(open(H+'/new100.json'))
@@ -59,3 +63,9 @@ def main(n:int=1,sets:str='new'):
         if isinstance(r,Exception):print('오류',str(r)[:300]);continue
         R.append(r);print(r['k'],len(r['one']),sum(x['r'] is None for x in r['one']),round(r.get('load',0)),round(r.get('run',0)),(r.get('error') or '')[:3000],flush=True)
         with gzip.open(H+'/전체결과.json.gz','wt') as f:json.dump(R,f,ensure_ascii=False)
+    from collections import defaultdict
+    K=defaultdict(list)
+    for r in R:
+        for x in r['one']:
+            if x['r'] and all(isinstance(x['r'].get(a),(int,float)) for a in('feel','ai','word')):K[x['g']].append(x['r'])
+    print('new100_table',{g:[len(v)]+[round(sum(y[a] for y in v)/len(v),1) for a in('feel','ai','word')]+[sum(min(y['feel'],y['ai'],y['word'])>=97 for y in v)] for g,v in K.items()})
