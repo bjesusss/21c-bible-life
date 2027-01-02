@@ -163,6 +163,8 @@ def main():
             r=call('/take',fast=FAST,max=4500 if el<2*3600 else 1600,test=TEST,lease=1080)
             if not r.get('job'):print('남은 일 없음' if not r.get('closed') else '아직 시작 전',flush=True);end=True;break
             J.append(r['job']);n+=r['job']['n']
+            if not os.path.exists(f"{H}/d/{r['job']['id']}.enc"):   # 켜진 뒤에 새로 올라온 글이면 받아 온다
+                b=os.environ['GITHUB_REF_NAME'];subprocess.run(['git','fetch','-q','--depth','1','origin',b],cwd=H);subprocess.run(['git','checkout','-q','FETCH_HEAD','--','d'],cwd=H)
         if J or ST['Z']:
             go=threading.Event();A=[j['id'] for j in J]+list(ST['Z'])
             def beat():
