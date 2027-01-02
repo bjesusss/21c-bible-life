@@ -62,7 +62,10 @@ def main():
             f=raw+'/'+hashlib.md5((T[x][0]+str(T[x][1])+T[x][2]['t']).encode()).hexdigest();sf.write(f+'.flac',y,E.SR);json.dump(s,open(f+'.json','w'))
         json.dump(D,open(W+'/in.json','w'));a,b,c=sys.argv,E.Ear,Qwen3TTSModel.from_pretrained;os.environ['RAW']=raw   # 잇기는 voice_en.py가 한다(모델은 부르지 않는다)
         sys.argv=['x',W+'/in.json',K+'/v6.pt',O];E.Ear=lambda:None;Qwen3TTSModel.from_pretrained=classmethod(lambda *a,**k:None)
-        try:E.main()
+        try:
+            for _ in D:
+                try:E.main();break
+                except ZeroDivisionError:pass   # 한 편을 다 쓴 뒤 배속을 찍다가 0으로 나눈 것. 쓴 편은 건너뛰고 이어 간다
         finally:sys.argv,E.Ear=a,b;Qwen3TTSModel.from_pretrained=c
         for i in D:
             j=json.load(open(f'{O}/{i}.json'));q=j['c'];n=sum(not c['ok'] for c in q);f=st.median(c['f'] for c in q);hz=st.median(c['hz'] for c in q);s=io.BytesIO()
