@@ -15,7 +15,8 @@ def load(*a,**k):
         for p in y['voice_clone_prompt']:
             p.ref_spk_embedding=p.ref_spk_embedding.to('mps',DT)
             if p.ref_code is not None:p.ref_code=p.ref_code.to('mps')
-        return g(*x,**y)
+        r=g(*x,**y);torch.mps.empty_cache();return r
+    t=m.model.speech_tokenizer;t.model.encoder=None;t.model.to('cpu',torch.float32);t.device=torch.device('cpu');torch.mps.empty_cache()   # 소리로 바꾸는 마지막 단계는 애플 GPU가 못 해 CPU에서 한다
     m.generate_voice_clone=go;return m
 Q.from_pretrained=staticmethod(load);T=time.time()
 sys.path.insert(0,H);sys.argv=['voice_en.py',W+'/en.json',W+'/lock/v6.pt',O];runpy.run_path(H+'/voice_en.py',run_name='__main__')
