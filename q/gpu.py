@@ -6,7 +6,7 @@ os.environ.setdefault('DEV','cuda:0');os.environ.setdefault('TONE','8')
 HERE=os.path.dirname(os.path.abspath(__file__));sys.path.insert(0,HERE)
 B_PATH,V_PATH,OUT=sys.argv[1:4];PART=os.environ.get('PART','0/1').split('/');WORK=os.environ.get('WORK','/tmp/gpuwork');RAW=WORK+'/raw'
 GPU=os.environ['DEV']!='cpu';TRY=int(os.environ.get('TRY','5'));LIKE=float(os.environ.get('LIKE','.8'));LO,MID,HI=map(float,os.environ.get('PITCH','108 130 155').split())   # 말 높이(Hz): 낮은 끝, 가운데, 높은 끝
-PICK=int(os.environ.get('PICK','0'));HALF=PICK//2 or 1;HARD=int(os.environ.get('HARD','0'))   # HARD: 잘 안 되는 대사만 모아 여러 번(이 횟수까지) 읽힌다
+PICK=int(os.environ.get('PICK','0'));HALF=PICK//2 or 1;HARD=int(os.environ.get('HARD','0'));TAKES=int(os.environ.get('TAKES','0'))   # HARD: 잘 안 되는 대사만 모아 여러 번(이 횟수까지) 읽힌다
 #  # 한 토막을 여러 번 읽혀 원본의 평균 목소리에 가장 가까운 것을 고른다(voice.py의 pick과 같은 기준)
 def log(*a):
     s=time.strftime('%m-%d %H:%M:%S',time.gmtime(time.time()+9*3600))+' '+' '.join(map(str,a))
@@ -100,10 +100,12 @@ def judge(inq,outq):
                 if os.environ.get('STORY'):hi=max(0.,V.high(y));g-=.05*hi;okp=okp and hi<=((0 if n[t]<=4 else .7 if n[t]<=7 else 1.5) if not HARD else 0 if n[t]<=24 else .7 if n[t]<=36 else 1.5)   # 아이 목소리를 흉내 내다 음이 튄 것(voice.py와 같은 규칙)
                 ok=okt and okv and okp;why[0]+=not okt;why[1]+=not okv;why[2]+=not okp
                 r=((ok,g+min(s/.92,1)),y,round(s,2),round(f,2),round(l,2),h)
+                if TAKES and s>=.9 and l>=.55:   # 여러 번 읽힌 것을 모두 모아 두고, 앞뒤와 말투가 이어지는 것은 나중에 고른다
+                    np.savez(f'{WORK}/takes/{hashlib.md5(t.encode()).hexdigest()}-{n[t]}.npz',y=(y*32767).astype('int16'),m=json.dumps(dict(s=round(s,3),f=round(f,3),l=round(l,3),e=round(e,4),hi=round(float(hi),2) if os.environ.get('STORY') else 0,tone=round(float(pt),1),h=h)))
                 if t not in best or r[0]>best[t][0]:best[t]=r;FM[t]=fm[1]
                 if n[t]%HALF:outq.put((t,None));continue
-                b=best[t][0];fine=b[0] and (n[t]>=PICK or b[1]-1>=V.ENOUGH)
-                if fine or n[t]>=(HARD or (5 if os.environ.get('STORY') else 3)*PICK):
+                b=best[t][0];fine=b[0] and (n[t]>=PICK or b[1]-1>=V.ENOUGH) and not TAKES
+                if fine or n[t]>=(TAKES or HARD or (5 if os.environ.get('STORY') else 3)*PICK):
                     if os.environ.get('FIRM'):log('고름',round(b[1]-1,3),'높낮이/빠르기/고음',FM.get(t))
                     SC.append(b[1]-1);tot[1]+=bool(b[0]);tot[2]+=sec;save(best.pop(t),rf(t));outq.put((t,True))
                 else:outq.put((t,False))
@@ -157,7 +159,7 @@ def main():
     import torch,numpy as np,voice as V
     from qwen_tts import Qwen3TTSModel
     from qwen_tts.inference.qwen3_tts_model import VoiceClonePromptItem
-    os.makedirs(OUT,exist_ok=True);os.makedirs(RAW,exist_ok=True);b=json.load(open(B_PATH));os.environ.update(b.get('env',{}));S=[list(s)[::-1] for s in b['shards']];D={k:v for s in b['shards'] for k,v in s.items()}
+    os.makedirs(OUT,exist_ok=True);os.makedirs(RAW,exist_ok=True);os.makedirs(WORK+'/takes',exist_ok=True);b=json.load(open(B_PATH));os.environ.update(b.get('env',{}));S=[list(s)[::-1] for s in b['shards']];D={k:v for s in b['shards'] for k,v in s.items()}
     order=[s[i] for i in range(max(map(len,S))) for s in S if i<len(s)]
     r=int(len(order)*float(os.environ.get('ROT','0')));order=(order[r:]+order[:r])[int(PART[0])::int(PART[1])]   # 여러 곳에서 돌릴 때 겹치지 않게 시작 자리를 옮긴다
     path=f'{WORK}/docs.json';json.dump({k:D[k] for k in order},open(path,'w'))

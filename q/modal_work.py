@@ -14,7 +14,19 @@ k=call('/gkey',c=open(H+'/key.rsa').read().strip())
 with open(os.open(K+'/key',os.O_CREAT|os.O_WRONLY|os.O_TRUNC,0o600),'w') as f:f.write(k['key'])
 op=lambda p:ssl(open(p,'rb').read(),'-d')
 open(K+'/mean.npy','wb').write(op(H+'/mean.enc'));open(K+'/v.tar','wb').write(op(H+'/v.enc'));subprocess.run(['tar','xf',K+'/v.tar','-C',K],check=True)
+def takes(i,o):
+    """여러 번 읽힌 소리를 모두 한 파일로 잇는다. json의 takes에 자리와 잰 값"""
+    import numpy as np,soundfile as sf,glob
+    L=[];Y=[];p=0
+    for f in sorted(glob.glob(W+'/gw/takes/*.npz')):
+        z=np.load(f);k=os.path.basename(f).split('-')[0]
+        if k not in KEYS.get(i,()):continue
+        y=z['y'];L.append(dict(json.loads(str(z['m'])),a=p,b=p+len(y)));Y.append(y);p+=len(y)
+    if Y:
+        sf.write(f'{o}/{i}.flac',np.concatenate(Y),24000);j=json.load(open(f'{o}/{i}.json'));j['takes']=L;json.dump(j,open(f'{o}/{i}.json','w'),ensure_ascii=False)
+KEYS={}
 def send(i,o):
+    if i[:2]=='zt':takes(i,o)
     j=json.load(open(f'{o}/{i}.json'));subprocess.run(['ffmpeg','-y','-v','error','-i',f'{o}/{i}.flac','-ar','48000','-ac','1','-c:a','aac','-b:a','96k','-movflags','+faststart',f'{o}/{i}.m4a'],check=True)
     s=io.BytesIO()
     with tarfile.open(fileobj=s,mode='w') as t:
@@ -24,10 +36,14 @@ def send(i,o):
     v=st.median(j['voice']);bad=sorted({w[0]+1 for w in j['weak']});return j['d'],v,bad
 def work(ids,real):
     D={i:json.loads(op(f'{H}/d/{i}.enc'))['t'] for i in ids};O=W+'/out';os.makedirs(O,exist_ok=True);left=set(ids);sec=0;t0=time.time()
+    ZT=ids[0][:2]=='zt'
+    if ZT:
+        sys.path.insert(0,H);import voice as V
+        for i in ids:KEYS[i]={hashlib.md5(' '.join(t for _,t in g).encode()).hexdigest() for g in V.pieces(D[i],lim=260)}
     for go in range(3):
         if not left or time.time()>END-240:break
         json.dump({'env':{},'shards':[{i:D[i] for i in ids if i in left}]},open(W+'/b.json','w'),ensure_ascii=False)
-        p=subprocess.Popen([sys.executable,'-W','ignore',H+'/gpu.py',W+'/b.json',K+'/v1.pt',O],env={**os.environ,'WORK':W+'/gw','THREADS':'2','DRY':'0','PICK':'2',**({'STORY':'1'} if all(i[:2] in('sb','zr') for i in ids) else {}),**({'HARD':'48'} if all(i[:2]=='zr' for i in ids) else {}),'MEAN':K+'/mean.npy','SOFT':str(max(60,END-time.time()-420)),'PYTORCH_CUDA_ALLOC_CONF':'expandable_segments:True'},stdout=subprocess.DEVNULL,stderr=open(W+'/err','w'));last=time.time()+180;n=0;beat=0
+        p=subprocess.Popen([sys.executable,'-W','ignore',H+'/gpu.py',W+'/b.json',K+'/v1.pt',O],env={**os.environ,'WORK':W+'/gw','THREADS':'2','DRY':'0','PICK':'2',**({'STORY':'1'} if all(i[:2] in('sb','zr','zt') for i in ids) else {}),**({'HARD':'48'} if all(i[:2]=='zr' for i in ids) else {}),**({'TAKES':os.environ.get('TAKES','24'),'LIMC':'260'} if ZT else {}),'MEAN':K+'/mean.npy','SOFT':str(max(60,END-time.time()-420)),'PYTORCH_CUDA_ALLOC_CONF':'expandable_segments:True'},stdout=subprocess.DEVNULL,stderr=open(W+'/err','w'));last=time.time()+180;n=0;beat=0
         while True:
             e=p.poll()
             for i in sorted(left):
@@ -56,7 +72,7 @@ while time.time()<END-900:
         time.sleep(1+int(ME[-2:],16)/40)
     if not real and not test:say('남은 일이 없습니다');break
     say('맡음',test+real);ok=True;A=test+real;test=[]
-    for g in([i for i in A if i[:2]=='zr'],[i for i in A if i[:2]=='sb'],[i for i in A if i[:2] not in('zr','sb')]):   # 이야기와 강의는 고르는 규칙이 달라 따로 만든다
+    for g in([i for i in A if i[:2]=='zt'],[i for i in A if i[:2]=='zr'],[i for i in A if i[:2]=='sb'],[i for i in A if i[:2] not in('zt','zr','sb')]):   # 이야기와 강의는 고르는 규칙이 달라 따로 만든다
         if g:ok=work(g,set(real)&set(g)) and ok
     if not ok or os.environ.get('ONCE'):break
 say(f'마침. 모두 {(time.time()-T0)/60:.1f}분')
