@@ -9,18 +9,6 @@ permissions:
   id-token: write
 concurrency: {group: noeul-watch, cancel-in-progress: true}
 jobs:
-  watch:
-    runs-on: ubuntu-latest
-    timeout-minutes: 350
-    strategy:
-      fail-fast: false
-      max-parallel: 1
-      matrix: {n: [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16]}
-    steps:
-      - uses: actions/checkout@v4
-        with: {sparse-checkout: q/watch.*, sparse-checkout-cone-mode: false}
-      - run: python3 -u q/watch.py
-        env: {GH: '${{ github.token }}'}
   vet:
     runs-on: ubuntu-latest
     timeout-minutes: 90
@@ -46,7 +34,9 @@ jobs:
       - name: 검사
         if: env.GO == '1'
         id: v
-        run: python -u -W ignore q/vet.py "$(cat q/watch.txt)"
+        run: |
+          GH=$GH_TOKEN python3 -u q/watch.py > /tmp/watch.log 2>&1 &   # 기다리는 동안 10분마다 확인도 함께 한다(컴퓨터 한 대로)
+          python -u -W ignore q/vet.py "$(cat q/watch.txt)"; kill %1 || true; tail -5 /tmp/watch.log
       - if: steps.v.outputs.up == '1'
         uses: actions/upload-artifact@v4
         with: {name: '통과목록-${{ matrix.n }}', path: /tmp/vet/통과목록.json}
