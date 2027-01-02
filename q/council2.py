@@ -70,7 +70,13 @@ def council(J):
             except Exception:pass
     P=A%('\n\n'.join(J['ref']));num=lambda s:'\n'.join(f'{i+1}. {x}' for i,x in enumerate(s));L=J['T']+J['F']
     def first(m):
-        with ThreadPoolExecutor(48) as e:return list(e.map(lambda t:ask(m,P+num(t['s'])),L))
+        """먼저 8토막으로 답이 나오는지 보고, 96토막마다 저장한다"""
+        x=[];a=time.time()
+        with ThreadPoolExecutor(48) as e:
+            for i,j in [(0,8)]+[(k,k+96) for k in range(8,len(L),96)]:
+                x+=list(e.map(lambda t:ask(m,P+num(t['s'])),L[i:j]));R['partial']=x;save();print('답',sum(y is not None for y in x),'/',len(x),'초',round(time.time()-a),flush=True)
+                if i==0 and not any(x):raise RuntimeError('첫 8토막에 답이 없음')
+        return x
     def table(x):
         S={}
         for g in sorted({t['g'] for t in L}):
@@ -91,7 +97,7 @@ def council(J):
         with ThreadPoolExecutor(48) as e:z=list(e.map(lambda x:ask(m,x[2]),q))
         return [dict(i=i,n=n,r=r) for (i,n,_),r in zip(q,z)]
     try:
-        for m,n in((G,'google'),(O,'openai')):
+        for m,n in((G,'google'),):
             try:
                 p=serve(m);a=time.time();R[n]=first(m);R['seconds'][n]=time.time()-a;R[n+'_table']=table(R[n]);print(n+'_table',json.dumps(R[n+'_table']),'채점 초',round(time.time()-a),'토막',len(L),flush=True);save()
                 if n=='openai' and 'google' in R:R['openai2']=debate(O,'openai','google');save()
