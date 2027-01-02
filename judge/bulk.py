@@ -33,7 +33,7 @@ def grade(x):
     while 1:
         try:U.urlopen('http://127.0.0.1:8000/health',timeout=3);break
         except Exception:
-            if p.poll() is not None or time.time()-t0>720:return dict(k=k,error=open('/tmp/v.log').read()[-2000:],one=[])
+            if p.poll() is not None or time.time()-t0>720:return dict(k=k,error='\n'.join([l for l in open('/tmp/v.log').read().split('\n') if re.search('Error|error|ERROR|memory',l)][:40])[:6000],one=[])
             time.sleep(5)
     t1=time.time();P=A%('\n\n'.join(ref))
     def ask(t):
@@ -56,5 +56,5 @@ def main(n:int=4,sets:str='pair,sum,fw,note'):
     L=[t for g in sets.split(',') for t in F if t['g'].split('-')[0]==g];R=[]
     for r in grade.map([(k,J['ref'],L[k::n]) for k in range(n)],order_outputs=False,return_exceptions=True):
         if isinstance(r,Exception):print('오류',str(r)[:300]);continue
-        R.append(r);print(r['k'],len(r['one']),sum(x['r'] is None for x in r['one']),round(r.get('load',0)),round(r.get('run',0)),(r.get('error') or '')[-300:],flush=True)
+        R.append(r);print(r['k'],len(r['one']),sum(x['r'] is None for x in r['one']),round(r.get('load',0)),round(r.get('run',0)),(r.get('error') or '')[:3000],flush=True)
         with gzip.open(H+'/전체결과.json.gz','wt') as f:json.dump(R,f,ensure_ascii=False)
