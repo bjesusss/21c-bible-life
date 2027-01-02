@@ -27,7 +27,7 @@ def work(ids,real):
     for go in range(3):
         if not left or time.time()>END-240:break
         json.dump({'env':{},'shards':[{i:D[i] for i in ids if i in left}]},open(W+'/b.json','w'),ensure_ascii=False)
-        p=subprocess.Popen([sys.executable,'-W','ignore',H+'/gpu.py',W+'/b.json',K+'/v1.pt',O],env={**os.environ,'WORK':W+'/gw','THREADS':'2','DRY':'0','PICK':'2',**({'STORY':'1'} if all(i.startswith('sb') for i in ids) else {}),'MEAN':K+'/mean.npy','SOFT':str(max(60,END-time.time()-420)),'PYTORCH_CUDA_ALLOC_CONF':'expandable_segments:True'},stdout=subprocess.DEVNULL,stderr=open(W+'/err','w'));last=time.time()+180;n=0;beat=0
+        p=subprocess.Popen([sys.executable,'-W','ignore',H+'/gpu.py',W+'/b.json',K+'/v1.pt',O],env={**os.environ,'WORK':W+'/gw','THREADS':'2','DRY':'0','PICK':'2',**({'STORY':'1'} if all(i[:2] in('sb','zr') for i in ids) else {}),**({'HARD':'48'} if all(i[:2]=='zr' for i in ids) else {}),'MEAN':K+'/mean.npy','SOFT':str(max(60,END-time.time()-420)),'PYTORCH_CUDA_ALLOC_CONF':'expandable_segments:True'},stdout=subprocess.DEVNULL,stderr=open(W+'/err','w'));last=time.time()+180;n=0;beat=0
         while True:
             e=p.poll()
             for i in sorted(left):
