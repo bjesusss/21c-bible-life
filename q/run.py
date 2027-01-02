@@ -158,10 +158,14 @@ def main():
     os.environ['MODELS']='/tmp/models'
     load()
     while time.time()-t<(480 if L and L[0]['id'].startswith('en-') else 1200):   # 영어는 잘게 나눠 집고 자주 올린다
-        el=time.time()-T0;J=[];end=el>4.2*3600;n=sum(sum(map(len,D['t'])) for D in ST['Z'].values())/4   # 이어받은 편은 걸린 토막만 다시 읽힌다
+        el=time.time()-T0;J=[];wait=False;end=el>4.2*3600;n=sum(sum(map(len,D['t'])) for D in ST['Z'].values())/4   # 이어받은 편은 걸린 토막만 다시 읽힌다
         while not end and n<(1300 if J and J[0]['id'].startswith('en-') else 3300) and len(J)<(1 if J and J[0]['id'].startswith('en-') else 8):   # 짧은 편은 모아서, 긴 편은 하나씩
             r=call('/take',fast=FAST,max=4500 if el<2*3600 else 1600,test=TEST,lease=1080)
-            if not r.get('job'):print('남은 일 없음' if not r.get('closed') else '아직 시작 전',flush=True);end=True;break
+            if not r.get('job'):
+                if not r.get('closed') and not J and not ST['Z'] and el<4*3600:   # 새 글이 곧 들어올 수 있다. 만든 것은 먼저 올리고, 준비된 채로 15분까지 기다린다
+                    if L:wait=True;break
+                    if time.time()-t<900:time.sleep(20);continue
+                print('남은 일 없음' if not r.get('closed') else '아직 시작 전',flush=True);end=True;break
             J.append(r['job']);n+=r['job']['n']
             if not os.path.exists(f"{H}/d/{r['job']['id']}.enc"):   # 켜진 뒤에 새로 올라온 글이면 받아 온다
                 b=os.environ['GITHUB_REF_NAME'];subprocess.run(['git','fetch','-q','--depth','1','origin',b],cwd=H);subprocess.run(['git','checkout','-q','FETCH_HEAD','--','d'],cwd=H)
@@ -182,6 +186,7 @@ def main():
                 ST.update(Z={},best={});os.path.exists(W+'/state.json') and os.remove(W+'/state.json')
             finally:go.set()
         if end:open('/tmp/w/stop','w');break
+        if wait:break
     if L:
         subprocess.run(['zip','-q','-j','-0','-P',open('/tmp/lock/listen').read(),UP+'/듣기.zip',*glob.glob(UP+'/m/*.m4a')],check=True,stdout=subprocess.DEVNULL);shutil.rmtree(UP+'/m')
         with open(os.environ['GITHUB_OUTPUT'],'a') as f:f.write('up=1\nname='+L[0]['id']+(f'-외{len(L)-1}' if len(L)>1 else '')+'\n')
