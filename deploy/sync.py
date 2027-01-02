@@ -3,7 +3,7 @@ python3 deploy/sync.py prepare : 녹음 폴더를 받아 배포 폴더를 만들
 python3 deploy/sync.py upload <열쇠 이름> <묶음 이름> : 파일을 올리고 전체 목록을 전달용 Worker에 맡긴다
 python3 deploy/sync.py check <묶음 이름> : 새 주소에 그대로 나왔는지 본다
 올린 녹음이 빠지거나, 말없이 바뀌는 배포는 만들지 않는다."""
-import concurrent.futures as cf, hashlib, json, os, pathlib, shutil, subprocess, sys, time, urllib.error, urllib.request
+import concurrent.futures as cf, hashlib, json, os, pathlib, re, shutil, subprocess, sys, time, urllib.error, urllib.request
 
 HERE = pathlib.Path(__file__).resolve().parent
 W = pathlib.Path(os.environ.get('CF_WORK', '/tmp/cf'))
@@ -40,6 +40,11 @@ def prepare():
     old = live()
     stale = {k for k, n in json.loads((HERE / 'stale.json').read_text()).items() if table.get(k, old.get(k, n)) == n}
     table = {k: v for k, v in table.items() if k not in stale}
+    if (W / 'wait').exists():  # 아직 넣지 않을 녹음(이름의 꼴). 이미 올린 것은 그대로 둔다
+        rule = re.compile((W / 'wait').read_text().strip())
+        skip = [k for k in table if k not in old and rule.fullmatch(k)]
+        table = {k: v for k, v in table.items() if k not in skip}
+        print(f'기다리라고 적어 둔 녹음 {len(skip)}편은 넣지 않음')
     names, late, jobs = set(), [], []
     for f in src:
         if f.stem not in table:  # 검사 중: 이미 올린 것이 있으면 아래에서 그대로 둔다
