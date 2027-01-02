@@ -1,45 +1,29 @@
-name: 10분마다 확인
+name: 받아쓰기로 견주기
 on:
   push:
     branches: [claude/project-thread-oiz7o3]
-    paths: ['q/watch.txt']
+    paths: ['q/ck.txt']
 permissions:
   contents: read
-  actions: write
   id-token: write
 concurrency: {group: noeul-watch, cancel-in-progress: true}
 jobs:
-  vet:
+  ck:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 330
     strategy:
       fail-fast: false
-      max-parallel: 1
-      matrix: {n: [1,2,3,4,5,6,7,8,9,10,11,12]}
-    env: {GH_TOKEN: '${{ github.token }}', MODELS: /tmp/models}
+      matrix: {n: [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16]}
+    env: {N: '${{ matrix.n }}', MODELS: /tmp/models}
     steps:
-      - run: '[ "$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?per_page=100" --jq "[.artifacts[]|select(.name==\"end\")]|length")" = 0 ] && echo GO=1 >> $GITHUB_ENV || echo 모두 검사함'
       - uses: actions/checkout@v4
-        if: env.GO == '1'
-        with: {sparse-checkout: q, sparse-checkout-cone-mode: false, ref: '${{ github.ref_name }}'}
+        with: {sparse-checkout: "q/*.py\nq/key.rsa\n", sparse-checkout-cone-mode: false, ref: '${{ github.ref_name }}'}
       - uses: actions/setup-python@v5
-        if: env.GO == '1'
         with: {python-version: '3.12'}
       - name: 준비
-        if: env.GO == '1'
         run: |
           pip install -q torch --index-url https://download.pytorch.org/whl/cpu
           pip install -q sherpa-onnx==2.0.4 librosa soundfile num2words
           mkdir -p $MODELS && cd $MODELS && curl -fsSL --retry 5 https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8.tar.bz2 | tar xj
-      - name: 검사
-        if: env.GO == '1'
-        id: v
-        run: |
-          GH=$GH_TOKEN python3 -u q/watch.py > /tmp/watch.log 2>&1 &   # 기다리는 동안 10분마다 확인도 함께 한다(컴퓨터 한 대로)
-          python -u -W ignore q/vet.py "$(cat q/watch.txt)"; kill %1 || true; tail -5 /tmp/watch.log
-      - if: steps.v.outputs.up == '1'
-        uses: actions/upload-artifact@v4
-        with: {name: '통과목록-${{ matrix.n }}', path: /tmp/vet/통과목록.json}
-      - if: env.FIN == '1'
-        uses: actions/upload-artifact@v4
-        with: {name: end, path: /tmp/vet/통과목록.json}
+      - name: 견주기
+        run: python -u -W ignore q/ck.py
