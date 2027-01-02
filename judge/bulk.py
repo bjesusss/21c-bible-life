@@ -37,7 +37,7 @@ def grade(x):
             time.sleep(5)
     t1=time.time();P=A%('\n\n'.join(ref))
     def ask(t):
-        b=dict(model=G,temperature=0,seed=1,max_tokens=3500,chat_template_kwargs={'enable_thinking':True},messages=[dict(role='user',content=P+'\n'.join(f'{i+1}. {s}' for i,s in enumerate(t['s'])))])
+        b=dict(model=G,temperature=0,seed=1,max_tokens=3500,chat_template_kwargs={'enable_thinking':True},messages=[dict(role='user',content=t.get('q') or P+'\n'.join(f'{i+1}. {s}' for i,s in enumerate(t['s'])))])
         for _ in range(2):
             if time.time()-t0>28*60:return dict(g=t['g'],id=t['id'],r=None)
             try:
@@ -51,9 +51,9 @@ def grade(x):
     with gzip.open(f'/out/bulk-{k}.json.gz','wt') as f:json.dump(R,f,ensure_ascii=False)
     vol.commit();p.kill();return R
 @app.local_entrypoint()
-def main(n:int=4,sets:str='sum,fw,note'):
+def main(n:int=4,sets:str='pair,sum,fw,note'):
     H=os.path.dirname(os.path.abspath(__file__));J=json.load(open(H+'/council.json'));F=json.load(gzip.open(H+'/bulk.json.gz','rt'))
-    L=[t for g in sets.split(',') for t in F if t['g']==g];R=[]
+    L=[t for g in sets.split(',') for t in F if t['g'].split('-')[0]==g];R=[]
     for r in grade.map([(k,J['ref'],L[k::n]) for k in range(n)],order_outputs=False,return_exceptions=True):
         if isinstance(r,Exception):print('오류',str(r)[:300]);continue
         R.append(r);print(r['k'],len(r['one']),sum(x['r'] is None for x in r['one']),round(r.get('load',0)),round(r.get('run',0)),(r.get('error') or '')[-300:],flush=True)
