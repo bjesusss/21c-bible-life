@@ -37,6 +37,7 @@ def build(folder, look, more=''):
         swap('fetch(`fw/', 'fetch(`../fw/')
         swap("FWI='fw/img/'", "FWI='../fw/img/'")
         swap("const AD='audio/'", "const AD='../audio/'")
+        swap("VCU='voice/'", "VCU='../voice/'")
     # 시리즈 고르기를 지도 안으로 옮긴 만큼 길을 아래에서 시작한다
     swap('112+ST.length*52', 'SHM()?36+ST.length*46:116+ST.length*31')
     swap("V.kind==='lec'?104:68", "V.kind==='lec'?114:68")
@@ -67,3 +68,7 @@ def build(folder, look, more=''):
 
 build('', 'room.css')
 build('seasons', 'bloom.css', read('seasons.js'))
+
+# 영어판 en/index.html: 노을 버전의 화면 글을 영어로 바꾼다
+import runpy
+runpy.run_path(str(here / 'en' / 'build.py'), run_name='__main__')

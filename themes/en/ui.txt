@@ -1,0 +1,290 @@
+<title>21세기 말씀의 삶</title>	<title>21st Century Bible Life</title>
+content="말씀의 삶">	content="Bible Life">
+<h1>본향 가는 길</h1>	<h1>The Way Home</h1>
+aria-label="강의 시리즈"	aria-label="Lecture series"
+<button id="pk">지도 따라 걷기</button>	<button id="pk">Walk the map</button>
+id="mn">내 한 줄 모음</a>	id="mn">My lines</a>
+<h1>통독</h1>	<h1>Bible Reading</h1>
+aria-label="보기"	aria-label="View"
+<h1>큐티</h1><a href="#qtlog">지난 큐티</a>	<h1>Quiet Time</h1><a href="#qtlog">Past entries</a>
+<h1>강의</h1><p class="sub">보고 싶은 강의를 골라 보세요</p>	<h1>Lectures</h1><p class="sub">Choose a lecture</p>
+<nav class="ln" aria-label="실황 강의"><a href="#hana">원스토리 실황 14강</a></nav>	<nav class="ln" aria-label="Live lectures"><a href="#hana">One Story Live, 14 lectures</a></nav>
+aria-label="바로가기"	aria-label="Links"
+>현장강의</a><a href="#series">시리즈</a>	>Classes</a><a href="#series">Series</a>
+>유튜브</a>	>YouTube</a>
+aria-label="뒤로"	aria-label="Back"
+aria-label="보기 설정"	aria-label="Settings"
+placeholder="검색" aria-label="검색"	placeholder="Search" aria-label="Search"
+<button id="prev">이전</button>	<button id="prev">Previous</button>
+<button id="next">다음</button>	<button id="next">Next</button>
+id="cp">전체 복사</button>	id="cp">Copy all</button>
+id="imp">기록 불러오기</button>	id="imp">Import records</button>
+aria-label="아래 메뉴"	aria-label="Main menu"
+aria-label="요약과 강의안"	aria-label="Outline and script"
+name:'One Story',sub:'창세기부터 요한계시록까지'	name:'One Story',sub:'From Genesis to Revelation'
+name:'하나님을 아는 지식',sub:'신앙의 기초가 되는 주제'	name:'Knowing God',sub:'Foundations of the faith'
+name:'하나님과의 동행',sub:'그리스도인으로 살아가는 길'	name:'Walking with God',sub:'The way of living as a Christian'
+name:'기도',sub:'누구에게, 무엇을, 어떻게'	name:'Prayer',sub:'To whom, for what, and how'
+특별|제발 기도하지말고 부디 기도하라!|	Special|Prayer: Special Edition|
+|서론 1강|	|Intro 1|
+|서론 2강|	|Intro 2|
+|서론 3강|	|Intro 3|
+|서론 4강|	|Intro 4|
+|서론 5강|	|Intro 5|
+|서론|	|Introduction|
+|특별판|	|Special Edition|
+|한 편으로 보는 One Story|	|One Story in a single lecture|
+산상수훈 시리즈|마태복음 5-7장|	Sermon on the Mount|Matthew 5-7|
+하나님의 나라 시리즈|강의|	Kingdom of God|Lectures|
+그리스도인 시리즈|강의|	The Christian|Lectures|
+스데반의 선포|강의|	Stephen's Proclamation|Lectures|
+성경적 기도|강의|	Biblical Prayer|Lectures|
+시초성말 서론|강의|	Introduction Lectures|Lectures|
+본향 4차 말씀사경회|사경회|	4th Bonhyang Bible Conference|Bible conference|
+원스토리 실황 (2026년 10월)|사경회|	One Story Live (October 2026)|Bible conference|
+2026년 서울 영동 말씀 사경회|사경회|	2026 Seoul Yeongdong Bible Conference|Bible conference|
+말씀 사경회 (열린문교회)|사경회|	Bible Conference (Open Door Church)|Bible conference|
+말씀 영상|영상 모음|	Bible Videos|Video collection|
+새번역 성경 읽기|영상 모음|	Korean Bible Reading|Video collection|
+CTS 말씀 식당|방송|	CTS Bible Restaurant|TV program|
+One Story 쇼츠|1분 영상|	One Story Shorts|One-minute videos|
+첫째 날|	Day 1|
+둘째 날|	Day 2|
+t:`${d} ${k}강`,s:`홍요셉 목사 · ${m>=60?Math.floor(m/60)+'시간 ':''}${m%60}분`	t:`${d}, Lecture ${k}`,s:`Pastor Joseph Hong · ${m>=60?Math.floor(m/60)+' hr ':''}${m%60} min`
+'모세오경'	'Books of Moses'
+'가나안과 왕들'	'Canaan and the Kings'
+'귀환과 시가서'	'Return and Poetry'
+'선지서'	'Prophets'
+'복음서와 행전'	'Gospels and Acts'
+'서신서와 계시록'	'Letters and Revelation'
+'무대장치'	'Setting the Stage'
+'족장들'	'Patriarchs'
+'애굽'	'Egypt'
+'광야'	'Wilderness'
+'가나안'	'Canaan'
+'왕들'	'Kings'
+'진정한 가나안을 찾아'	'Seeking the True Canaan'
+'예수 그리스도'	'Jesus Christ'
+'본향을 향하는 나그네'	'Foreigners Heading Home'
+'왜, 누가'	'Why and Who'
+'누구에게'	'To Whom'
+'무엇을'	'For What'
+'어떻게'	'How'
+'언제, 어디에서'	'When and Where'
+'특별판'	'Special Edition'
+'성경과 하나님'	'The Bible and God'
+'사람과 죄'	'People and Sin'
+'율법, 은혜, 믿음'	'Law, Grace, Faith'
+'예배, 구원, 교회'	'Worship, Salvation, Church'
+'종말과 여정'	'The End and the Journey'
+'사람을 세우는 길'	'Building Up People'
+'하나님의 뜻'	'God’s Will'
+'알고 사랑하기'	'Knowing and Loving'
+'깨어 구별되게'	'Awake and Set Apart'
+'사람과 사명'	'People and Mission'
+'결혼과 가정'	'Marriage and Family'
+'애굽에서 가나안'	'From Egypt to Canaan'
+'그리스도를 따라'	'Following Christ'
+'하나님과 함께'	'Together with God'
+['prayer','기도'],['knowledge','지식'],['walk','동행']	['prayer','Prayer'],['knowledge','Knowing'],['walk','Walking']
+{way:'걷기',read:'통독',qt:'큐티',lec:'강의'}	{way:'Walk',read:'Read',qt:'Quiet Time',lec:'Lectures'}
+'이 화면에서는 기록이 저장되지 않습니다'	'Your records cannot be saved on this screen'
+'내 답'	'My answer'
+'한 줄 써도 되고, 비워 두어도 됩니다'	'Write one line, or leave it blank'
+old?'고쳐 두기':lec?'한 줄 남기기':'이 걸음 마치기'	old?'Save changes':lec?'Save this line':'Finish this step'
+'고쳐 두었습니다'	'Changes saved'
+'남겼습니다. 지도 따라 걷기에 모입니다'	'Saved. You can find it in Walk the map'
+`${D[SK].name}, 본향에 이르렀습니다`:`${cnt()}걸음째입니다`	`${D[SK].name}: you have reached home`:`Steps finished: ${cnt()}`
+'유튜브 댓글로도 남기기'	'Also post as a YouTube comment'
+`${D[k].name} ${lab(v)} · 한 줄`:`${n}걸음 · ${ST[stage(n)][2]}`	`${D[k].name} ${lab(v)} · My line`:`Step ${n} · ${ST[stage(n)][2]}`
+`내 한 줄 모음 ${c}`:'내 한 줄 모음'	`My lines (${c})`:'My lines'
+.match(/^\d+/)	.match(/\d+/)
+`내 한 줄 모음 ${wn}`:'내 한 줄 모음'	`My lines (${wn})`:'My lines'
+'지도 따라 걷기'	'Walk the map'
+`${n}걸음 · ${its[n-1].t}`	`Step ${n} · ${its[n-1].t}`
+'앞 걸음'	'Previous step'
+'다음 걸음'	'Next step'
+[[1,L,0,'걸음']]	[[1,L,0,'Steps']]
+`${d} / ${m}걸음`	`${d} / ${m} steps`
+`${q[2]}, ${m}걸음 가운데 ${d}걸음 마침`	`${q[2]}, ${d} of ${m} steps finished`
+'구간 고르기'	'Sections'
+`${n}걸음 ${x.t}${r.log[n]?', 마침':''}`	`Step ${n}, ${x.t}${r.log[n]?', finished':''}`
+· 지도 따라 걷기`	· Walk the map`
+`${D[v.k].name} ${n}걸음에 표시했습니다`	`Marked: ${D[v.k].name}, step ${n}`
+'먼저 한 줄을 써 주세요'	'Please write a line first'
+'유튜브 댓글로 올렸습니다'	'Posted as a YouTube comment'
+'유튜브에 올리지 못했습니다'	'Could not post to YouTube'
+'한 줄을 복사했습니다. 영상 아래 댓글 칸에 붙여 넣어 주세요'	'Your line is copied. Paste it in the comments under the video'
+'출발'	'Start'
+||'본향'	||'Home'
+end:'겟세마네'	end:'Gethsemane'
+end:'시내산'	end:'Mount Sinai'
+end:'갈릴리'	end:'Galilee'
+`${N}걸음 완주`:c?`${c} / ${N}걸음`:`${N}걸음`	`All ${N} steps finished`:c?`${c} / ${N} steps`:`${N} steps`
+'본향에 이르렀습니다'	'You have reached home'
+`${n}걸음 · ${OS[n-1].t}`:'내 한 줄 모아 보기'	`Step ${n} · ${OS[n-1].t}`:'See my lines'
+`${BN[a[0]][0]} ${a[1]}${a[1]===b[1]?'':'–'+b[1]}장`:`${BN[a[0]][0]} ${a[1]}장 – ${BN[b[0]][0]} ${b[1]}장`	`${BN[a[0]][0]} ${a[1]}${a[1]===b[1]?'':'–'+b[1]}`:`${BN[a[0]][0]} ${a[1]} – ${BN[b[0]][0]} ${b[1]}`
+WD='일월화수목금토'	WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],MN='Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')
+return`${d.getUTCMonth()+1}월 ${d.getUTCDate()}일`	return`${MN[d.getUTCMonth()]} ${d.getUTCDate()}`
+`${md(n)} (${WD[dow(n)]})`	`${WD[dow(n)]}, ${md(n)}`
+{ok:'읽음',now:'오늘',late:'밀린 날',none:'진도 없음','':'읽을 날'}	{ok:'Read',now:'Today',late:'Missed',none:'No reading','':'To read'}
+`${d}일째 표시를 지웠습니다`	`Day ${d} unmarked`
+'성경을 한 번 다 읽었습니다':`${d}일째를 읽었습니다`	'You have read the whole Bible':`Day ${d} finished`
+'오늘 날짜에 맞추어 이어집니다'	'The plan now continues from today'
+(h?h+'시간 ':'')+m+'분'	(h?h+' hr ':'')+m+' min'
+`새번역 ${BN[i][0]}`	`Korean ${BN[i][0]}`
+`새번역 ${BN[i][0]} 듣기`	`Listen to Korean ${BN[i][0]}`
+hms(t)+'부터'	'from '+hms(t)
+p+'일 1독, 통독 계획 바꾸기'	p+'-day plan, change plan'
+p+'일 1독'	p+'-day plan'
+sd+'일째 '	'Day '+sd+' '
+(at===td0()?'오늘 · ':'')	(at===td0()?'Today · ':'')
+`${c}/${p}일`	`${c}/${p} days`
+'본문 읽기'	'Read the passage'
+ok?'읽었습니다':'읽기 완료'	ok?'Finished':'Mark as read'
+'오늘부터 이어 읽기'	'Continue from today'
+`밀린 날 ${L}일`	`Days missed: ${L}`
+'오늘로 가기'	'Go to today'
+`${sd}일째를 보고 있습니다`	`You are viewing day ${sd}`
+[streak()+'일','이어 읽은 날'],[q.n+'장','이날 분량'],[md(s0+p-1),'마치는 날']	[streak(),'Days in a row'],[q.n,'Chapters'],[md(s0+p-1),'Last day']
+'지난달'	'Last month'
+`${y}년 ${m+1}월`	`${MN[m]} ${y}`
+'다음 달'	'Next month'
+d+'일째'	'Day '+d
+`${mdw(t)} ${d}일째 ${span(p,d).t} ${say[k]}`	`${mdw(t)}, day ${d}, ${span(p,d).t}, ${say[k]}`
+[['ok','읽음'],['now','오늘'],['late','밀린 날'],['','읽을 날']]	[['ok','Read'],['now','Today'],['late','Missed'],['','To read']]
+ok?'읽음 취소':'읽기 완료'	ok?'Unmark':'Mark as read'
+`${sd}일째 · ${md(s0+sd-1)} · ${q.n}장`	`Day ${sd} · ${md(s0+sd-1)} · ${q.n} chapters`
+`${mdw(s0+d-1)} · ${q.n}장`	`${mdw(s0+d-1)} · ${q.n} chapters`
+`${d}일째 ${k==='ok'?'읽음 취소':'읽기 완료'}`	`Day ${d}, ${k==='ok'?'unmark':'mark as read'}`
+mk('button','','이전')	mk('button','','Previous')
+mk('button','','다음')	mk('button','','Next')
+x+'일'),`하루 약 ${Math.round(1189/x)}장`	x+' days'),`About ${Math.round(1189/x)} chapters a day`
+'시작한 날'	'Start date'
+`${mdw(start())}에 시작해서 ${mdw(start()+p-1)}에 마칩니다. 기간마다 읽은 기록은 따로 남습니다.`	`You start on ${mdw(start())} and finish on ${mdw(start()+p-1)}. Each plan keeps its own record.`
+'이대로 읽기'	'Keep this plan'
+'통독 계획'	'Reading plan'
+'며칠 동안 읽을까요?'	'How many days?'
+[['today','오늘'],['cal','달력'],['table','진도표'],['nk','새번역(저자낭독)']]	[['today','Today'],['cal','Calendar'],['table','Plan']]
+[['a','하나님','본문에서 말씀하시는 하나님','하나님은 무엇을 말씀하시나요?'],['l','교훈','내게 주시는 교훈','오늘 무엇을 가르쳐 주시나요?'],['d','적용','삶의 적용','오늘 할 한 가지를 써 보세요']],QP0=['p','기도','기도','짧은 기도']	[['a','God','What God says in the passage','What is God saying?'],['l','Lesson','The lesson for me','What is He teaching you today?'],['d','Practice','Living it out','Write one thing you will do today']],QP0=['p','Prayer','Prayer','A short prayer']
+'말씀 읽기'	'Read the passage'
+`매일성경 · ${now?'오늘 ':''}${mdw(n)}`	`Daily passage · ${now?'today, ':''}${mdw(n)}`
+`${mdw(d)} ${o?.ok?'큐티 마침':'큐티 전'}`	`${mdw(d)}, ${o?.ok?'finished':'not yet'}`
+'묵상 노트'	'Reflection notes'
+'다음 · '+	'Next: '+
+ok?'마쳤습니다':'큐티 마침'	ok?'Finished':'Finish quiet time'
+ok?'표시를 지웠습니다':now?'오늘 큐티를 마쳤습니다':'마친 날로 표시했습니다'	ok?'Unmarked':now?'Quiet time finished for today':'Marked as finished'
+'성경 바로가기'	'Jump to'
+v.n+'강'	'Lecture '+v.n
+v.a||'읽었습니다'	v.a||'Finished'
+'원스토리 실황 '+v.t	'One Story Live, '+v.t
+'한 줄을 남겼습니다'	'You left a line'
+ln?'고치기':'한 줄'	ln?'Edit':'My line'
+`${v.t} 한 줄 ${ln?'고치기':'쓰기'}`	`${v.t}, ${ln?'edit':'write'} my line`
+v.t+' 영상 보기'	v.t+', watch the video (Korean)'
+'쓰지 않고 지나갔습니다'	'No line written'
+'강의를 듣고 쓴 한 줄이 여기에 모입니다.'	'The lines you write after a lecture are kept here.'
+'큐티를 하고 쓴 글이 여기에 모입니다.'	'Your quiet time notes are kept here.'
+'찾는 강의가 없습니다.'	'No lecture found.'
+(V.kind==='lec'?'강':V.kind==='ser'?V.unit||'묶음':V.kind==='qt'?'일':V.kind==='mine'?'줄':'걸음')	(V.kind==='lec'?' lectures':V.kind==='ser'?' '+(V.unit||'playlists'):V.kind==='qt'?' days':V.kind==='mine'?' lines':' steps')
+{s:'요약',o:'강의안',...(MS?{t:'원고'}:{}),f:'가정예배'}	{o:'Outline',...(MS?{t:'Script'}:{}),f:'Family'}
+b.append('원고')	b.append('Script')
+`${v.t} 원고, 강의 소리로 듣기`	`${v.t}, lecture script`
+`${v.t} ${KN2[k]} 듣기`	`${v.t}, ${KN2[k]}`
+SHN={v:'영상',s:'요약',o:'강의안',f:'가정예배',t:'원고'}	SHN={v:'Video',s:'Summary',o:'Outline',f:'Family worship',t:'Script'}
+v:'강의 영상을 봅니다'	v:'Watch the lecture video (in Korean)'
+s:'짧게 정리한 글을 저자 목소리(AI)로 읽어 줍니다. 녹음이 있는 편에는 헤드폰 표시가 있습니다'	s:'A short summary in the author\'s voice (AI)'
+o:'강의 개요를 저자 목소리(AI)로 읽어 줍니다'	o:'The lecture outline in the author\'s voice (AI). Headphones mark the ones already recorded'
+f:'가족이 함께 읽는 글을 저자 목소리(AI)로 읽어 줍니다 (지식·기도·동행)'	f:'For families to read together, in the author\'s voice (AI) (Knowing, Prayer, Walking)'
+t:'강의 원고를 소리로 듣고 글을 함께 봅니다'	t:'The full lecture script, read aloud by your phone'
+'하나는 켜 두어야 합니다'	'Keep at least one turned on'
+[['light','낮'],['dark','밤'],['auto','자동']]	[['light','Day'],['dark','Night'],['auto','Auto']]
+'화면'	'Display'
+'듣기 속도'	'Listening speed'
+'보기 설정'	'Settings'
+'강의에 보일 항목'	'Show for each lecture'
+'켜 둔 항목만 강의 목록과 걷기 화면에 보입니다.'	'Only the items turned on appear in the lecture list and on the walk screen.'
+'다음 강의':'다음'	'Next one':'Next'
+'speaking'?'멈춤':reader.state==='paused'?'이어듣기':$('yt')?'끄기':!HL||!bv||recId()||!VL?'듣기':bk==='t'?'휴대폰 목소리':'녹음 준비 중'	'speaking'?'Pause':reader.state==='paused'?'Resume':$('yt')?'Turn off':!HL||!bv||recId()||!VL?'Listen':bk==='t'?'Phone voice':'Coming soon'
+'낭독 진행률'	'Reading progress'
+'낭독 종료'	'Stop reading'
+'낭독 준비 중'	'Getting ready'
+'▶':'듣기'	'▶':'Listen'
+'잠시 멈추기'	'Pause'
+'이어 듣기'	'Resume'
+'일시정지':reader.rec.ai?'저자 목소리(AI)':'낭독 중'	'Paused':reader.rec.ai?'Author (AI)':'Reading'
+'휴대폰 목소리 · 일시정지':'휴대폰 목소리 '	'Phone voice, paused':'Phone voice '
+', 저자 목소리 있음':', 녹음 준비 중'	", author's voice":', recording coming soon'
+'저자 목소리 녹음 준비 중입니다. 완성되는 대로 올라옵니다':'녹음 목록을 불러오지 못했습니다. 듣기를 다시 눌러 주세요'	'This recording is on its way. It will appear here when it is ready':'Could not load the list of recordings. Please press Listen again'
+'글이 바뀌어 저자 목소리를 다시 녹음하는 중입니다':'녹음을 불러오지 못했습니다. 듣기를 다시 눌러 주세요'	'The text has changed, so this is being recorded again':'Could not load the recording. Please press Listen again'
+'낭독을 마쳤습니다'	'Finished reading'
+'음성 낭독을 시작하지 못했습니다. 다시 눌러 주세요.'	'Could not start reading aloud. Please try again.'
+'듣기 속도 바꾸기'	'Change listening speed'
+'듣기 속도 '+	'Listening speed '+
+'녹음을 불러오지 못해 휴대폰 목소리로 읽습니다'	'The recording did not load, so your phone will read the text'
+album:'21세기 말씀의 삶'	album:'21st Century Bible Life'
+'이 브라우저에서는 음성 낭독을 지원하지 않습니다'	'This browser cannot read text aloud'
+'읽을 문장을 찾지 못했습니다'	'There is no text to read'
+v.t+' 강의 오디오로 듣기'	v.t+', listen to the lecture'
+a.append('오디오')	a.append('Audio')
+v.t+' 듣기'	v.t+', listening'
+'이 강의 소리는 준비 중이라 휴대폰 목소리로 원고를 읽습니다'	'Your phone will read the lecture script aloud'
+'듣기 닫기'	'Close player'
+'재생 위치'	'Playback position'
+t+' 듣기'	t+', listening'
+t+' 소리'	t+', audio'
+:'재생')	:'Play')
+'불러오는 중 · ':a.st===2?'멈춤 · '	'Loading · ':a.st===2?'Paused · '
+'▶를 눌러 재생':'▶를 누르거나 왼쪽 그림을 눌러 재생'	'Press ▶ to play':'Press ▶ or the picture on the left to play'
+'닫기'	'Close'
+'다음 '+BN	'Next: '+BN
+'새번역 '+BN	'Korean '+BN
+l?'내 한 줄 고치기':'한 줄 쓰기'	l?'Edit my line':'Write a line'
+'듣기')	'Listen')
+'글자 크기 바꾸기'	'Change text size'
+'불러오는 중입니다'	'Loading'
+'글을 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.'	'The text did not load. Please check your internet connection.'
+'다시 불러오기'	'Try again'
+,'영상'	,'Video'
+mk('button','aa','가')	mk('button','aa','A')
+mk('h1','','통독')	mk('h1','','Reading')
+'보기'	'View'
+`${c} / ${p}일${k>1?` · ${k}일째 이어 읽는 중`:` · ${e}에 마침`}`:`${p}일 동안 · ${e}에 마침`	`${c} / ${p} days${k>1?` · ${k} days in a row`:` · ends ${e}`}`:`${p} days · ends ${e}`
+`${sd}일째 · ${at===td0()?'오늘 ':''}${mdw(at)}`	`Day ${sd} · ${at===td0()?'today, ':''}${mdw(at)}`
+`${q.n}장`	`${q.n} chapters`
+mk('small','','매일성경'),mk('h1','','큐티')	mk('small','','Daily passage'),mk('h1','','Quiet Time')
+`매일성경 · ${qk===iso(td0())?'오늘 ':''}${mdw(n)}`	`Daily passage · ${qk===iso(td0())?'today, ':''}${mdw(n)}`
+'다음 강의 보기'	'Next lecture'
+'바로가기'	'Links'
+'원스토리 앱 열기: 하영이의 한 이야기 소책자와 오디오'	'Open the One Story app'
+'원스토리 앱'	'One Story app'
+`네 시리즈 · ${ALL.length}강`	`Four series · ${ALL.length} lectures`
+mk('h1','','강의')	mk('h1','','Lectures')
+D[k].all.length+'강'	D[k].all.length+' lectures'
+['원스토리 실황',HN.length+'강','hana'],['말씀 시리즈',SR.length+'묶음','series']	['One Story Live',HN.length+' lectures (Korean)','hana'],['Bible Series',SR.length+' playlists (Korean)','series']
+name:'원스토리 실황',unit:'강'	name:'One Story Live',unit:'lectures'
+name:'말씀 시리즈'	name:'Bible Series'
+name:'지난 큐티'	name:'Past entries'
+name:'내 한 줄 모음'	name:'My lines'
+'복사할 글'	'Text to copy'
+'길게 눌러 전체 복사하세요'	'Press and hold to copy everything'
+'매일성경 큐티'	'Quiet Time'
+walked().length&&'내 한 줄'	walked().length&&'My lines'
+v.all||'읽었습니다'	v.all||'Finished'
+다른 휴대폰으로 옮길 때는 이 글 전체를 '기록 불러오기'에 붙여 넣으세요.\n[기록:	To move to another phone, paste all of this text into 'Import records'.\n[record:
+'모두 복사했습니다. 메모에 붙여 두세요'	'Everything is copied. Paste it into your notes'
+'전체 복사한 글을 붙여 넣으세요'	'Paste the copied text here'
+'옮길 기록'	'Records to import'
+'불러오기'	'Import'
+/\[기록:	/\[(?:record|\uAE30\uB85D):
+'기록을 찾지 못했습니다. 글 전체를 붙여 넣으세요'	'No records found. Please paste the whole text'
+'기록을 불러와 합쳤습니다'	'Your records have been imported and merged'
+'글이 잘렸습니다. 전체를 다시 복사해 주세요'	'The text is cut off. Please copy all of it again'
+'기록 불러오기'	'Import records'
+'다른 휴대폰에서 전체 복사한 글을 붙여 넣으세요'	'Paste the text you copied on your other phone'
+
+x.startsWith('말씀: ')	x.startsWith('Scripture: ')
+'새번역'	'Korean'
+`새번역 ${nk[0]	`Korean ${nk[0]
+.textContent} 듣기`	.textContent}`
+'언어'	'Language'
