@@ -16,7 +16,7 @@ def go(chars,minutes,test,once,pre=''):
     import subprocess,time,sys
     end=time.time()+minutes*60
     subprocess.run(f'rm -rf /tmp/app /tmp/job; git clone -q --depth 1 -b {BR} {REPO} /tmp/app; nvidia-smi -L',shell=True,check=True)
-    subprocess.run([sys.executable,'-u','-W','ignore','/tmp/app/q/modal_work.py'],env={**os.environ,'MODELS':'/models','CHARS':str(chars),'END':str(end),'TEST':test,'PRE':pre,**({'ONCE':'1'} if once else {})},timeout=minutes*60+60)
+    subprocess.run([sys.executable,'-u','-W','ignore','/tmp/app/q/'+('modal_en.py' if pre=='en' else 'modal_work.py')],env={**os.environ,'MODELS':'/models','CHARS':str(chars),'END':str(end),'TEST':test,'PRE':pre,**({'ONCE':'1'} if once else {})},timeout=minutes*60+60)
 S=[modal.Secret.from_dict({'CODE':open(os.environ['NUM']).read().strip()} if modal.is_local() else {})]
 O=dict(cpu=CPU,memory=MEM*1024,timeout=3*3600,max_containers=10,retries=0,secrets=S)
 @app.function(gpu='T4',**O)
