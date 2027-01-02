@@ -5,11 +5,12 @@ import os,modal
 CAP=25.;BR='claude/project-thread-oiz7o3';REPO='https://github.com/bjesusss/21c-bible-life'
 RATE={'T4':.000150,'L4':.000206,'A10':.000275,'L40S':.000553};CPU,MEM=3.,14
 A='https://github.com/k2-fsa/sherpa-onnx/releases/download'
-image=(modal.Image.debian_slim(python_version='3.12').apt_install('ffmpeg','sox','git','curl','procps','openssl').pip_install('qwen-tts==0.1.1','librosa','soundfile','scipy','num2words')
- .run_commands('pip uninstall -y onnxruntime; pip install onnxruntime-gpu',
+image=(modal.Image.debian_slim(python_version='3.12').apt_install('ffmpeg','sox','git','curl','procps','openssl').pip_install('torch==2.8.0','torchaudio==2.8.0','qwen-tts==0.1.1','librosa','soundfile','scipy','num2words')
+ .run_commands('pip uninstall -y onnxruntime; pip install onnxruntime-gpu==1.22.0',
   "python -c \"from huggingface_hub import snapshot_download as d;d('Qwen/Qwen3-TTS-12Hz-1.7B-Base',local_dir='/models/qwen');d('openai/whisper-large-v3-turbo')\"",
   f'curl -fsSL --retry 5 -o /models/spk.onnx {A}/speaker-recongition-models/3dspeaker_speech_eres2net_base_200k_sv_zh-cn_16k-common.onnx',
-  'curl -fsSL --retry 5 -o /models/flashsr.onnx https://huggingface.co/YatharthS/FlashSR/resolve/main/onnx/model.onnx'))
+  'curl -fsSL --retry 5 -o /models/flashsr.onnx https://huggingface.co/YatharthS/FlashSR/resolve/main/onnx/model.onnx',
+  'python -c "import torch,onnxruntime as o,qwen_tts,librosa,transformers;from torchaudio.compliance.kaldi import fbank;print(torch.__version__,o.__version__,o.get_available_providers(),transformers.__version__)"'))
 app=modal.App('noeul-voice',image=image)
 def go(chars,minutes,test,once):
     import subprocess,time,sys
@@ -17,7 +18,14 @@ def go(chars,minutes,test,once):
     subprocess.run(f'rm -rf /tmp/app /tmp/job; git clone -q --depth 1 -b {BR} {REPO} /tmp/app; nvidia-smi -L',shell=True,check=True)
     subprocess.run([sys.executable,'-u','-W','ignore','/tmp/app/q/modal_work.py'],env={**os.environ,'MODELS':'/models','CHARS':str(chars),'END':str(end),'TEST':test,**({'ONCE':'1'} if once else {})},timeout=minutes*60+60)
 S=[modal.Secret.from_dict({'CODE':open(os.environ['NUM']).read().strip()} if modal.is_local() else {})]
-F={g:app.function(name='go_'+g,gpu=g,cpu=CPU,memory=MEM*1024,timeout=3*3600,max_containers=10,retries=0,secrets=S,serialized=True)(go) for g in('T4','L4','A10')}
+O=dict(cpu=CPU,memory=MEM*1024,timeout=3*3600,max_containers=10,retries=0,secrets=S)
+@app.function(gpu='T4',**O)
+def t4(*a):go(*a)
+@app.function(gpu='L4',**O)
+def l4(*a):go(*a)
+@app.function(gpu='A10',**O)
+def a10(*a):go(*a)
+F={'T4':t4,'L4':l4,'A10':a10}
 @app.local_entrypoint()
 def main(gpu:str='A10',n:int=1,minutes:int=40,chars:int=9000,test:str='',once:bool=False):
     usd=n*(minutes+6)*60*(RATE[gpu]+CPU*.0000131+MEM*.00000222);print(f'{gpu} {n}대 {minutes}분, 많아야 {usd:.2f}달러')
