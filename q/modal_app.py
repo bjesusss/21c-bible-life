@@ -12,11 +12,11 @@ image=(modal.Image.debian_slim(python_version='3.12').apt_install('ffmpeg','sox'
   'curl -fsSL --retry 5 -o /models/flashsr.onnx https://huggingface.co/YatharthS/FlashSR/resolve/main/onnx/model.onnx',
   'python -c "import torch,onnxruntime as o,qwen_tts,librosa,transformers;from torchaudio.compliance.kaldi import fbank;print(torch.__version__,o.__version__,o.get_available_providers(),transformers.__version__)"'))
 app=modal.App('noeul-voice',image=image)
-def go(chars,minutes,test,once):
+def go(chars,minutes,test,once,pre=''):
     import subprocess,time,sys
     end=time.time()+minutes*60
     subprocess.run(f'rm -rf /tmp/app /tmp/job; git clone -q --depth 1 -b {BR} {REPO} /tmp/app; nvidia-smi -L',shell=True,check=True)
-    subprocess.run([sys.executable,'-u','-W','ignore','/tmp/app/q/modal_work.py'],env={**os.environ,'MODELS':'/models','CHARS':str(chars),'END':str(end),'TEST':test,**({'ONCE':'1'} if once else {})},timeout=minutes*60+60)
+    subprocess.run([sys.executable,'-u','-W','ignore','/tmp/app/q/modal_work.py'],env={**os.environ,'MODELS':'/models','CHARS':str(chars),'END':str(end),'TEST':test,'PRE':pre,**({'ONCE':'1'} if once else {})},timeout=minutes*60+60)
 S=[modal.Secret.from_dict({'CODE':open(os.environ['NUM']).read().strip()} if modal.is_local() else {})]
 O=dict(cpu=CPU,memory=MEM*1024,timeout=3*3600,max_containers=10,retries=0,secrets=S)
 @app.function(gpu='T4',**O)
@@ -27,8 +27,8 @@ def l4(*a):go(*a)
 def a10(*a):go(*a)
 F={'T4':t4,'L4':l4,'A10':a10}
 @app.local_entrypoint()
-def main(gpu:str='A10',n:int=1,minutes:int=40,chars:int=9000,test:str='',once:bool=False):
+def main(gpu:str='A10',n:int=1,minutes:int=40,chars:int=9000,test:str='',once:bool=False,pre:str=''):
     usd=n*(minutes+6)*60*(RATE[gpu]+CPU*.0000131+MEM*.00000222);print(f'{gpu} {n}대 {minutes}분, 많아야 {usd:.2f}달러')
     if usd>CAP:raise SystemExit('한도를 넘어 켜지 않습니다')
-    L=[F[gpu].spawn(chars,minutes,test if i==0 else '',once) for i in range(n)]
+    L=[F[gpu].spawn(chars,minutes,test if i==0 else '',once,pre) for i in range(n)]
     for c in L:c.get()

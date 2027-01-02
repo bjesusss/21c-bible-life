@@ -49,7 +49,11 @@ def work(ids,real):
     return not left
 test=[i for i in os.environ.get('TEST','').split(',') if i];N=int(os.environ['CHARS'])
 while time.time()<END-900:
-    real=call('/gtake',n=N,lease=1080).get('jobs',[]) if N else []
+    real=[];r={}
+    for t in range(12 if N else 0):   # 여러 대가 같은 때 가져가면 빈손이 될 수 있어 다시 묻는다
+        r=call('/gtake',n=N,lease=1080,pre=[x for x in os.environ.get('PRE','').split(',') if x]);real=r.get('jobs',[])
+        if real or 'why' in r:break
+        time.sleep(1+int(ME[-2:],16)/40)
     if not real and not test:say('남은 일이 없습니다');break
     say('맡음',test+real);ok=work(test+real,set(real));test=[]
     if not ok or os.environ.get('ONCE'):break
